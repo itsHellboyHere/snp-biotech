@@ -48,13 +48,13 @@ function Pic({ p, size }) {
    2. "आपके लिए सुझाव" — 8 card, ek tap mein "+ जोड़ें" (jo tokri mein hai uske saath wale group pehle)
    3. "सभी पौधे देखें" — khulne wali poori list (sab 21), har line pe "+ जोड़ें"
    Jo card se joda, wo card wahin "✓ जुड़ गया" ban ke rehta hai — list uchhalti nahi. */
-export default function CartPicker({ qty, bulkCount, onQty, focus = [] }) {
+export default function CartPicker({ qty, bulkCount, onQty, focus = [], showTest = false }) {
   const { lang, t } = useLang();
   const [open, setOpen] = useState(false);
   const [pinned, setPinned] = useState(() => new Set()); // sujhav se jode — wahin dikhte rahen
   const bulk = isBulk(bulkCount);
 
-  const list = PLANTS.map((p, i) => ({ p, i }));
+  const list = PLANTS.map((p, i) => ({ p, i })).filter(({ p }) => showTest || !p.test);
   const cart = list.filter(({ i }) => qty[i] > 0);
   const nameOf = (p) => (lang === "en" ? p.en : p.hi);
   const otherOf = (p) => (lang === "en" ? p.hi : p.en);
@@ -63,6 +63,7 @@ export default function CartPicker({ qty, bulkCount, onQty, focus = [] }) {
 
   // Rank: jo group tokri mein hai → sabse zyada bikne wale → photo wale
   const rank = (p) => {
+    if (p.test) return -2000; // ?test=1 pe sabse pehle
     if (focus.includes(p.id)) return -1000 + focus.indexOf(p.id); // home card se aaye — sabse pehle
     const pop = POPULAR.indexOf(p.id);
     const base = pop < 0 ? 99 : pop;
@@ -85,7 +86,7 @@ export default function CartPicker({ qty, bulkCount, onQty, focus = [] }) {
         <span className={styles.per}>
           <b lang="en">{money(u)}</b> {CT.plants.per[lang]}
         </span>
-        {!bulk ? (
+        {!bulk && !p.fixed ? (
           <span className={styles.bulkHint}>{CT.plants.bulkAt[lang](CHECKOUT.bulkFrom, money(p.r))}</span>
         ) : null}
       </span>
@@ -128,7 +129,10 @@ export default function CartPicker({ qty, bulkCount, onQty, focus = [] }) {
                 <li key={p.id} className={styles.row}>
                   <Pic p={p} />
                   <div className={styles.info}>
-                    <p className={styles.name}>{nameOf(p)}</p>
+                    <p className={styles.name}>
+                      {nameOf(p)}
+                      {p.test ? <span className={styles.testTag}>{t(CT.plants.testTag)}</span> : null}
+                    </p>
                     <p className={styles.other} lang={lang === "en" ? "hi" : "en"}>
                       {otherOf(p)}
                     </p>
@@ -182,7 +186,10 @@ export default function CartPicker({ qty, bulkCount, onQty, focus = [] }) {
               <li key={p.id} className={styles.card} data-on={qty[i] > 0 || undefined}>
                 <Pic p={p} size="lg" />
                 <div className={styles.cInfo}>
-                  <p className={styles.cName}>{nameOf(p)}</p>
+                  <p className={styles.cName}>
+                    {nameOf(p)}
+                    {p.test ? <span className={styles.testTag}>{t(CT.plants.testTag)}</span> : null}
+                  </p>
                   <p className={styles.cRate}>
                     <b lang="en">{money(unitRate(p, bulkCount))}</b> <span>{CT.plants.per[lang]}</span>
                   </p>
@@ -202,7 +209,7 @@ export default function CartPicker({ qty, bulkCount, onQty, focus = [] }) {
         aria-controls="all-plants"
         onClick={() => setOpen((o) => !o)}
       >
-        {open ? t(CT.plants.allClose) : CT.plants.allOpen[lang](list.length)}
+        {open ? t(CT.plants.allClose) : CT.plants.allOpen[lang](list.filter(({ p }) => !p.test).length)}
         <ChevronDown
           size={18}
           strokeWidth={2.4}
@@ -224,7 +231,10 @@ export default function CartPicker({ qty, bulkCount, onQty, focus = [] }) {
                     <li key={p.id} className={styles.miniRow} data-on={qty[i] > 0 || undefined}>
                       <Pic p={p} />
                       <div className={styles.info}>
-                        <p className={styles.name}>{nameOf(p)}</p>
+                        <p className={styles.name}>
+                          {nameOf(p)}
+                          {p.test ? <span className={styles.testTag}>{t(CT.plants.testTag)}</span> : null}
+                        </p>
                         {rateOf(p)}
                       </div>
                       {addBtn(p, i, false)}

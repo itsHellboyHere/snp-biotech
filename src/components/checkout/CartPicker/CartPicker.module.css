@@ -473,3 +473,17 @@
     animation: none;
   }
 }
+
+/* Test paudha — "टेस्ट" tag (sirf ?test=1) */
+.testTag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 1px 8px 0;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #7a4b05;
+  background: #fde7b8;
+}

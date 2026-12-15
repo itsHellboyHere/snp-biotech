@@ -103,6 +103,7 @@ export const CT = {
     cartEmptySub: { hi: "नीचे से पौधा चुनें और \"जोड़ें\" दबाएँ।", en: "Pick a plant below and press \"Add\"." },
     removeLabel: { hi: (n) => `${n} हटाएँ`, en: (n) => `Remove ${n}` },
     suggestTop: { hi: "सबसे ज़्यादा बिकने वाले पौधे", en: "Best-selling plants" },
+    testTag: { hi: "टेस्ट", en: "TEST" },
     suggestFocus: { hi: "इनमें से चुनें", en: "Choose from these" },
     suggestMore: { hi: "किसान इनके साथ ये भी लेते हैं", en: "Farmers also buy these" },
     add: { hi: "जोड़ें", en: "Add" },

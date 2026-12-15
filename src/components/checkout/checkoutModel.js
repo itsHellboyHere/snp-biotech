@@ -33,11 +33,12 @@ export const emptyQty = () => PLANTS.map(() => 0);
 export const countOf = (qty) => qty.reduce((s, q) => s + q, 0);
 export const isBulk = (count) => count >= CHECKOUT.bulkFrom;
 export function unitRate(plant, bulkCount) {
+  if (plant.fixed) return plant.r; // test paudha: hamesha ₹1
   return isBulk(bulkCount) ? plant.r : Math.ceil((plant.r * (1 + CHECKOUT.smallPct / 100)) / 5) * 5;
 }
 export function totals(qty) {
   const count = countOf(qty);
-  const bulkCount = count; // bulk rate kul paudhon ki ginti se
+  const bulkCount = PLANTS.reduce((s, p, i) => s + (p.test ? 0 : qty[i] || 0), 0); // test paudha bulk mein nahi gina
   let sum = 0;
   PLANTS.forEach((p, i) => {
     sum += (qty[i] || 0) * unitRate(p, bulkCount);
