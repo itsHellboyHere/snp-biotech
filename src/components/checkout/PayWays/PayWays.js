@@ -2,32 +2,35 @@
 
 import { useMedia } from "@/components/plants/hooks";
 import { CHECKOUT } from "../checkoutData";
+import PayGuide from "./PayGuide";
 import PayByNumber from "./PayByNumber/PayByNumber";
 import PayByQr from "./PayByQr/PayByQr";
 import PayByBank from "./PayByBank/PayByBank";
-import PayByApp from "./PayByApp/PayByApp";
 import styles from "./PayWays.module.css";
 
 /* =========================================================
-   Payment ke tareeke — personal UPI (9568555404@ybl) ke hisaab se:
-   Phone:   ① mobile number (sabse aasaan, na warning na ₹2,000 limit) → ② QR (≤ ₹2,000: photo save)
-            → ③ bank (agar bhara ho) → ④ UPI ऐप link (chhota, note ke saath)
-   Desktop: ① QR (doosre phone ke camera se) → ② mobile number → ③ bank → ④ link
+   Payment ke tareeke — personal UPI (9568555404@ybl):
+   Sabse upar guide: ₹2,000 tak → QR scan · usse upar → UPI ID / mobile number
+   ₹2,000 tak:     ① QR (phone: photo save) → ② UPI ID / number → ③ bank (agar bhara ho)
+   ₹2,000 se upar: ① UPI ID / number → ② bank (agar bhara ho) → ③ QR (band, sirf note)
+   "UPI ऐप सीधे खोलें" wala button hata diya (Paytm warning deta tha)
    Order (note = order id) aur courier (note = id-C) dono yahi use karte hain
    ========================================================= */
 export default function PayWays({ amount, note }) {
   const phone = useMedia("(max-width: 1023px), (pointer: coarse)");
-  const ways = phone ? ["number", "qr", "bank", "app"] : ["qr", "number", "bank", "app"];
+  const small = amount <= CHECKOUT.galleryQrMax;
+  const ways = small ? ["qr", "number", "bank"] : ["number", "bank", "qr"];
   const shown = ways.filter((w) => w !== "bank" || CHECKOUT.bank);
 
   return (
     <div className={styles.ways}>
+      <PayGuide amount={amount} />
       {shown.map((w, i) => {
         const n = i + 1;
-        if (w === "number") return <PayByNumber key={w} n={n} amount={amount} easiest={phone} />;
-        if (w === "qr") return <PayByQr key={w} n={n} amount={amount} note={note} phone={phone} />;
-        if (w === "bank") return <PayByBank key={w} n={n} />;
-        return <PayByApp key={w} n={n} amount={amount} note={note} />;
+        const main = i === 0;
+        if (w === "number") return <PayByNumber key={w} n={n} amount={amount} main={main} />;
+        if (w === "qr") return <PayByQr key={w} n={n} amount={amount} note={note} phone={phone} main={main} />;
+        return <PayByBank key={w} n={n} />;
       })}
     </div>
   );

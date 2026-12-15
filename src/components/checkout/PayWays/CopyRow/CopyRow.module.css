@@ -93,4 +93,9 @@
     padding: 10px;
     gap: 8px;
   }
+  /* UPI ID jagah na ho to "@" se pehle agli line (wbr) */
+  .value:lang(en) {
+    white-space: normal;
+    overflow-wrap: normal;
+  }
 }

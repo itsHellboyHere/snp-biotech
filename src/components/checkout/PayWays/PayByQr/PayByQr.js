@@ -12,16 +12,16 @@ import WayHead from "../WayHead";
 import { makeQrPng } from "./qrImage";
 import styles from "../PayWays.module.css";
 
-/* QR:
-   - Desktop: doosre phone ke camera se scan (koi limit nahi)
-   - Phone, rakam ≤ ₹2,000: "QR फ़ोटो सेव करें" → UPI ऐप → Scan → Gallery
-   - Phone, rakam > ₹2,000: gallery se nahi hota (NPCI) — saaf bata do, QR sirf doosre phone ke liye khulne wala */
-export default function PayByQr({ n, amount, note, phone }) {
+/* QR — sirf ₹2,000 tak ke liye:
+   - Desktop: phone ke UPI ऐप se scan
+   - Phone: "QR फ़ोटो सेव करें" → UPI ऐप → Scan → Gallery
+   - ₹2,000 se upar (phone/desktop dono): saaf note "तरीका 1 अपनाएँ", QR band dibbe mein */
+export default function PayByQr({ n, amount, note, phone, main }) {
   const { lang, t } = useLang();
   const W = CT.ways;
   const link = upiLink(amount, note);
   const [busy, setBusy] = useState(false);
-  const tooBig = phone && amount > CHECKOUT.galleryQrMax;
+  const tooBig = amount > CHECKOUT.galleryQrMax;
 
   const save = async () => {
     if (busy) return;
@@ -51,23 +51,23 @@ export default function PayByQr({ n, amount, note, phone }) {
   );
 
   return (
-    <section className={styles.way}>
-      <WayHead n={n} icon={QrCode} title={t(W.qrTitle)} />
-      {!phone ? (
-        <>
-          {qr}
-          <p className={styles.note}>
-            <ScanLine size={16} strokeWidth={2} aria-hidden="true" />
-            {t(W.qrDesk)}
-          </p>
-        </>
-      ) : tooBig ? (
+    <section className={styles.way} data-main={main || undefined}>
+      <WayHead n={n} icon={QrCode} title={t(W.qrTitle)} badge={main ? t(W.forYou) : null} />
+      {tooBig ? (
         <>
           <p className={styles.warn}>{W.qrBig[lang](money(CHECKOUT.galleryQrMax))}</p>
           <details className={styles.more}>
             <summary>{t(W.qrOther)}</summary>
             {qr}
           </details>
+        </>
+      ) : !phone ? (
+        <>
+          {qr}
+          <p className={styles.note}>
+            <ScanLine size={16} strokeWidth={2} aria-hidden="true" />
+            {t(W.qrDesk)}
+          </p>
         </>
       ) : (
         <>

@@ -171,7 +171,6 @@ export const CT = {
     copyUpi: { hi: "UPI ID कॉपी करें", en: "Copy UPI ID" },
     upiCopied: { hi: "UPI ID कॉपी हो गई।", en: "UPI ID copied." },
     upiNotCopied: { hi: "कॉपी नहीं हुई, ऊपर से खुद लिख लें।", en: "Could not copy, please note it down." },
-    openApp: { hi: "UPI ऐप से पे करें", en: "Pay with UPI app" },
     noApp: {
       hi: "अगर कोई UPI ऐप नहीं खुला, तो QR दूसरे फ़ोन से स्कैन करें या UPI ID कॉपी करें।",
       en: "If no UPI app opened, scan the QR from another phone or copy the UPI ID.",
@@ -292,29 +291,46 @@ export const CT = {
   ways: {
     way: { hi: (n) => `तरीका ${n}`, en: (n) => `Way ${n}` },
     easiest: { hi: "सबसे आसान", en: "Easiest" },
+    forYou: { hi: "आपके लिए यही", en: "Use this one" },
+
+    // Sabse upar ka chhota guide: ₹2,000 tak QR, usse upar UPI ID / number
+    guideTitle: { hi: "कौन-सा तरीका अपनाएँ?", en: "Which way should you use?" },
+    guideSmall: {
+      hi: (m) => `${m} तक की रकम — QR स्कैन करके पेमेंट करें।`,
+      en: (m) => `Up to ${m} — pay by scanning the QR.`,
+    },
+    guideBig: {
+      hi: (m) => `${m} से ज़्यादा की रकम — UPI ID या मोबाइल नंबर पर पेमेंट करें।`,
+      en: (m) => `Above ${m} — pay to the UPI ID or mobile number.`,
+    },
+    guideYou: {
+      hi: (a) => `आपकी रकम ${a} है, इसलिए नीचे वाला तरीका 1 अपनाएँ।`,
+      en: (a) => `Your amount is ${a}, so use Way 1 below.`,
+    },
     copy: { hi: "कॉपी करें", en: "Copy" },
     copied: { hi: (x) => `${x} कॉपी हो गया`, en: (x) => `${x} copied` },
     notCopied: { hi: "कॉपी नहीं हुआ — खुद लिख लें", en: "Could not copy — please note it down" },
 
-    numTitle: { hi: "मोबाइल नंबर पर पेमेंट करें", en: "Pay to the mobile number" },
+    numTitle: { hi: "UPI ID या मोबाइल नंबर पर पेमेंट करें", en: "Pay to the UPI ID or mobile number" },
     numLabel: { hi: "इस नंबर पर भेजें", en: "Send to this number" },
     nameLabel: { hi: "नाम ऐसा दिखेगा", en: "Name will show as" },
     amtLabel: { hi: "ठीक इतनी रकम भेजें", en: "Send exactly this amount" },
-    upiLabel: { hi: "या इस UPI ID पर भेजें", en: "Or send to this UPI ID" },
+    upiLabel: { hi: "इस UPI ID पर भेजें", en: "Send to this UPI ID" },
+    orNum: { hi: "या इस मोबाइल नंबर पर", en: "Or to this mobile number" },
     numberWord: { hi: "नंबर", en: "Number" },
     amountWord: { hi: "रकम", en: "Amount" },
     upiWord: { hi: "UPI ID", en: "UPI ID" },
     numSteps: {
       hi: [
         "PhonePe, Google Pay, Paytm या कोई भी UPI ऐप खोलें।",
-        "\"मोबाइल नंबर पर भेजें\" (To Mobile Number) चुनें और ऊपर वाला नंबर डालें।",
+        "\"UPI ID पर भेजें\" (To UPI ID) या \"मोबाइल नंबर पर भेजें\" चुनें और ऊपर वाली UPI ID या नंबर डालें।",
         "नाम \"NETR PAL SO RAM KUMAR\" दिखे, तभी आगे बढ़ें।",
         "ऊपर लिखी ठीक उतनी ही रकम डालें और UPI PIN से भेजें।",
         "पेमेंट सफल होने वाली स्क्रीन का स्क्रीनशॉट लें — वो नीचे लगाना है।",
       ],
       en: [
         "Open PhonePe, Google Pay, Paytm or any UPI app.",
-        "Choose \"To Mobile Number\" and enter the number above.",
+        "Choose \"To UPI ID\" or \"To Mobile Number\" and enter the UPI ID or number above.",
         "Go ahead only if the name shows \"NETR PAL SO RAM KUMAR\".",
         "Enter exactly the amount above and send with your UPI PIN.",
         "Take a screenshot of the payment success screen — you will attach it below.",
@@ -333,8 +349,8 @@ export const CT = {
     qrSave: { hi: "QR फ़ोटो सेव करें", en: "Save QR photo" },
     qrSaved: { hi: "QR फ़ोटो सेव हो गई — अब UPI ऐप में गैलरी से चुनें", en: "QR photo saved — now pick it from the gallery in your UPI app" },
     qrBig: {
-      hi: (m) => `${m} से बड़ी रकम QR फ़ोटो (गैलरी) से नहीं भेजी जा सकती — ऊपर वाला मोबाइल नंबर का तरीका अपनाएँ।`,
-      en: (m) => `Amounts above ${m} cannot be paid from a QR photo (gallery) — please use the mobile number way above.`,
+      hi: (m) => `${m} से ज़्यादा की रकम QR से न भेजें — ऊपर वाला तरीका 1 (UPI ID या मोबाइल नंबर) अपनाएँ।`,
+      en: (m) => `Do not pay more than ${m} by QR — please use Way 1 above (UPI ID or mobile number).`,
     },
     qrOther: { hi: "किसी दूसरे फ़ोन से स्कैन करने के लिए QR दिखाएँ", en: "Show QR to scan from another phone" },
 
@@ -348,11 +364,6 @@ export const CT = {
       en: "In your bank or UPI app choose \"Send to bank account\" (IMPS/NEFT), fill these details and send exactly the amount above. Attach the receipt or screenshot below.",
     },
 
-    appTitle: { hi: "UPI ऐप सीधे खोलें", en: "Open the UPI app directly" },
-    appNote: {
-      hi: "रकम अपने-आप भर जाती है। अगर ऐप चेतावनी दिखाए या पेमेंट रुक जाए, तो ऊपर वाला मोबाइल नंबर का तरीका अपनाएँ।",
-      en: "The amount fills in by itself. If the app shows a warning or the payment stops, use the mobile number way above.",
-    },
   },
 
   // Toast (chhote pop-up) — customer ko turant batana kya hua
