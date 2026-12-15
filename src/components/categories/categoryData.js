@@ -1,6 +1,7 @@
 // Home pe 4 category cards — text dono languages { hi, en }. Images / rang yahin badlo.
 // label: card ke upar chhota naam (doosri language mein — dono log pehchan lein)
-// order: WhatsApp message mein jaane wala naam
+// order: WhatsApp message mein jaane wala naam (ab use nahi — "ऑर्डर" seedha checkout kholta hai)
+// orderHref: "ऑर्डर" button — /order?add=id (tokri mein jud jaata hai) · /order?show=a,b (sujhav mein sabse upar)
 // theme: CategoryCard.module.css ki class (rang) · dark: dark card (light text)
 export const CATEGORY_INTRO = {
   eyebrow: { hi: "हमारे पौधे", en: "Our plants" },
@@ -36,6 +37,7 @@ export const CATEGORIES = [
       alt: { hi: "फलों से लदा आम का कलमी पौधा, काले नर्सरी बैग में", en: "A grafted mango plant loaded with fruit, in a black nursery bag" },
     },
     href: "/plants?plant=mango",
+    orderHref: "/order?add=mango",
     order: { hi: "आम", en: "mango" },
     theme: "mango",
   },
@@ -55,6 +57,7 @@ export const CATEGORIES = [
       alt: { hi: "अमरूद का पौधा, साथ में कटा हुआ गुलाबी अमरूद", en: "A guava plant beside a sliced pink guava" },
     },
     href: "/plants?plant=guava",
+    orderHref: "/order?add=guava",
     order: { hi: "ताइवान पिंक अमरूद", en: "Taiwan Pink guava" },
     theme: "guava",
   },
@@ -71,6 +74,7 @@ export const CATEGORIES = [
       alt: { hi: "किन्नू, मौसमी और कागज़ी नींबू के पौधे", en: "Kinnow, mosambi and kagzi lemon plants" },
     },
     href: "/plants?cat=citrus",
+    orderHref: "/order?show=kinnow,mosambi,lemon",
     order: { hi: "नींबू वर्गीय (किन्नू / मौसमी / कागज़ी नींबू)", en: "citrus (kinnow / mosambi / kagzi lemon)" },
     theme: "citrus",
   },
@@ -90,6 +94,7 @@ export const CATEGORIES = [
       alt: { hi: "लीची, चीकू और नाशपाती के पौधे", en: "Litchi, chikoo and pear plants" },
     },
     href: "/plants?cat=fruit",
+    orderHref: "/order?show=litchi,chikoo",
     order: { hi: "लीची / चीकू / नाशपाती", en: "litchi / chikoo / pear" },
     theme: "more",
     dark: true,

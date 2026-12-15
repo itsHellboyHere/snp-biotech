@@ -1,0 +1,41 @@
+/* Site ke design jaisa: gol kone, bada saaf text, Hindi font, 48px button */
+.toast {
+  gap: 10px !important;
+  padding: 16px 18px !important;
+  border-radius: 18px !important;
+  font-family: var(--font-body) !important;
+  box-shadow:
+    0 0 0 1px rgba(10, 26, 18, 0.08),
+    0 24px 50px -28px rgba(10, 26, 18, 0.55) !important;
+}
+
+.title {
+  font-size: 1rem !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+}
+
+.desc {
+  margin-top: 2px;
+  font-size: 0.9375rem !important;
+  line-height: 1.45 !important;
+  opacity: 0.9;
+}
+
+.action {
+  min-height: 40px !important;
+  padding: 3px 14px 0 !important;
+  border-radius: 999px !important;
+  font-family: var(--font-body) !important;
+  font-size: 0.9375rem !important;
+  font-weight: 700 !important;
+}
+
+.action:lang(en) {
+  padding-top: 0 !important;
+}
+
+.close {
+  width: 26px !important;
+  height: 26px !important;
+}

@@ -28,9 +28,31 @@
   transition: transform var(--dur-fast) var(--ease-out);
 }
 
-.list:active,
+.listBtn:active,
+.go:active,
 .cmp:active {
   transform: scale(0.97);
+}
+
+/* List ka baayaan hissa — sirf button (rang/patti .list pe) */
+.listBtn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  color: inherit;
+  background: none;
+  touch-action: manipulation;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.listBtn:focus-visible,
+.go:focus-visible {
+  outline: 3px solid var(--lime-400);
+  outline-offset: 3px;
+  border-radius: var(--radius-pill);
 }
 
 /* ---------- Tulna ---------- */
@@ -129,13 +151,26 @@
   color: var(--forest-900);
   background: var(--lime-400);
   white-space: nowrap;
+  touch-action: manipulation;
+  transition: transform var(--dur-fast) var(--ease-out);
 }
 
+/* Devanagari "अभी खरीदें" aankh se beech mein */
+.go:lang(hi),
+:lang(hi) .go {
+  padding-top: 3px;
+}
+
+/* Chhota phone: "अभी खरीदें" likha hi rahe (sirf teer se kisan na samjhe) — jagah teer aur
+   extra photo hata ke banao */
 @media (max-width: 380px) {
-  .goText {
-    display: none;
-  }
   .go {
     padding-inline: 14px;
+  }
+  .go svg {
+    display: none;
+  }
+  .thumb:nth-child(n + 2) {
+    display: none;
   }
 }

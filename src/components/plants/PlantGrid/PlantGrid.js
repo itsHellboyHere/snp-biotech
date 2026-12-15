@@ -12,7 +12,7 @@ const EASE = [0.16, 1, 0.3, 1];
 
 /* Cards ka grid — filter badle to cards apni nayi jagah smooth khiskte hain (layout animation),
    jo hat rahe hain woh halke se ghul jaate hain. Phone 2 · tablet 3 · desktop 4 column. */
-export default function PlantGrid({ plants, query, onOpen, onCompareFull, onReset }) {
+export default function PlantGrid({ plants, query, onOpen, onReset }) {
   const { lang, t } = useLang();
 
   if (!plants.length) {
@@ -55,7 +55,7 @@ export default function PlantGrid({ plants, query, onOpen, onCompareFull, onRese
             exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.25 } }}
             transition={{ duration: 0.7, ease: EASE, delay: (i % 4) * 0.06 }}
           >
-            <PlantCard plant={p} onOpen={onOpen} onCompareFull={onCompareFull} priority={i < 4} />
+            <PlantCard plant={p} onOpen={onOpen} priority={i < 4} />
           </motion.li>
         ))}
       </AnimatePresence>

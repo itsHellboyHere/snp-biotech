@@ -7,8 +7,7 @@ import { scriptLang } from "@/i18n/config";
 import Image from "@/components/media/SmartImage";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { MessageCircle, ArrowRight } from "lucide-react";
-import { whatsappLink, WA_TEXT } from "@/lib/site";
+import { ShoppingBag, ArrowRight } from "lucide-react";
 import { CARD_UI } from "../categoryData";
 import styles from "./CategoryCard.module.css";
 
@@ -60,15 +59,10 @@ export default function CategoryCard({ item }) {
             {t(CARD_UI.view)}
             <ArrowRight size={16} strokeWidth={2.2} aria-hidden="true" />
           </LocaleLink>
-          <a
-            href={whatsappLink(WA_TEXT.order[lang](t(item.order)))}
-            className={styles.secondary}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <MessageCircle size={16} strokeWidth={2} aria-hidden="true" />
+          <LocaleLink href={item.orderHref} className={styles.secondary}>
+            <ShoppingBag size={16} strokeWidth={2} aria-hidden="true" />
             {t(CARD_UI.order)}
-          </a>
+          </LocaleLink>
         </div>
       </div>
 

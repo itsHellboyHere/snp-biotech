@@ -214,3 +214,30 @@
     font-size: 0.6875rem;
   }
 }
+
+/* Daam: bada rupaya, neeche bulk rate */
+.price {
+  margin-top: 6px;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  color: var(--stone-700);
+}
+
+.price b {
+  font-family: var(--font-display-en);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--forest-900);
+}
+
+.bulk {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--leaf-500);
+}
+
+.ask {
+  font-weight: 600;
+  color: var(--leaf-500);
+}

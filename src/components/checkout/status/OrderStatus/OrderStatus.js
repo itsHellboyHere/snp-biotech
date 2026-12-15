@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { ChevronRight, MessageCircle, Package, RefreshCw, ShoppingBag } from "lucide-react";
 import LocaleLink from "@/i18n/LocaleLink";
 import { useLang } from "@/i18n/LangProvider";
@@ -139,6 +140,7 @@ export default function OrderStatus() {
     if (!UTR_RE.test(u)) {
       setProofErr({ utr: true });
       setMsg({ text: t(S.utrLen), bad: true });
+      toast.error(t(S.utrLen));
       scrollToEl(utrRef.current, -160);
       setTimeout(() => utrRef.current?.focus({ preventScroll: true }), 450);
       return;
@@ -146,6 +148,7 @@ export default function OrderStatus() {
     if (!shot) {
       setProofErr({ shot: true });
       setMsg({ text: t(S.shotToo), bad: true });
+      toast.error(t(S.shotToo));
       return;
     }
     setProofErr({});
@@ -160,6 +163,10 @@ export default function OrderStatus() {
         if (!alive.current) return;
         setBusy(false);
         setMsg({ text: t(S.sentFail), bad: true });
+        toast.error(t(S.sentFail), {
+          duration: 12000,
+          action: { label: t(CT.toast.whatsapp), onClick: () => window.open(waLink(S.askText[lang](id)), "_blank") },
+        });
         return;
       }
       if (n === 2) post();
@@ -175,6 +182,7 @@ export default function OrderStatus() {
             setCorrOpen(false);
             setBusy(false);
             setMsg({ text: t(S.sentOk), bad: false });
+            toast.success(t(S.sentOk));
             setData(d);
           } else again();
         })
@@ -319,6 +327,12 @@ export default function OrderStatus() {
           <div className={styles.main}>
             <section className={`${ui.card} ${styles.box}`} aria-live="polite">
               {!cancelled ? <StatusTimeline idx={idx} /> : null}
+              {data.mismatch && !cancelled ? (
+                <div className={`${ui.callout} ${ui.calloutRed}`} role="alert">
+                  <MessageCircle size={18} strokeWidth={2} aria-hidden="true" />
+                  <span>{S.mismatchNote[lang](money(data.expected || 0))}</span>
+                </div>
+              ) : null}
               <div className={styles.now} data-cancel={cancelled || undefined}>
                 <h2 className={styles.h}>{h}</h2>
                 <p className={styles.p}>{p}</p>

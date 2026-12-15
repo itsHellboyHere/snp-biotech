@@ -7,6 +7,7 @@ import Navbar from "@/components/nav/Navbar/Navbar";
 import Footer from "@/components/footer/Footer/Footer";
 import Loader from "@/components/loader/Loader";
 import LoaderBoot from "@/components/loader/LoaderBoot";
+import AppToaster from "@/components/providers/AppToaster/AppToaster";
 import { LangProvider } from "@/i18n/LangProvider";
 import { LOCALES, hasLocale } from "@/i18n/config";
 import { pageMetadata } from "@/i18n/seo";
@@ -113,6 +114,8 @@ export default async function RootLayout({ children, params }) {
           <Navbar />
           {children}
           <Footer />
+          {/* Customer ko chhote message (order save hua, galti, internet band…) */}
+          <AppToaster />
         </LangProvider>
       </body>
     </html>

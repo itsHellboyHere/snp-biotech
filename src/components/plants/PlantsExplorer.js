@@ -106,9 +106,6 @@ function Catalogue({ url }) {
         }}
       />
 
-      {/* Kuch khoj rahe hain to carousel hata do — nateeje seedha search ke neeche */}
-      {query ? null : <SeasonPicks onOpen={openPlant} />}
-
       <section id="catalogue" ref={catalogueRef} className={styles.catalogue} aria-labelledby="catalogue-title">
         <h2 id="catalogue-title" className="sr-only">
           {t(PT.gridTitle)}
@@ -119,7 +116,6 @@ function Catalogue({ url }) {
             plants={plants}
             query={q}
             onOpen={openPlant}
-            onCompareFull={showFull}
             onReset={() => {
               setQuery("");
               update({ cat: null });
@@ -127,6 +123,14 @@ function Catalogue({ url }) {
           />
         </div>
       </section>
+
+      {/* "इस महीने के ख़ास पौधे" — saare paudhon ke NEECHE (pehle seedha list, phir mausam ke sujhav).
+          Kuch khoj rahe hain to chhupa do — sirf nateeje dikhen */}
+      {query ? null : (
+        <div className={styles.seasonAfter}>
+          <SeasonPicks onOpen={openPlant} />
+        </div>
+      )}
 
       <PlantDetail plant={plant} onClose={closePlant} onCompareFull={showFull} />
       <CompareSheet open={sheet === "compare"} onClose={closeSheet} onOpenPlant={openPlant} />

@@ -48,7 +48,7 @@ function Pic({ p, size }) {
    2. "आपके लिए सुझाव" — 8 card, ek tap mein "+ जोड़ें" (jo tokri mein hai uske saath wale group pehle)
    3. "सभी पौधे देखें" — khulne wali poori list (sab 21), har line pe "+ जोड़ें"
    Jo card se joda, wo card wahin "✓ जुड़ गया" ban ke rehta hai — list uchhalti nahi. */
-export default function CartPicker({ qty, bulkCount, onQty }) {
+export default function CartPicker({ qty, bulkCount, onQty, focus = [] }) {
   const { lang, t } = useLang();
   const [open, setOpen] = useState(false);
   const [pinned, setPinned] = useState(() => new Set()); // sujhav se jode — wahin dikhte rahen
@@ -63,6 +63,7 @@ export default function CartPicker({ qty, bulkCount, onQty }) {
 
   // Rank: jo group tokri mein hai → sabse zyada bikne wale → photo wale
   const rank = (p) => {
+    if (focus.includes(p.id)) return -1000 + focus.indexOf(p.id); // home card se aaye — sabse pehle
     const pop = POPULAR.indexOf(p.id);
     const base = pop < 0 ? 99 : pop;
     return base + (groupsInCart.size && !groupsInCart.has(p.g) ? 50 : 0) + (p.img ? 0 : 20);
@@ -170,7 +171,11 @@ export default function CartPicker({ qty, bulkCount, onQty }) {
       {suggest.length ? (
         <section aria-labelledby="sug-h">
           <h3 id="sug-h" className={styles.h}>
-            {cart.length ? t(CT.plants.suggestMore) : t(CT.plants.suggestTop)}
+            {focus.some((id) => list.some(({ p, i }) => p.id === id && !qty[i]))
+              ? t(CT.plants.suggestFocus)
+              : cart.length
+                ? t(CT.plants.suggestMore)
+                : t(CT.plants.suggestTop)}
           </h3>
           <ul className={styles.cards}>
             {suggest.map(({ p, i }) => (

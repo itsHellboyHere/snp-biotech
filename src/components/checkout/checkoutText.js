@@ -103,6 +103,7 @@ export const CT = {
     cartEmptySub: { hi: "नीचे से पौधा चुनें और \"जोड़ें\" दबाएँ।", en: "Pick a plant below and press \"Add\"." },
     removeLabel: { hi: (n) => `${n} हटाएँ`, en: (n) => `Remove ${n}` },
     suggestTop: { hi: "सबसे ज़्यादा बिकने वाले पौधे", en: "Best-selling plants" },
+    suggestFocus: { hi: "इनमें से चुनें", en: "Choose from these" },
     suggestMore: { hi: "किसान इनके साथ ये भी लेते हैं", en: "Farmers also buy these" },
     add: { hi: "जोड़ें", en: "Add" },
     addLabel: { hi: (n) => `${n} टोकरी में जोड़ें`, en: (n) => `Add ${n} to basket` },
@@ -283,6 +284,27 @@ export const CT = {
     secure: { hi: "पेमेंट सीधे SNP Biotech के UPI पर", en: "Payment goes straight to SNP Biotech's UPI" },
   },
 
+  // Toast (chhote pop-up) — customer ko turant batana kya hua
+  toast: {
+    saved: { hi: "ऑर्डर सेव हो गया", en: "Order saved" },
+    savedSub: { hi: (id) => `ऑर्डर नंबर ${id} — इसे संभालकर रखें।`, en: (id) => `Order number ${id} — please keep it safe.` },
+    failed: { hi: "ऑर्डर सेव नहीं हो पाया", en: "Your order could not be saved" },
+    failedSub: {
+      hi: "घबराएँ नहीं — WhatsApp पर मैसेज और स्क्रीनशॉट भेज दें, हम ऑर्डर वहीं से ले लेंगे।",
+      en: "Don't worry — send the message and screenshot on WhatsApp and we will take the order from there.",
+    },
+    mismatch: { hi: "रकम में गड़बड़ है", en: "The amount does not match" },
+    mismatchSub: {
+      hi: (m) => `आपके पौधों की सही रकम ${m} है। दोबारा पेमेंट न करें — हम WhatsApp पर आपसे बात करेंगे।`,
+      en: (m) => `The correct amount for your plants is ${m}. Do not pay again — we will talk to you on WhatsApp.`,
+    },
+    whatsapp: { hi: "WhatsApp करें", en: "WhatsApp us" },
+    offline: { hi: "इंटरनेट बंद है", en: "You are offline" },
+    offlineSub: { hi: "इंटरनेट चालू होने पर दोबारा कोशिश करें।", en: "Please try again once the internet is back." },
+    online: { hi: "इंटरनेट वापस आ गया", en: "Back online" },
+    added: { hi: (n) => `${n} टोकरी में जुड़ गया`, en: (n) => `${n} added to basket` },
+  },
+
   // Phone ka step-by-step checkout (पौधे → पता → पेमेंट)
   wiz: {
     navLabel: { hi: "चेकआउट के कदम", en: "Checkout steps" },
@@ -413,6 +435,10 @@ export const CT = {
     sendProof: { hi: "UTR और स्क्रीनशॉट भेजें", en: "Send UTR and screenshot" },
     sending: { hi: "UTR और स्क्रीनशॉट जा रहे हैं...", en: "Sending UTR and screenshot..." },
     sentOk: { hi: "UTR और स्क्रीनशॉट मिल गया। हम पेमेंट जाँच रहे हैं।", en: "UTR and screenshot received. We are checking the payment." },
+    mismatchNote: {
+      hi: (m) => `इस ऑर्डर की रकम में गड़बड़ है — सही रकम ${m} है। दोबारा पेमेंट न करें, हम WhatsApp पर संपर्क करेंगे।`,
+      en: (m) => `There is a problem with this order's amount — the correct amount is ${m}. Do not pay again; we will contact you on WhatsApp.`,
+    },
     sentFail: { hi: "UTR सिस्टम में दिखा नहीं। कृपया दोबारा दबाएँ या WhatsApp पर भेजें।", en: "The UTR did not show in our system. Please press again or send it on WhatsApp." },
     utrLen: { hi: "UTR 12 अंक का होना चाहिए।", en: "UTR must be 12 digits." },
     shotToo: { hi: "कृपया पेमेंट का स्क्रीनशॉट भी लगाएँ।", en: "Please attach the payment screenshot too." },

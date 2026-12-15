@@ -4,6 +4,7 @@ import Image from "@/components/media/SmartImage";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, Scale } from "lucide-react";
 import { useLang } from "@/i18n/LangProvider";
+import LocaleLink from "@/i18n/LocaleLink";
 import { useOrder, totalOf } from "../orderStore";
 import { useCompare } from "../compareStore";
 import { getPlant, getVariety } from "../plantsModel";
@@ -14,7 +15,8 @@ import styles from "./Dock.module.css";
 const EASE = [0.16, 1, 0.3, 1];
 
 /* Neeche tairti patti (Apple ka sticky "Buy" bar):
-   [⚖ 2 · तुलना]  [🌱🌱 मेरी सूची · 100 पौधे  भेजें →]
+   [⚖ 2 · तुलना]  [🌱🌱 मेरी सूची · 100 पौधे | अभी खरीदें →]
+   Baayaan hissa = list kholo (dekho/badlo) · "अभी खरीदें" = seedha checkout (/order), list wahan bhar jaati hai
    Kuch chuna hi nahi → chhupi rehti hai */
 export default function Dock({ onOpenList, onOpenCompare, hidden = false }) {
   const { lang, t } = useLang();
@@ -67,13 +69,13 @@ export default function Dock({ onOpenList, onOpenCompare, hidden = false }) {
           </AnimatePresence>
 
           {items.length ? (
-            <motion.button
-              layout
-              type="button"
-              className={styles.list}
-              onClick={onOpenList}
-              aria-label={`${t(PT.list.open)} — ${PT.list.total[lang](total)}`}
-            >
+            <motion.div layout className={styles.list}>
+              <button
+                type="button"
+                className={styles.listBtn}
+                onClick={onOpenList}
+                aria-label={`${t(PT.list.open)} — ${PT.list.total[lang](total)}`}
+              >
               <span id={DOCK_TARGET_ID} className={styles.thumbs} aria-hidden="true">
                 {thumbs.map((x, i) => (
                   <span key={x.key} className={styles.thumb} style={{ zIndex: 3 - i }}>
@@ -87,11 +89,12 @@ export default function Dock({ onOpenList, onOpenCompare, hidden = false }) {
                   {PT.list.total[lang](total)}
                 </motion.span>
               </span>
-              <span className={styles.go}>
+              </button>
+              <LocaleLink href="/order" className={styles.go}>
                 <span className={styles.goText}>{t(PT.list.go)}</span>
                 <ArrowRight size={17} strokeWidth={2.4} aria-hidden="true" />
-              </span>
-            </motion.button>
+              </LocaleLink>
+            </motion.div>
           ) : null}
         </motion.div>
       ) : null}

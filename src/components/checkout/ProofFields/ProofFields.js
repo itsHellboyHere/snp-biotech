@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import { ImagePlus, RefreshCw } from "lucide-react";
 import { useLang } from "@/i18n/LangProvider";
 import { CT } from "../checkoutText";
+import { toast } from "sonner";
 import { digits, readShot } from "../checkoutModel";
 import ui from "../ui.module.css";
 import styles from "./ProofFields.module.css";
@@ -33,6 +34,7 @@ export default function ProofFields({
     if (!f) return;
     const r = await readShot(f);
     setBadFile(!r);
+    if (!r) toast.error(t(CT.pay.shotBad));
     onShot(r);
   };
 

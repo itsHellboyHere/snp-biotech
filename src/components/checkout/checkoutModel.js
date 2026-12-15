@@ -147,6 +147,7 @@ export function upiLink(amount, note) {
 }
 
 /* ---------- Screenshot → chhota JPEG (base64) — Sheet ~1.3M base64 tak hi leta hai ---------- */
+const SHOT_MAX = 1200000;
 export function readShot(file) {
   return new Promise((resolve) => {
     if (!file || !/^image\//.test(file.type)) return resolve(null);
@@ -156,12 +157,29 @@ export function readShot(file) {
       const im = new Image();
       im.onerror = () => resolve(null);
       im.onload = () => {
-        const k = Math.min(1, 1600 / Math.max(im.width, im.height));
-        const c = document.createElement("canvas");
-        c.width = Math.max(1, Math.round(im.width * k));
-        c.height = Math.max(1, Math.round(im.height * k));
-        c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
-        const url = c.toDataURL("image/jpeg", 0.72);
+        // Sheet (Code.gs) 1.3M base64 se badi photo chupchaap chhod deta hai — isliye 1.2M ke andar laao:
+        // pehle quality ghatao, phir bhi badi ho to size chhota karo
+        const draw = (max, q) => {
+          const k = Math.min(1, max / Math.max(im.width, im.height));
+          const c = document.createElement("canvas");
+          c.width = Math.max(1, Math.round(im.width * k));
+          c.height = Math.max(1, Math.round(im.height * k));
+          c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+          return c.toDataURL("image/jpeg", q);
+        };
+        const tries = [
+          [1600, 0.72],
+          [1600, 0.6],
+          [1600, 0.5],
+          [1280, 0.5],
+          [1024, 0.5],
+          [800, 0.5],
+        ];
+        let url = "";
+        for (const [max, q] of tries) {
+          url = draw(max, q);
+          if (url.length - url.indexOf(",") - 1 <= SHOT_MAX) break;
+        }
         resolve({ b64: url.split(",")[1], url });
       };
       im.src = r.result;

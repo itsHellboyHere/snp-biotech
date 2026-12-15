@@ -8,8 +8,8 @@ export const PT = {
   eyebrow: { hi: "हमारे पौधे", en: "Our plants" },
   title: { hi: "हर बाग़ के लिए, सही पौधा।", en: "The right plant for every orchard." },
   line: {
-    hi: "फलदार, नींबू वर्गीय, इमारती और छायादार — सब एक जगह। पौधे चुनिए, सूची बनाइए, WhatsApp पर भेजिए।",
-    en: "Fruit, citrus, timber and shade trees in one place. Pick your plants, build a list, send it on WhatsApp.",
+    hi: "फलदार, नींबू वर्गीय, इमारती और छायादार — सब एक जगह। पौधा जोड़ें, गिनती डालें और UPI से ऑर्डर करें।",
+    en: "Fruit, citrus, timber and shade trees in one place. Add plants, set the number and order with UPI.",
   },
   searchLabel: { hi: "पौधा खोजें", en: "Search plants" },
   searchPh: { hi: "पौधा खोजें… जैसे आम, dasheri", en: "Search… e.g. mango, आम" },
@@ -17,7 +17,7 @@ export const PT = {
   how: [
     { hi: "पौधा चुनें", en: "Pick plants" },
     { hi: "गिनती डालें", en: "Set quantity" },
-    { hi: "WhatsApp पर भेजें", en: "Send on WhatsApp" },
+    { hi: "UPI से ऑर्डर करें", en: "Order with UPI" },
   ],
 
   // ---------- Chips / grid ----------
@@ -38,6 +38,9 @@ export const PT = {
 
   // ---------- Card ----------
   grafted: { hi: "कलमी", en: "Grafted" },
+  perPlant: { hi: "प्रति पौधा", en: "per plant" },
+  bulkAt: { hi: (n, m) => `${n}+ पर ${m}`, en: (n, m) => `${m} at ${n}+` },
+  askRate: { hi: "रेट के लिए पूछें", en: "Ask for price" },
   plantIn: { hi: "लगाएँ", en: "Plant" },
   add: { hi: "सूची में जोड़ें", en: "Add to list" },
   addShort: { hi: "जोड़ें", en: "Add" },
@@ -61,7 +64,7 @@ export const PT = {
     eyebrowNow: { hi: (m) => `${m} · अभी का मौसम`, en: (m) => `${m} · in season` },
     eyebrowNext: { hi: (m) => `अभी ${m} है`, en: (m) => `It's ${m}` },
     eyebrowFallback: { hi: "मौसम के हिसाब से", en: "By season" },
-    titleNow: { hi: "अभी लगाने का मौसम", en: "Plant these now" },
+    titleNow: { hi: "इस महीने के ख़ास पौधे", en: "This month's top plants" },
     titleNext: { hi: "अगला मौसम, पहले से बुकिंग।", en: "Next season — book early." },
     now: { hi: "अभी लगाएँ ✓", en: "Plant now ✓" },
     soon: { hi: (m, n) => `${m} से · ${n} महीने बाद`, en: (m, n) => `From ${m} · in ${n} mo` },
@@ -131,7 +134,7 @@ export const PT = {
     open: { hi: "सूची देखें", en: "View list" },
     send: { hi: "WhatsApp पर भेजें", en: "Send on WhatsApp" },
     pay: { hi: "ऑर्डर करें और UPI से पेमेंट करें", en: "Order & pay by UPI" },
-    go: { hi: "भेजें", en: "Send" },
+    go: { hi: "अभी खरीदें", en: "Buy now" },
     clear: { hi: "सूची खाली करें", en: "Clear list" },
     sum: { hi: "कुल", en: "Total" },
     noteLabel: { hi: "नोट (ज़रूरी नहीं)", en: "Note (optional)" },

@@ -7,6 +7,7 @@ import { localize } from "@/i18n/config";
 import { useOrder } from "@/components/plants/orderStore";
 import { useMedia } from "@/components/plants/hooks";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import LocaleLink from "@/i18n/LocaleLink";
 import { getPlant } from "@/components/plants/plantsModel";
 import { CHECKOUT, PLANTS, SESSION_KEY } from "../checkoutData";
@@ -21,6 +22,7 @@ import {
   clearSession,
   composeMessage,
   copyText,
+  waLink,
   countOf,
   digits,
   emptyQty,
@@ -64,6 +66,22 @@ function readStep() {
   }
 }
 
+const pick = (v, lang) => (v && typeof v === "object" && "hi" in v ? (v[lang] ?? v.hi) : v);
+
+// Home ke cards se: /order?add=mango (tokri mein 1 jod do) · /order?show=kinnow,lemon (sujhav mein sabse upar)
+function readIds(key) {
+  try {
+    const v = new URLSearchParams(window.location.search).get(key) || "";
+    return v
+      .split(",")
+      .map((x) => x.trim())
+      .filter((x) => PLANTS.some((p) => p.id === x))
+      .slice(0, 10);
+  } catch {
+    return [];
+  }
+}
+
 function hashForm(f) {
   const s = Object.values(f).join("~");
   let h = 5381;
@@ -89,6 +107,7 @@ export default function Checkout() {
   const [note, setNote] = useState(null); // { kind: "list" | "changed", missing }
   const [mstep, setMstep] = useState(1); // phone wizard: 1 पौधे · 2 पता · 3 पेमेंट (desktop pe sab ek saath)
   const [barMsg, setBarMsg] = useState(null);
+  const [focusIds, setFocusIds] = useState([]); // ?show= wale paudhe — sujhav mein pehle
   const isPhone = useMedia("(max-width: 1023px)");
   const router = useRouter();
   const layoutRef = useRef(null);
@@ -117,7 +136,7 @@ export default function Checkout() {
   }, [order, form, utr, lang, statusHref]);
 
   useEffect(() => {
-    live.current = { order, form, utr, shot, qty };
+    live.current = { order, form, utr, shot, qty, lang };
   });
 
   /* ---------- Sheet ---------- */
@@ -163,6 +182,15 @@ export default function Checkout() {
         if (n >= 5) {
           setSent("fail");
           sentKeyRef.current = ""; // dobara dabaane pe phir bheje
+          const L2 = live.current.lang;
+          toast.error(pick(CT.toast.failed, L2), {
+            description: pick(CT.toast.failedSub, L2),
+            duration: 12000,
+            action: {
+              label: pick(CT.toast.whatsapp, L2),
+              onClick: () => window.open(waLink(CT.status.askText[L2](id)), "_blank"),
+            },
+          });
           return;
         }
         if (n === 2) post();
@@ -175,6 +203,20 @@ export default function Checkout() {
             setSent("ok");
             doneRef.current = true;
             clearSession(SESSION_KEY);
+            const L2 = live.current.lang;
+            if (d.mismatch) {
+              // Sheet ne rakam galat paayi (Code.gs v2.1) — customer ko seedha batao, dobara pay na kare
+              toast.warning(pick(CT.toast.mismatch, L2), {
+                description: CT.toast.mismatchSub[L2](money(d.expected || 0)),
+                duration: Infinity,
+                action: {
+                  label: pick(CT.toast.whatsapp, L2),
+                  onClick: () => window.open(waLink(CT.status.askText[L2](id)), "_blank"),
+                },
+              });
+            } else {
+              toast.success(pick(CT.toast.saved, L2), { description: CT.toast.savedSub[L2](id) });
+            }
           } else again();
         })
         .catch(again);
@@ -193,6 +235,15 @@ export default function Checkout() {
   /* ---------- Restore (pehle) → warna "मेरी सूची" se bharo ---------- */
   useEffect(() => {
     const d = loadSession(SESSION_KEY);
+    const addIds = readIds("add");
+    const showIds = readIds("show");
+    if (addIds.length || showIds.length) {
+      // URL saaf karo — reload pe dobara na jude (step wala param rehne do)
+      const u0 = new URL(window.location.href);
+      u0.searchParams.delete("add");
+      u0.searchParams.delete("show");
+      window.history.replaceState(null, "", u0);
+    }
     // URL ka kadam (?step=2/3) tabhi jab wahan tak pahunch sakte hon (reload / share kiya link)
     const want = readStep();
     const hasPlants = !!d && Array.isArray(d.q) && d.q.some((x) => clampQty(x) > 0);
@@ -203,6 +254,22 @@ export default function Checkout() {
       const u = new URL(window.location.href);
       u.searchParams.delete("step");
       window.history.replaceState(null, "", u);
+    }
+    if (showIds.length) setFocusIds(showIds);
+    if (addIds.length) {
+      touchedRef.current = true; // "मेरी सूची" ka bharna ise na mitaye
+      setQty((prev) => {
+        const base = d && Array.isArray(d.q) ? emptyQty().map((_, i) => clampQty(d.q[i])) : prev;
+        return base.map((x, i) => (addIds.includes(PLANTS[i].id) ? Math.max(1, x) : x));
+      });
+      const names = addIds.map((x) => PLANTS.find((p) => p.id === x)).map((p) => (lang === "en" ? p.en : p.hi));
+      toast.success(CT.toast.added[lang](names.join(", ")));
+      if (d) {
+        // Pichhla adhoora checkout: pata wagairah rakho, par order/pay naye se (paudhe badle hain)
+        restoredRef.current = true;
+        setForm({ ...EMPTY_FORM, ...(d.f || {}) });
+      }
+      return;
     }
     if (!d) return;
     restoredRef.current = true;
@@ -247,7 +314,7 @@ export default function Checkout() {
       }
     }
     // eslint-disable-next-line react-hooks/set-state-in-effect -- "मेरी सूची" browser mein hi hoti hai
-    if (countOf(q) > 0) setQty(q);
+    if (countOf(q) > 0) setQty((prev) => prev.map((x, i) => Math.max(x, q[i]))); // jo pehle se hai wo bhi rahe
     if (listNote?.trim()) setForm((f) => (f.note ? f : { ...f, note: listNote.trim().slice(0, 300) }));
     setNote({ kind: "list", ok: countOf(q) > 0, missing: [...new Set(missing)] });
   }, [listItems, listNote, lang]);
@@ -366,7 +433,10 @@ export default function Checkout() {
 
   const wizNext = () => {
     if (mstep === 1) {
-      if (!totals.count) return setBarMsg(t(CT.pay.noPlant));
+      if (!totals.count) {
+        toast.error(t(CT.pay.noPlant));
+        return setBarMsg(t(CT.pay.noPlant));
+      }
       return goStep(2);
     }
     if (mstep === 3 && order) return scrollToEl(sendRef.current, -140); // screenshot lag gaya → "ऑर्डर भेजें" tak
@@ -378,6 +448,7 @@ export default function Checkout() {
     setBarMsg(null);
     if (!totals.count) {
       setMakeMsg(t(CT.pay.noPlant));
+      toast.error(t(CT.pay.noPlant));
       if (isPhone) {
         setBarMsg(t(CT.pay.noPlant));
         goStep(1);
@@ -392,6 +463,7 @@ export default function Checkout() {
     const first = FIELD_ORDER.find((k) => errs[k]);
     if (first) {
       setMakeMsg(t(CT.pay.fixRed));
+      toast.error(t(CT.pay.fixRed));
       if (isPhone) {
         setBarMsg(t(CT.pay.fixRed));
         if (mstep !== 2) goStep(2);
@@ -414,6 +486,7 @@ export default function Checkout() {
       e.preventDefault();
       setErrors(errs);
       setCopyMsg({ text: t(CT.pay.fixFirst), bad: true });
+      toast.error(t(CT.pay.fixFirst));
       if (isPhone) {
         goStep(2);
         setTimeout(() => focusField(first), 120);
@@ -424,12 +497,14 @@ export default function Checkout() {
     if (!shot) {
       e.preventDefault();
       setProofErr({ shot: true });
+      toast.error(t(CT.pay.shotErr));
       scrollToEl(shotRef.current, -160);
       return;
     }
     if (utr && !UTR_RE.test(utr)) {
       e.preventDefault();
       setProofErr({ utr: true });
+      toast.error(t(CT.pay.utrOptErr));
       scrollToEl(utrRef.current, -160);
       setTimeout(() => utrRef.current?.focus({ preventScroll: true }), 450);
       return;
@@ -453,6 +528,8 @@ export default function Checkout() {
     if (shot && (!utr || UTR_RE.test(utr))) logOrder();
     const ok = await copyText(message);
     setCopyMsg({ text: t(ok ? CT.pay.copied : CT.pay.notCopied), bad: !ok });
+    if (ok) toast.success(t(CT.pay.copied));
+    else toast.error(t(CT.pay.notCopied));
   };
 
   const formOk = order && !FIELD_ORDER.some((k) => errors[k]);
@@ -529,7 +606,7 @@ export default function Checkout() {
                     <span>{t(CT.plants.changed)}</span>
                   </div>
                 ) : null}
-                <CartPicker qty={qty} bulkCount={totals.bulkCount} onQty={onQty} />
+                <CartPicker qty={qty} bulkCount={totals.bulkCount} onQty={onQty} focus={focusIds} />
               </StepCard>
             </div>
           </div>

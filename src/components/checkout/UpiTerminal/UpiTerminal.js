@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, Copy, ScanLine, Smartphone } from "lucide-react";
+import { toast } from "sonner";
 import { useLang } from "@/i18n/LangProvider";
 import { CHECKOUT } from "../checkoutData";
 import { CT } from "../checkoutText";
@@ -22,6 +23,8 @@ export default function UpiTerminal({ amount, note, title, idLabel, idValue, lin
   const copyUpi = async () => {
     const ok = await copyText(CHECKOUT.upiId);
     setMsg({ text: t(ok ? CT.pay.upiCopied : CT.pay.upiNotCopied), bad: !ok });
+    if (ok) toast.success(t(CT.pay.upiCopied));
+    else toast.error(t(CT.pay.upiNotCopied));
   };
   const openApp = () => {
     clearTimeout(timer.current);
