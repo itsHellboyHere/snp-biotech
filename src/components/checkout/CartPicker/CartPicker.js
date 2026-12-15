@@ -48,22 +48,21 @@ function Pic({ p, size }) {
    2. "आपके लिए सुझाव" — 8 card, ek tap mein "+ जोड़ें" (jo tokri mein hai uske saath wale group pehle)
    3. "सभी पौधे देखें" — khulne wali poori list (sab 21), har line pe "+ जोड़ें"
    Jo card se joda, wo card wahin "✓ जुड़ गया" ban ke rehta hai — list uchhalti nahi. */
-export default function CartPicker({ qty, bulkCount, onQty, showTest = false }) {
+export default function CartPicker({ qty, bulkCount, onQty }) {
   const { lang, t } = useLang();
   const [open, setOpen] = useState(false);
   const [pinned, setPinned] = useState(() => new Set()); // sujhav se jode — wahin dikhte rahen
   const bulk = isBulk(bulkCount);
 
-  const list = PLANTS.map((p, i) => ({ p, i })).filter(({ p }) => showTest || !p.test);
+  const list = PLANTS.map((p, i) => ({ p, i }));
   const cart = list.filter(({ i }) => qty[i] > 0);
   const nameOf = (p) => (lang === "en" ? p.en : p.hi);
   const otherOf = (p) => (lang === "en" ? p.hi : p.en);
 
   const groupsInCart = new Set(cart.map(({ p }) => p.g));
 
-  // Rank: test (sirf ?test=1) → jo group tokri mein hai → sabse zyada bikne wale → photo wale
+  // Rank: jo group tokri mein hai → sabse zyada bikne wale → photo wale
   const rank = (p) => {
-    if (p.test) return -1000;
     const pop = POPULAR.indexOf(p.id);
     const base = pop < 0 ? 99 : pop;
     return base + (groupsInCart.size && !groupsInCart.has(p.g) ? 50 : 0) + (p.img ? 0 : 20);
@@ -85,7 +84,7 @@ export default function CartPicker({ qty, bulkCount, onQty, showTest = false }) 
         <span className={styles.per}>
           <b lang="en">{money(u)}</b> {CT.plants.per[lang]}
         </span>
-        {!bulk && !p.fixed ? (
+        {!bulk ? (
           <span className={styles.bulkHint}>{CT.plants.bulkAt[lang](CHECKOUT.bulkFrom, money(p.r))}</span>
         ) : null}
       </span>
@@ -125,13 +124,10 @@ export default function CartPicker({ qty, bulkCount, onQty, showTest = false }) 
             {cart.map(({ p, i }) => {
               const u = unitRate(p, bulkCount);
               return (
-                <li key={p.id} className={styles.row} data-test={p.test || undefined}>
+                <li key={p.id} className={styles.row}>
                   <Pic p={p} />
                   <div className={styles.info}>
-                    <p className={styles.name}>
-                      {nameOf(p)}
-                      {p.test ? <span className={styles.testTag}>{t(CT.plants.testTag)}</span> : null}
-                    </p>
+                    <p className={styles.name}>{nameOf(p)}</p>
                     <p className={styles.other} lang={lang === "en" ? "hi" : "en"}>
                       {otherOf(p)}
                     </p>
@@ -178,13 +174,10 @@ export default function CartPicker({ qty, bulkCount, onQty, showTest = false }) 
           </h3>
           <ul className={styles.cards}>
             {suggest.map(({ p, i }) => (
-              <li key={p.id} className={styles.card} data-on={qty[i] > 0 || undefined} data-test={p.test || undefined}>
+              <li key={p.id} className={styles.card} data-on={qty[i] > 0 || undefined}>
                 <Pic p={p} size="lg" />
                 <div className={styles.cInfo}>
-                  <p className={styles.cName}>
-                    {nameOf(p)}
-                    {p.test ? <span className={styles.testTag}>{t(CT.plants.testTag)}</span> : null}
-                  </p>
+                  <p className={styles.cName}>{nameOf(p)}</p>
                   <p className={styles.cRate}>
                     <b lang="en">{money(unitRate(p, bulkCount))}</b> <span>{CT.plants.per[lang]}</span>
                   </p>
@@ -204,7 +197,7 @@ export default function CartPicker({ qty, bulkCount, onQty, showTest = false }) 
         aria-controls="all-plants"
         onClick={() => setOpen((o) => !o)}
       >
-        {open ? t(CT.plants.allClose) : CT.plants.allOpen[lang](list.filter(({ p }) => !p.test).length)}
+        {open ? t(CT.plants.allClose) : CT.plants.allOpen[lang](list.length)}
         <ChevronDown
           size={18}
           strokeWidth={2.4}

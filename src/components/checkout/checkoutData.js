@@ -53,16 +53,12 @@ export const PLANTS = [
   { id: "toon", g: "timber", hi: "तून", en: "Toon", r: 110, img: "/plants/checkout/toon.webp" },
   { id: "teak", g: "timber", hi: "सागवान", en: "Teak", r: 80, img: "/plants/teak.webp", site: "teak" },
   { id: "shisham", g: "timber", hi: "शीशम", en: "Shisham", r: 120, img: "/plants/checkout/shisham.webp" },
-  // Sirf pay jaanch ke liye — page pe tabhi dikhta hai jab URL mein ?test=1 ho (?test=0 se band).
-  // fixed = rate hamesha r (koi 30% nahi) · bulk ki ginti mein nahi gina jaata. Asli launch ke baad hata do.
-  { id: "test", g: "test", hi: "टेस्ट पौधा", en: "Test plant", r: 1, fixed: true, test: true },
 ];
 
 // "आपके लिए सुझाव" — sabse zyada bikne wale pehle (photo wale paudhe upar)
 export const POPULAR = ["guava", "lemon", "mango", "amla", "kinnow", "litchi", "mosambi", "chikoo", "teak", "neem",
   "papaya", "banana", "pomegranate", "mahogany", "eucalyptus", "poplar", "sandalwood", "fig", "toon", "shisham", "avocado"];
 
-export const TEST_KEY = "snp:test"; // sessionStorage — ?test=1 ek baar khola to poore tab mein yaad
 
 // Sheet mein Hindi naam hi jaata hai (partner ke page jaisa) — dropdown mein dono
 export const STATES = [

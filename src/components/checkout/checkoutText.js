@@ -109,7 +109,6 @@ export const CT = {
     added: { hi: "जुड़ गया", en: "Added" },
     allOpen: { hi: (n) => `सभी ${n} पौधे देखें`, en: (n) => `See all ${n} plants` },
     allClose: { hi: "पूरी लिस्ट बंद करें", en: "Close full list" },
-    testTag: { hi: "टेस्ट", en: "TEST" },
     bulkAt: { hi: (n, m) => `${n}+ पर ${m}`, en: (n, m) => `${m} at ${n}+` },
     less: { hi: "कम करें", en: "Decrease" },
     more: { hi: "बढ़ाएँ", en: "Increase" },

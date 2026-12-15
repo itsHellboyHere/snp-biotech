@@ -94,10 +94,6 @@
   align-self: start;
 }
 
-.row[data-test] {
-  box-shadow: inset 0 0 0 2px #e2a73a;
-  background: #fffaf0;
-}
 
 @keyframes rowIn {
   from {
@@ -243,18 +239,6 @@
   color: var(--stone-700);
 }
 
-.testTag {
-  display: inline-flex;
-  align-items: center;
-  min-height: 22px;
-  padding: 1px 8px 0;
-  border-radius: var(--radius-pill);
-  font-size: 0.75rem;
-  font-weight: 700;
-  line-height: 1;
-  color: #7a4b05;
-  background: #fde7b8;
-}
 
 /* ---------- 2. Sujhav (phone: side-scroll, chaudi jagah: grid) ---------- */
 .cards {
@@ -304,9 +288,6 @@
   background: #fbfef4;
 }
 
-.card[data-test] {
-  box-shadow: inset 0 0 0 2px #e2a73a;
-}
 
 .cInfo {
   min-width: 0;
