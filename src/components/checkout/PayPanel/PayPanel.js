@@ -36,6 +36,8 @@ export default function PayPanel({
   onShot,
   proofErr,
   utrRef,
+  shotRef,
+  sendRef,
   onSendClick,
   onCopy,
   copyMsg,
@@ -74,11 +76,20 @@ export default function PayPanel({
       {/* ---------- 2. Saboot ---------- */}
       <section className={styles.part} aria-label={t(CT.pay.k2)}>
         <Kadam n={2} title={t(CT.pay.k2)} sub={t(CT.pay.k2sub)} />
-        <ProofFields utr={utr} onUtr={onUtr} shot={shot} onShot={onShot} errors={proofErr} utrRef={utrRef} />
+        <ProofFields
+          utrOptional
+          utr={utr}
+          onUtr={onUtr}
+          shot={shot}
+          onShot={onShot}
+          errors={proofErr}
+          utrRef={utrRef}
+          shotRef={shotRef}
+        />
       </section>
 
       {/* ---------- 3. Bhejo ---------- */}
-      <section className={styles.part} aria-label={t(CT.pay.k3)}>
+      <section ref={sendRef} className={styles.part} aria-label={t(CT.pay.k3)}>
         <Kadam n={3} title={t(CT.pay.k3)} sub={t(CT.pay.k3sub)} />
         <a
           className={`${ui.btn} ${ui.wa} ${ui.full} ${styles.send}`}

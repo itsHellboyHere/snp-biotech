@@ -96,6 +96,8 @@ export default function Checkout() {
   const fieldRefs = useRef({});
   const honeyRef = useRef(null);
   const utrRef = useRef(null);
+  const shotRef = useRef(null);
+  const sendRef = useRef(null);
   const payRef = useRef(null);
   const plantsRef = useRef(null);
   const restoredRef = useRef(false);
@@ -379,6 +381,7 @@ export default function Checkout() {
       if (!totals.count) return setBarMsg(t(CT.pay.noPlant));
       return goStep(2);
     }
+    if (mstep === 3 && order) return scrollToEl(sendRef.current, -140); // screenshot lag gaya → "ऑर्डर भेजें" tak
     make();
   };
 
@@ -429,16 +432,18 @@ export default function Checkout() {
       } else focusField(first);
       return;
     }
-    if (!UTR_RE.test(utr)) {
+    // Screenshot zaroori · UTR ab zaroori nahi — par likha hai to 12 ank ka ho
+    if (!shot) {
+      e.preventDefault();
+      setProofErr({ shot: true });
+      scrollToEl(shotRef.current, -160);
+      return;
+    }
+    if (utr && !UTR_RE.test(utr)) {
       e.preventDefault();
       setProofErr({ utr: true });
       scrollToEl(utrRef.current, -160);
       setTimeout(() => utrRef.current?.focus({ preventScroll: true }), 450);
-      return;
-    }
-    if (!shot) {
-      e.preventDefault();
-      setProofErr({ shot: true });
       return;
     }
     setProofErr({});
@@ -456,15 +461,25 @@ export default function Checkout() {
       focusField(first);
       return;
     }
-    if (UTR_RE.test(utr) && shot) logOrder();
+    if (shot && (!utr || UTR_RE.test(utr))) logOrder();
     const ok = await copyText(message);
     setCopyMsg({ text: t(ok ? CT.pay.copied : CT.pay.notCopied), bad: !ok });
   };
 
   const formOk = order && !FIELD_ORDER.some((k) => errors[k]);
-  const primary = order
-    ? { label: t(CT.pay.payNow), go: () => scrollToEl(payRef.current) }
-    : { label: t(CT.pay.makeShort), go: make };
+  // Bill ka bada button — jis kadam pe customer hai, wahi kaam (paise bhej diye to "पेमेंट करें" nahi)
+  const stage = !order ? "make" : sentBox ? "sent" : shot ? "proof" : "pay";
+  const primaryLabel = {
+    make: t(CT.pay.makeShort),
+    pay: t(CT.pay.payNow),
+    proof: t(CT.pay.toSend),
+    sent: null,
+  }[stage];
+  const onPrimary = () => {
+    if (stage === "make") make();
+    else if (stage === "pay") scrollToEl(payRef.current);
+    else if (stage === "proof") scrollToEl(sendRef.current, -140);
+  };
 
   return (
     <>
@@ -567,7 +582,7 @@ export default function Checkout() {
                     utr={utr}
                     onUtr={(v) => {
                       setUtr(v);
-                      if (proofErr.utr && UTR_RE.test(v)) setProofErr((p) => ({ ...p, utr: false }));
+                      if (proofErr.utr && (!v || UTR_RE.test(v))) setProofErr((p) => ({ ...p, utr: false }));
                     }}
                     shot={shot}
                     onShot={(s) => {
@@ -576,6 +591,8 @@ export default function Checkout() {
                     }}
                     proofErr={proofErr}
                     utrRef={utrRef}
+                    shotRef={shotRef}
+                    sendRef={sendRef}
                     onSendClick={onSendClick}
                     onCopy={onCopy}
                     copyMsg={copyMsg}
@@ -597,8 +614,9 @@ export default function Checkout() {
               qty={qty}
               totals={totals}
               orderId={order?.id}
-              onPrimary={sent === "ok" ? null : primary.go}
-              primaryLabel={primary.label}
+              onPrimary={stage === "sent" ? null : onPrimary}
+              primaryLabel={primaryLabel}
+              stage={stage}
             />
           </div>
         </aside>
@@ -610,7 +628,17 @@ export default function Checkout() {
         onBack={wizBack}
         onNext={wizNext}
         msg={barMsg}
-        nextLabel={mstep === 1 ? t(CT.wiz.next1) : mstep === 2 ? t(CT.wiz.next2) : !order ? t(CT.wiz.next3) : null}
+        nextLabel={
+          mstep === 1
+            ? t(CT.wiz.next1)
+            : mstep === 2
+              ? t(CT.wiz.next2)
+              : !order
+                ? t(CT.wiz.next3)
+                : stage === "proof"
+                  ? t(CT.pay.toSend)
+                  : null
+        }
       />
     </>
   );

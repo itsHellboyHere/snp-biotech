@@ -39,7 +39,7 @@ export const CT = {
     steps: [
       { hi: "पौधे चुनें और पता भरें", en: "Pick plants and add your address" },
       { hi: "QR से पौधों का पेमेंट करें", en: "Pay for the plants by QR" },
-      { hi: "UTR और स्क्रीनशॉट भेजें", en: "Send the UTR and screenshot" },
+      { hi: "पेमेंट का स्क्रीनशॉट भेजें", en: "Send the payment screenshot" },
       { hi: "पैक होने पर डिलीवरी चार्ज दें", en: "Pay delivery once packed" },
     ],
   },
@@ -152,6 +152,9 @@ export const CT = {
     },
     make: { hi: "मेरा कुल रेट देखें और पेमेंट करें", en: "See my total and pay" },
     makeShort: { hi: "पेमेंट पर जाएँ", en: "Continue to pay" },
+    toSend: { hi: "आगे: ऑर्डर भेजें", en: "Next: send the order" },
+    sentDone: { hi: "ऑर्डर भेज दिया गया", en: "Order sent" },
+    proofOk: { hi: "पेमेंट का स्क्रीनशॉट लग गया", en: "Payment screenshot added" },
     noPlant: { hi: "कृपया ऊपर से कम से कम एक पौधा चुनें।", en: "Please pick at least one plant above." },
     min: { hi: (m) => `कम से कम ${m} का ऑर्डर होना चाहिए।`, en: (m) => `The minimum order is ${m}.` },
     tooBig: {
@@ -197,8 +200,11 @@ export const CT = {
     // Pay step ke 3 chhote kadam (bade gol number ke saath)
     k1: { hi: (m) => `${m} भेजें`, en: (m) => `Send ${m}` },
     k1sub: { hi: "QR स्कैन करें या \"UPI ऐप से पे करें\" दबाएँ।", en: "Scan the QR or press \"Pay with UPI app\"." },
-    k2: { hi: "पेमेंट का सबूत डालें", en: "Add payment proof" },
-    k2sub: { hi: "पेमेंट सफल होने के बाद ये दोनों भरें।", en: "Fill both after the payment succeeds." },
+    k2: { hi: "पेमेंट का स्क्रीनशॉट लगाएँ", en: "Add the payment screenshot" },
+    k2sub: {
+      hi: "पेमेंट सफल होने के बाद उस स्क्रीन का फ़ोटो लगाएँ। UTR नंबर डालना ज़रूरी नहीं।",
+      en: "After the payment succeeds, attach a photo of that screen. The UTR number is optional.",
+    },
     k3: { hi: "ऑर्डर भेजें", en: "Send the order" },
     k3sub: {
       hi: "WhatsApp खुलेगा, वहाँ Send दबाएँ। पैसा हमारे खाते में दिखते ही ऑर्डर नंबर के साथ कन्फर्मेशन आएगा।",
@@ -209,6 +215,11 @@ export const CT = {
     utrSub: {
       hi: "UPI ऐप में पेमेंट सफल होने के बाद \"UPI Ref No\" या \"UTR\" लिखा होता है।",
       en: "After a successful payment, your UPI app shows \"UPI Ref No\" or \"UTR\".",
+    },
+    utrOpt: { hi: "UTR नंबर (ज़रूरी नहीं)", en: "UTR number (optional)" },
+    utrOptErr: {
+      hi: "UTR 12 अंक का होता है। सही लिखें या ये खाना खाली छोड़ दें।",
+      en: "A UTR has 12 digits. Enter it correctly or leave this empty.",
     },
     utrPh: { hi: "जैसे 412345678901", en: "e.g. 412345678901" },
     utrErr: { hi: "कृपया 12 अंकों का UTR नंबर लिखें।", en: "Please enter the 12 digit UTR number." },

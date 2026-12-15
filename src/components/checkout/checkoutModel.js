@@ -132,7 +132,7 @@ export function composeMessage({ order, form, utr, lang, statusUrl }) {
   const note = form.note.trim();
   if (note) lines.push(L("note") + note);
   lines.push(L("paid") + money(order.total) + " (UPI)");
-  lines.push(L("utr") + (utr || L("noUtr")));
+  if (utr) lines.push(L("utr") + utr); // UTR ab zaroori nahi — na ho to line hi nahi
   lines.push(L("shot"));
   if (statusUrl) lines.splice(2, 0, L("statusLink") + statusUrl);
   return lines.join("\n");

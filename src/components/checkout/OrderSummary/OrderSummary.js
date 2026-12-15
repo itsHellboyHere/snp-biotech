@@ -1,6 +1,6 @@
 "use client";
 
-import { ShieldCheck, Truck } from "lucide-react";
+import { CircleCheck, ShieldCheck, Truck } from "lucide-react";
 import { useLang } from "@/i18n/LangProvider";
 import { PLANTS } from "../checkoutData";
 import { CT } from "../checkoutText";
@@ -10,7 +10,7 @@ import styles from "./OrderSummary.module.css";
 
 /* Bill: chune hue paudhe, kul, delivery "पैकिंग के बाद", aur ek bada button.
    Desktop pe daayein chipka rehta hai; phone pe step 3 ke andar. */
-export default function OrderSummary({ qty, totals, orderId, onPrimary, primaryLabel, compact = false }) {
+export default function OrderSummary({ qty, totals, orderId, onPrimary, primaryLabel, stage, compact = false }) {
   const { lang, t } = useLang();
   const picked = PLANTS.map((p, i) => ({ p, q: qty[i] })).filter((x) => x.q > 0);
 
@@ -71,6 +71,14 @@ export default function OrderSummary({ qty, totals, orderId, onPrimary, primaryL
           <dd lang="en">{money(totals.sum)}</dd>
         </div>
       </dl>
+
+      {/* Screenshot lag gaya / order bhej diya — "अभी ये पेमेंट करें" ki jagah hara pakka-pan */}
+      {stage === "proof" || stage === "sent" ? (
+        <p className={styles.done} role="status">
+          <CircleCheck size={18} strokeWidth={2.2} aria-hidden="true" />
+          {t(stage === "sent" ? CT.pay.sentDone : CT.pay.proofOk)}
+        </p>
+      ) : null}
 
       {onPrimary ? (
         <button type="button" className={`${ui.btn} ${ui.lime} ${ui.full}`} onClick={onPrimary}>

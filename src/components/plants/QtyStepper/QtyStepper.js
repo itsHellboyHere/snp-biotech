@@ -25,10 +25,13 @@ export default function QtyStepper({ value, step = 1, onChange, size = "md", lab
     live.current = { value, onChange };
   });
   const hold = useRef({ wait: 0, tick: 0, count: 0 });
+  // 0 karne wala "−" pointerdown pe nahi, click pe chalta hai (neeche dekho) — kaunse button pe dabaya
+  const zeroOn = useRef(null);
 
-  const bump = (dir, n = step) => {
+  // floor: hold karte waqt 0 tak nahi jaate (kam se kam ek step) — hatana ho to alag se tap
+  const bump = (dir, n = step, floor = 0) => {
     const { value: v, onChange: change } = live.current;
-    const next = dir > 0 ? clamp(v < step ? step : v + n) : v - n > 0 ? v - n : 0;
+    const next = dir > 0 ? clamp(v < step ? step : v + n) : Math.max(floor, v - n > 0 ? v - n : 0);
     if (next !== v) {
       live.current.value = next; // agla tick isi se aage badhe
       change(next);
@@ -56,21 +59,39 @@ export default function QtyStepper({ value, step = 1, onChange, size = "md", lab
     e.preventDefault(); // phone pe text select / zoom na ho
     const dir = dirOf(e);
     stop();
+    zeroOn.current = null;
+    // BUG FIX: 1 → 0 pointerdown pe kiya to stepper hat ke usi jagah "जोड़ें" button aa jaata tha,
+    // aur ungli uthne pe wahi tap ("click") naye button pe lag ke paudha phir jod deta tha —
+    // lagta tha "−" kaam hi nahi kar raha. Ab 0 wala kaam click pe hota hai (tap poora hone ke baad).
+    if (dir < 0 && live.current.value - step <= 0) {
+      zeroOn.current = e.currentTarget;
+      return;
+    }
     bump(dir);
     hold.current.count = 0;
     hold.current.wait = setTimeout(() => {
       hold.current.tick = setInterval(() => {
         hold.current.count += 1;
         // pehle ~16 baar ek-ek, phir 10-10 (bade order jaldi)
-        bump(dir, hold.current.count > 16 ? Math.max(step, 10) : step);
-        if (dir < 0 && live.current.value === 0) stop();
+        bump(dir, hold.current.count > 16 ? Math.max(step, 10) : step, dir < 0 ? step : 0);
+        if (dir < 0 && live.current.value <= step) stop(); // hold se 0 nahi — wahi ghost-click wali dikkat
       }, HOLD_EVERY);
     }, HOLD_DELAY);
   };
 
   // Keyboard (Enter/Space) wala click — mouse/touch pointer se pehle hi sambhal liya
+  // + "−" ka 0 wala tap (pointerdown pe roka tha) — ab yahan, jab click isi button pe poora ho chuka
   const onKeyClick = (e) => {
+    if (zeroOn.current && zeroOn.current === e.currentTarget) {
+      zeroOn.current = null;
+      bump(-1);
+      return;
+    }
     if (e.detail === 0) bump(dirOf(e));
+  };
+  const onCancel = () => {
+    stop();
+    zeroOn.current = null; // ungli khisak ke scroll ban gayi — kuch mat hatao
   };
 
   const commit = (raw) => {
@@ -86,7 +107,7 @@ export default function QtyStepper({ value, step = 1, onChange, size = "md", lab
         onPointerDown={onDown}
         onPointerUp={stop}
         onPointerLeave={stop}
-        onPointerCancel={stop}
+        onPointerCancel={onCancel}
         onContextMenu={(e) => e.preventDefault()}
         onClick={onKeyClick}
       >
@@ -113,7 +134,7 @@ export default function QtyStepper({ value, step = 1, onChange, size = "md", lab
         onPointerDown={onDown}
         onPointerUp={stop}
         onPointerLeave={stop}
-        onPointerCancel={stop}
+        onPointerCancel={onCancel}
         onContextMenu={(e) => e.preventDefault()}
         onClick={onKeyClick}
       >
