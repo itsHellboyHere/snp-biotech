@@ -30,7 +30,7 @@ export const GROUPS = [
   { id: "timber", name: { hi: "लकड़ी के पौधे", en: "Timber plants" } },
 ];
 
-// r = bulk rate (25+ paudhe) · img = website ki apni photo (na ho to patta icon) · site = "मेरी सूची" wala id
+// r = bulk rate (25+ paudhe) · img = photo (/plants/real = nursery ki asli, /plants/checkout = Muse se bani) · site = "मेरी सूची" wala id
 export const PLANTS = [
   { id: "guava", g: "fruit", hi: "अमरूद", en: "Guava", r: 120, img: "/plants/guava-taiwan.webp", site: "guava" },
   { id: "lemon", g: "fruit", hi: "नींबू", en: "Lemon", r: 160, img: "/plants/real/lemon-1.webp", site: "lemon" },
@@ -39,20 +39,20 @@ export const PLANTS = [
   { id: "litchi", g: "fruit", hi: "लीची", en: "Litchi", r: 320, img: "/plants/real/litchi-1.webp", site: "litchi" },
   { id: "mosambi", g: "fruit", hi: "मौसमी", en: "Mosambi", r: 130, img: "/plants/real/mosambi-1.webp", site: "mosambi" },
   { id: "mango", g: "fruit", hi: "आम", en: "Mango", r: 350, img: "/plants/real/mango-1.webp", site: "mango" },
-  { id: "papaya", g: "fruit", hi: "पपीता", en: "Papaya", r: 35 },
-  { id: "banana", g: "fruit", hi: "केला", en: "Banana", r: 35 },
-  { id: "pomegranate", g: "fruit", hi: "अनार", en: "Pomegranate", r: 220 },
+  { id: "papaya", g: "fruit", hi: "पपीता", en: "Papaya", r: 35, img: "/plants/checkout/papaya.webp" },
+  { id: "banana", g: "fruit", hi: "केला", en: "Banana", r: 35, img: "/plants/checkout/banana.webp" },
+  { id: "pomegranate", g: "fruit", hi: "अनार", en: "Pomegranate", r: 220, img: "/plants/checkout/pomegranate.webp" },
   { id: "amla", g: "fruit", hi: "आंवला", en: "Amla", r: 210, img: "/plants/amla.webp", site: "amla" },
-  { id: "fig", g: "fruit", hi: "अंजीर", en: "Fig", r: 180 },
-  { id: "avocado", g: "fruit", hi: "एवोकाडो", en: "Avocado", r: 700 },
-  { id: "eucalyptus", g: "timber", hi: "यूकेलिप्टस", en: "Eucalyptus", r: 18 },
-  { id: "poplar", g: "timber", hi: "पॉपलर", en: "Poplar", r: 52 },
-  { id: "mahogany", g: "timber", hi: "महोगनी", en: "Mahogany", r: 110 },
-  { id: "sandalwood", g: "timber", hi: "चंदन", en: "Sandalwood", r: 190 },
+  { id: "fig", g: "fruit", hi: "अंजीर", en: "Fig", r: 180, img: "/plants/checkout/fig.webp" },
+  { id: "avocado", g: "fruit", hi: "एवोकाडो", en: "Avocado", r: 700, img: "/plants/checkout/avocado.webp" },
+  { id: "eucalyptus", g: "timber", hi: "यूकेलिप्टस", en: "Eucalyptus", r: 18, img: "/plants/checkout/eucalyptus.webp" },
+  { id: "poplar", g: "timber", hi: "पॉपलर", en: "Poplar", r: 52, img: "/plants/checkout/poplar.webp" },
+  { id: "mahogany", g: "timber", hi: "महोगनी", en: "Mahogany", r: 110, img: "/plants/checkout/mahogany.webp" },
+  { id: "sandalwood", g: "timber", hi: "चंदन", en: "Sandalwood", r: 190, img: "/plants/checkout/sandalwood.webp" },
   { id: "neem", g: "timber", hi: "नीम", en: "Neem", r: 120, img: "/plants/neem.webp", site: "neem" },
-  { id: "toon", g: "timber", hi: "तून", en: "Toon", r: 110 },
+  { id: "toon", g: "timber", hi: "तून", en: "Toon", r: 110, img: "/plants/checkout/toon.webp" },
   { id: "teak", g: "timber", hi: "सागवान", en: "Teak", r: 80, img: "/plants/teak.webp", site: "teak" },
-  { id: "shisham", g: "timber", hi: "शीशम", en: "Shisham", r: 120 },
+  { id: "shisham", g: "timber", hi: "शीशम", en: "Shisham", r: 120, img: "/plants/checkout/shisham.webp" },
   // Sirf pay jaanch ke liye — page pe tabhi dikhta hai jab URL mein ?test=1 ho (?test=0 se band).
   // fixed = rate hamesha r (koi 30% nahi) · bulk ki ginti mein nahi gina jaata. Asli launch ke baad hata do.
   { id: "test", g: "test", hi: "टेस्ट पौधा", en: "Test plant", r: 1, fixed: true, test: true },

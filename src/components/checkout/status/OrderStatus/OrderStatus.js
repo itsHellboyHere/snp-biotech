@@ -2,13 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { MessageCircle, RefreshCw, ShoppingBag } from "lucide-react";
+import { ChevronRight, MessageCircle, Package, RefreshCw, ShoppingBag } from "lucide-react";
 import LocaleLink from "@/i18n/LocaleLink";
 import { useLang } from "@/i18n/LangProvider";
 import { localize } from "@/i18n/config";
 import { CHECKOUT } from "../../checkoutData";
 import { CT } from "../../checkoutText";
-import { ID_RE, UTR_RE, money, scrollToEl, waLink } from "../../checkoutModel";
+import { ID_RE, UTR_RE, money, recentOrders, rememberOrder, scrollToEl, waLink } from "../../checkoutModel";
 import { fetchStatus, postToSheet } from "../../checkoutApi";
 import StatusLookup from "../../StatusLookup/StatusLookup";
 import StatusTimeline from "../StatusTimeline/StatusTimeline";
@@ -55,6 +55,11 @@ export default function OrderStatus() {
   const [spin, setSpin] = useState(false);
   const utrRef = useRef(null);
   const alive = useRef(true);
+  const [mine, setMine] = useState([]); // is phone pe kiye orders (localStorage)
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage sirf browser mein
+    if (view === "find") setMine(recentOrders());
+  }, [view]);
 
   useEffect(() => {
     alive.current = true;
@@ -87,6 +92,7 @@ export default function OrderStatus() {
         if (d && d.ok) {
           setData(d);
           setView("view");
+          rememberOrder(id); // WhatsApp link se khola (naya phone) — agli baar ek tap mein
         } else if (d && d.busy) {
           if (!quiet) {
             setErr(t(S.busy));
@@ -105,7 +111,7 @@ export default function OrderStatus() {
         if (alive.current) setSpin(false);
       }
     },
-    [id, t, S]
+    [id, t, S],
   );
 
   useEffect(() => {
@@ -201,7 +207,8 @@ export default function OrderStatus() {
         p = t(S.p.packedPay);
         needPay = true;
       }
-    } else if (st === "courierpaid") [h, p] = [data.charge === 0 ? t(S.h.courierpaidFree) : t(S.h.courierpaid), t(S.p.courierpaid)];
+    } else if (st === "courierpaid")
+      [h, p] = [data.charge === 0 ? t(S.h.courierpaidFree) : t(S.h.courierpaid), t(S.p.courierpaid)];
     else if (st === "shipped") [h, p] = [t(S.h.shipped), data.tracking ? t(S.p.shipped) : t(S.p.shippedWait)];
     else if (st === "cancelled") [h, p] = [t(S.h.cancelled), t(S.p.cancelled)];
     else [h, p] = [t(S.h.received), t(S.p.received)];
@@ -225,8 +232,60 @@ export default function OrderStatus() {
       </header>
 
       {view === "find" ? (
-        <div className={`${ui.card} ${styles.box}`}>
-          <StatusLookup initial={id ?? ""} onGo={goTo} />
+        <div className={styles.find}>
+          {mine.length ? (
+            <section className={`${ui.card} ${styles.box}`} aria-labelledby="mine-h">
+              <h2 id="mine-h" className={styles.findH}>
+                <Package size={20} strokeWidth={2} aria-hidden="true" />
+                {t(S.mine)}
+              </h2>
+              <ul className={styles.mine}>
+                {mine.map((o) => (
+                  <li key={o.id}>
+                    <button type="button" className={styles.mineBtn} onClick={() => goTo(o.id)}>
+                      <span className={styles.mineId} lang="en">
+                        {o.id}
+                      </span>
+                      <span className={styles.mineGo}>
+                        {t(S.mineOpen)}
+                        <ChevronRight size={18} strokeWidth={2.4} aria-hidden="true" />
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          <div className={`${ui.card} ${styles.box}`}>
+            <StatusLookup initial={id ?? ""} onGo={goTo} />
+          </div>
+
+          <section className={`${ui.card} ${styles.box}`} aria-labelledby="where-h">
+            <h2 id="where-h" className={styles.findH}>
+              {t(S.where)}
+            </h2>
+            <ul className={styles.where}>
+              {t(S.whereLines).map((l) => (
+                <li key={l}>{l}</li>
+              ))}
+            </ul>
+            <div className={styles.findActions}>
+              <a
+                className={`${ui.btn} ${ui.wa}`}
+                href={waLink(t(S.whereAsk))}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <MessageCircle size={18} strokeWidth={2.2} aria-hidden="true" />
+                {t(S.ask)}
+              </a>
+              <LocaleLink className={`${ui.ghost}`} href="/order">
+                <ShoppingBag size={18} strokeWidth={2.2} aria-hidden="true" />
+                {t(S.newOrder)}
+              </LocaleLink>
+            </div>
+          </section>
         </div>
       ) : null}
 
@@ -243,7 +302,12 @@ export default function OrderStatus() {
             {err}
           </p>
           <StatusLookup initial={id ?? ""} onGo={goTo} />
-          <a className={`${ui.btn} ${ui.wa}`} href={waLink(id ? S.askText[lang](id) : "")} target="_blank" rel="noopener noreferrer">
+          <a
+            className={`${ui.btn} ${ui.wa}`}
+            href={waLink(id ? S.askText[lang](id) : "")}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             <MessageCircle size={18} strokeWidth={2.2} aria-hidden="true" />
             {t(S.ask)}
           </a>
@@ -323,7 +387,12 @@ export default function OrderStatus() {
                 <RefreshCw className={spin ? styles.spin : ""} size={16} strokeWidth={2.2} aria-hidden="true" />
                 {t(S.refresh)}
               </button>
-              <a className={`${ui.btn} ${ui.wa}`} href={waLink(S.askText[lang](id))} target="_blank" rel="noopener noreferrer">
+              <a
+                className={`${ui.btn} ${ui.wa}`}
+                href={waLink(S.askText[lang](id))}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 <MessageCircle size={18} strokeWidth={2.2} aria-hidden="true" />
                 {t(S.ask)}
               </a>

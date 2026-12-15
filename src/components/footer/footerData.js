@@ -25,6 +25,7 @@ export const FOOTER = {
     { href: "/our-story", label: { hi: "हमारी कहानी", en: "Our Story" } },
     { href: "/how-we-grow", label: { hi: "पौधे कैसे तैयार होते हैं", en: "How We Grow" } },
     { href: "/contact", label: { hi: "नर्सरी आइए", en: "Visit the Nursery" } },
+    { href: "/order/status", label: { hi: "ऑर्डर का स्टेटस देखें", en: "Track your order" } },
   ],
 
   phoneLabel: { hi: "फ़ोन", en: "Phone" },

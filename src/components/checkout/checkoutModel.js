@@ -238,3 +238,24 @@ export function scrollToEl(el, offset = -88) {
   if (lenis && fine) lenis.scrollTo(y, { duration: 0.9, force: true });
   else window.scrollTo({ top: y, behavior: "smooth" });
 }
+
+/* ---------- Is phone pe kiye orders (status page pe ek tap mein khulein) ----------
+   Sirf order number + samay — naam/pata kuch nahi. Aakhri 5. */
+const MY_KEY = "snp:myorders";
+export function recentOrders() {
+  try {
+    const a = JSON.parse(window.localStorage.getItem(MY_KEY) || "[]");
+    return Array.isArray(a) ? a.filter((x) => x && ID_RE.test(x.id)).slice(0, 5) : [];
+  } catch {
+    return [];
+  }
+}
+export function rememberOrder(id) {
+  if (!ID_RE.test(id)) return;
+  try {
+    const rest = recentOrders().filter((x) => x.id !== id);
+    window.localStorage.setItem(MY_KEY, JSON.stringify([{ id, t: Date.now() }, ...rest].slice(0, 5)));
+  } catch {
+    /* storage band — koi baat nahi */
+  }
+}

@@ -342,6 +342,23 @@ export const CT = {
   status: {
     eyebrow: { hi: "ऑर्डर स्टेटस", en: "Order status" },
     findTitle: { hi: "अपना ऑर्डर नंबर डालें", en: "Enter your order number" },
+    mine: { hi: "इस फ़ोन से किए गए ऑर्डर", en: "Orders made from this phone" },
+    mineOpen: { hi: "देखें", en: "View" },
+    where: { hi: "ऑर्डर नंबर कहाँ मिलेगा?", en: "Where is my order number?" },
+    whereLines: {
+      hi: [
+        "ऑर्डर करते समय आपने हमें जो WhatsApp मैसेज भेजा था, उसमें \"ऑर्डर नंबर: SNP-...\" लिखा है।",
+        "उसी मैसेज में स्टेटस का लिंक भी है — उसे दबाकर सीधे यहाँ आ सकते हैं।",
+        "नंबर नहीं मिल रहा? WhatsApp पर अपना नाम और फ़ोन नंबर भेजें, हम बता देंगे।",
+      ],
+      en: [
+        "The WhatsApp message you sent us while ordering says \"Order number: SNP-...\".",
+        "That message also has the status link — tap it to come straight here.",
+        "Cannot find it? Send your name and phone number on WhatsApp and we will tell you.",
+      ],
+    },
+    whereAsk: { hi: "नमस्ते SNP Biotech, मुझे अपना ऑर्डर नंबर चाहिए।", en: "Hello SNP Biotech, I need my order number." },
+    newOrder: { hi: "नया ऑर्डर करें", en: "Place a new order" },
     loading: { hi: "स्टेटस देख रहे हैं...", en: "Checking status..." },
     hello: { hi: (n) => `नमस्ते ${n}`, en: (n) => `Hello ${n}` },
     steps: [

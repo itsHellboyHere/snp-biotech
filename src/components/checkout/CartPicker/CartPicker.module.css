@@ -453,6 +453,11 @@
   background: #fbfef4;
 }
 
+/* Tokri wali row ke grid-area naam yahan nahi — warna jagah tootti hai */
+.miniRow .info {
+  grid-area: auto;
+}
+
 .miniRow .pic {
   width: 48px;
   height: 48px;
@@ -469,8 +474,8 @@
   min-width: 96px;
 }
 
-/* Bahut patla (<330px): "+ जोड़ें" neeche poori chaudai */
-@container (max-width: 329px) {
+/* Bahut patla (<280px, jaise 320px phone): "+ जोड़ें" neeche poori chaudai */
+@container (max-width: 279px) {
   .miniRow {
     grid-template-columns: 48px minmax(0, 1fr);
   }

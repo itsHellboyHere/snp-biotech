@@ -27,6 +27,7 @@ import {
   loadSession,
   money,
   newOrderId,
+  rememberOrder,
   saveSession,
   scrollToEl,
   totals as calcTotals,
@@ -449,6 +450,7 @@ export default function Checkout() {
     setProofErr({});
     setCopyMsg(null);
     logOrder();
+    rememberOrder(order.id); // status page pe "इस फ़ोन के ऑर्डर" mein dikhe
     setSentBox(true);
   };
 
