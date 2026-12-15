@@ -60,7 +60,7 @@ export const PLANTS = [
   { id: "shisham", g: "timber", hi: "शीशम", en: "Shisham", r: 120, img: "/plants/checkout/shisham.webp" },
   // ⚠️ SIRF LIVE TEST KE LIYE (₹1) — tabhi dikhta hai jab link mein ?test=1 ho (phone/desktop dono):
   //    snpbiotech.in/order?test=1  · band karna: ?test=0  · test ke baad ye line + Code.gs ka 'Test plant' hata do
-  { id: "test", g: "test", hi: "टेस्ट पौधा", en: "Test plant", r: 1, fixed: true, test: true },
+  // { id: "test", g: "test", hi: "टेस्ट पौधा", en: "Test plant", r: 1, fixed: true, test: true },
 ];
 
 export const TEST_KEY = "snp:test"; // sessionStorage — ?test=1 ek baar khola to us tab mein yaad (adhoore order mein test paudha ho to bhi on)
