@@ -12,6 +12,11 @@ export const CHECKOUT = {
   whatsapp: "919568555404", // WhatsApp, bina "+" ke
   phoneDisplay: "9568555404",
   upiId: "9568555404@ybl",
+  upiPhone: "9568555404", // "मोबाइल नंबर पर भेजें" wala number (isi UPI se juda)
+  // Bank transfer (IMPS/NEFT) — null = checkout pe chhupa rahega. Client details de to yahan bharo:
+  // bank: { name: "NETR PAL SO RAM KUMAR", account: "XXXXXXXXXXXX", ifsc: "PUNB0XXXXXX", bank: "Punjab National Bank" },
+  bank: null,
+  galleryQrMax: 2000, // gallery se QR scan karke ek baar mein itna hi (NPCI) — isse badi rakam pe "QR फ़ोटो सेव करें" nahi
   payeeName: "NETR PAL SO RAM KUMAR",
   udyam: "UDYAM-UP-59-0127324",
   minOrder: 0, // 0 = koi minimum nahi
