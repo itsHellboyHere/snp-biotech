@@ -1,0 +1,489 @@
+/* Tokri + sujhav + poori list. Container query: card jitna chauda, utna layout (phone se desktop tak) */
+.wrap {
+  container-type: inline-size;
+  display: grid;
+  gap: 22px;
+  min-width: 0;
+}
+
+/* Side-scroll wali patti ki chaudai card ko na phailaye */
+.wrap > * {
+  min-width: 0;
+}
+
+.h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--forest-900);
+}
+
+.h svg {
+  flex: none;
+  color: var(--leaf-500);
+}
+
+.hCount {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--stone-500);
+}
+
+/* ---------- Photo ---------- */
+.pic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #eef5e2;
+}
+
+.pic[data-size="lg"] {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 14px;
+}
+
+.pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---------- 1. Tokri ---------- */
+.rows {
+  display: grid;
+  gap: 10px;
+}
+
+@container (min-width: 640px) {
+  .rows {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 44px;
+  grid-template-areas:
+    "pic info del"
+    "qty qty line";
+  align-items: center;
+  gap: 10px 12px;
+  min-width: 0;
+  padding: 12px;
+  border-radius: 18px;
+  background: #fbfef4;
+  box-shadow:
+    inset 0 0 0 2px var(--leaf-500),
+    0 14px 30px -24px rgba(79, 138, 91, 0.9);
+  animation: rowIn 420ms var(--ease-out);
+}
+
+.row > .pic {
+  grid-area: pic;
+  align-self: start;
+}
+
+.row[data-test] {
+  box-shadow: inset 0 0 0 2px #e2a73a;
+  background: #fffaf0;
+}
+
+@keyframes rowIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.info {
+  grid-area: info;
+  min-width: 0;
+}
+
+.name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-weight: 700;
+  font-size: 1.125rem;
+  line-height: 1.25;
+  color: var(--forest-900);
+  overflow-wrap: anywhere;
+}
+
+.other {
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  color: var(--stone-500);
+}
+
+.rate {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  color: var(--stone-700);
+}
+
+.rate b {
+  font-family: var(--font-display-en);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--forest-700);
+}
+
+.per {
+  white-space: nowrap;
+}
+
+/* "25+ पर ₹120" — apni line pe, taaki rate kabhi beech se na toote */
+.bulkHint {
+  display: block;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  color: var(--leaf-500);
+}
+
+.remove {
+  grid-area: del;
+  align-self: start;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #b4472f;
+  background: rgba(180, 71, 47, 0.08);
+  touch-action: manipulation;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .remove:hover {
+    background: rgba(180, 71, 47, 0.16);
+  }
+}
+
+.remove:focus-visible,
+.add:focus-visible,
+.toggle:focus-visible {
+  outline: 3px solid var(--lime-400);
+  outline-offset: 3px;
+}
+
+.qty {
+  grid-area: qty;
+  justify-self: start;
+  width: 140px;
+}
+
+.line {
+  grid-area: line;
+  justify-self: end;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+  color: var(--stone-700);
+}
+
+.line b {
+  font-family: var(--font-display-en);
+  font-size: 1rem;
+  color: var(--forest-900);
+}
+
+/* Bahut patla card (<300px) — rakam stepper ke neeche */
+@container (max-width: 299px) {
+  .row {
+    grid-template-areas:
+      "pic info del"
+      "qty qty qty"
+      "line line line";
+  }
+}
+
+.empty {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px rgba(10, 26, 18, 0.12);
+  border: 0;
+}
+
+.emptyT {
+  font-weight: 700;
+  font-size: 1.0625rem;
+  line-height: 1.3;
+  color: var(--forest-900);
+}
+
+.emptyS {
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: var(--stone-700);
+}
+
+.testTag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 1px 8px 0;
+  border-radius: var(--radius-pill);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #7a4b05;
+  background: #fde7b8;
+}
+
+/* ---------- 2. Sujhav (phone: side-scroll, chaudi jagah: grid) ---------- */
+.cards {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(148px, 42%);
+  gap: 12px;
+  margin: 0 -4px;
+  padding: 4px 4px 10px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 4px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.cards::-webkit-scrollbar {
+  display: none;
+}
+
+@container (min-width: 560px) {
+  .cards {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    overflow: visible;
+  }
+}
+
+.card {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1px rgba(10, 26, 18, 0.08),
+    0 18px 34px -30px rgba(10, 26, 18, 0.7);
+  scroll-snap-align: start;
+}
+
+.card[data-on] {
+  box-shadow: inset 0 0 0 2px var(--leaf-500);
+  background: #fbfef4;
+}
+
+.card[data-test] {
+  box-shadow: inset 0 0 0 2px #e2a73a;
+}
+
+.cInfo {
+  min-width: 0;
+  padding: 0 2px;
+}
+
+.cName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  font-weight: 700;
+  font-size: 1.0625rem;
+  line-height: 1.25;
+  color: var(--forest-900);
+  overflow-wrap: anywhere;
+}
+
+.cRate {
+  margin-top: 2px;
+  font-size: 0.875rem;
+  line-height: 1.3;
+  color: var(--stone-700);
+}
+
+.cRate b {
+  font-family: var(--font-display-en);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--forest-700);
+}
+
+.add,
+.added {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+/* Devanagari text button ke beech mein dikhe */
+.add:lang(hi),
+.added:lang(hi) {
+  padding-top: 3px;
+}
+
+.add {
+  color: var(--forest-900);
+  background: var(--lime-400);
+  box-shadow: 0 12px 24px -18px rgba(120, 170, 40, 0.95);
+  touch-action: manipulation;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.add:active {
+  transform: scale(0.96);
+}
+
+.added {
+  color: var(--leaf-500);
+  background: rgba(79, 138, 91, 0.1);
+}
+
+/* ---------- 3. Sabhi paudhe ---------- */
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 52px;
+  padding: 3px 18px 0;
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--forest-900);
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px rgba(10, 26, 18, 0.16);
+  touch-action: manipulation;
+}
+
+.toggle:lang(en) {
+  padding-top: 0;
+}
+
+.chev {
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.chev[data-open] {
+  transform: rotate(180deg);
+}
+
+.all {
+  display: grid;
+  gap: 20px;
+  animation: rowIn 360ms var(--ease-out);
+}
+
+.group {
+  display: grid;
+  gap: 10px;
+}
+
+.gname {
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--leaf-500);
+}
+
+.mini {
+  display: grid;
+  gap: 8px;
+}
+
+@container (min-width: 640px) {
+  .mini {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.miniRow {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(10, 26, 18, 0.08);
+}
+
+.miniRow[data-on] {
+  background: #fbfef4;
+}
+
+.miniRow .pic {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+}
+
+.miniRow .name {
+  font-size: 1.0625rem;
+}
+
+.miniRow .add,
+.miniRow .added {
+  width: auto;
+  min-width: 96px;
+}
+
+/* Bahut patla (<330px): "+ जोड़ें" neeche poori chaudai */
+@container (max-width: 329px) {
+  .miniRow {
+    grid-template-columns: 48px minmax(0, 1fr);
+  }
+  .miniRow .add,
+  .miniRow .added {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row,
+  .all {
+    animation: none;
+  }
+}

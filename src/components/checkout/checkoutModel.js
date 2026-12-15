@@ -31,17 +31,21 @@ export function cleanPhone(v) {
 /* ---------- Rate ---------- */
 export const emptyQty = () => PLANTS.map(() => 0);
 export const countOf = (qty) => qty.reduce((s, q) => s + q, 0);
+// Bulk ki ginti mein test paudha nahi
+export const bulkCountOf = (qty) => PLANTS.reduce((s, p, i) => s + (p.test ? 0 : qty[i] || 0), 0);
 export const isBulk = (count) => count >= CHECKOUT.bulkFrom;
-export function unitRate(plant, count) {
-  return isBulk(count) ? plant.r : Math.ceil((plant.r * (1 + CHECKOUT.smallPct / 100)) / 5) * 5;
+export function unitRate(plant, bulkCount) {
+  if (plant.fixed) return plant.r;
+  return isBulk(bulkCount) ? plant.r : Math.ceil((plant.r * (1 + CHECKOUT.smallPct / 100)) / 5) * 5;
 }
 export function totals(qty) {
   const count = countOf(qty);
+  const bulkCount = bulkCountOf(qty);
   let sum = 0;
   PLANTS.forEach((p, i) => {
-    sum += qty[i] * unitRate(p, count);
+    sum += (qty[i] || 0) * unitRate(p, bulkCount);
   });
-  return { count, sum, bulk: isBulk(count) };
+  return { count, bulkCount, sum, bulk: isBulk(bulkCount) };
 }
 
 /* ---------- Order ---------- */
@@ -70,7 +74,7 @@ export function buildOrder(qty, lang, id) {
   PLANTS.forEach((p, i) => {
     const q = qty[i];
     if (!q) return;
-    const u = unitRate(p, t.count);
+    const u = unitRate(p, t.bulkCount);
     const name = lang === "en" ? p.en : p.hi;
     lines.push({ id: p.id, name, qty: q, unit: u, amount: q * u });
     linesTxt.push(`- ${name} × ${q} × ${money(u)} = ${money(q * u)}`);

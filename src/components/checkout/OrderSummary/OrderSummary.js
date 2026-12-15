@@ -30,7 +30,7 @@ export default function OrderSummary({ qty, totals, orderId, onPrimary, primaryL
       {picked.length ? (
         <ul className={styles.lines}>
           {picked.map(({ p, q }) => {
-            const u = unitRate(p, totals.count);
+            const u = unitRate(p, totals.bulkCount);
             return (
               <li key={p.id}>
                 <span className={styles.lname}>
@@ -78,7 +78,8 @@ export default function OrderSummary({ qty, totals, orderId, onPrimary, primaryL
         </button>
       ) : null}
 
-      <p className={styles.note}>{t(CT.summary.deliveryNote)}</p>
+      {/* Phone (compact) pe ye baat step 1 ke notice + "डिलीवरी चार्ज: पैकिंग के बाद" mein aa chuki */}
+      {!compact ? <p className={styles.note}>{t(CT.summary.deliveryNote)}</p> : null}
       <p className={styles.secure}>
         <ShieldCheck size={16} strokeWidth={2} aria-hidden="true" />
         {t(CT.summary.secure)}

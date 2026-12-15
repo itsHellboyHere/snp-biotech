@@ -1,14 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Info, Truck } from "lucide-react";
+import { ChevronRight, Info, Phone, Truck } from "lucide-react";
 import { useLang } from "@/i18n/LangProvider";
 import { localize } from "@/i18n/config";
 import { useOrder } from "@/components/plants/orderStore";
 import { useMedia } from "@/components/plants/hooks";
 import { useRouter } from "next/navigation";
+import LocaleLink from "@/i18n/LocaleLink";
 import { getPlant } from "@/components/plants/plantsModel";
-import { CHECKOUT, PLANTS, SESSION_KEY } from "../checkoutData";
+import { CHECKOUT, PLANTS, SESSION_KEY, TEST_KEY } from "../checkoutData";
 import { CT } from "../checkoutText";
 import {
   EMPTY_FORM,
@@ -35,7 +36,7 @@ import { fetchStatus, postToSheet } from "../checkoutApi";
 import CheckoutHero from "../CheckoutHero/CheckoutHero";
 import StepCard from "../StepCard/StepCard";
 import BulkMeter from "../BulkMeter/BulkMeter";
-import PlantPicker from "../PlantPicker/PlantPicker";
+import CartPicker from "../CartPicker/CartPicker";
 import AddressForm from "../AddressForm/AddressForm";
 import OrderSummary from "../OrderSummary/OrderSummary";
 import PayPanel from "../PayPanel/PayPanel";
@@ -87,6 +88,7 @@ export default function Checkout() {
   const [note, setNote] = useState(null); // { kind: "list" | "changed", missing }
   const [mstep, setMstep] = useState(1); // phone wizard: 1 पौधे · 2 पता · 3 पेमेंट (desktop pe sab ek saath)
   const [barMsg, setBarMsg] = useState(null);
+  const [testOn, setTestOn] = useState(false); // ?test=1 → ₹1 wala test paudha dikhe
   const isPhone = useMedia("(max-width: 1023px)");
   const router = useRouter();
   const layoutRef = useRef(null);
@@ -189,11 +191,23 @@ export default function Checkout() {
   /* ---------- Restore (pehle) → warna "मेरी सूची" se bharo ---------- */
   useEffect(() => {
     const d = loadSession(SESSION_KEY);
+    // Test paudha: ?test=1 → poore tab mein on · ?test=0 → off
+    let test = false;
+    try {
+      const v = new URLSearchParams(window.location.search).get("test");
+      if (v === "1") sessionStorage.setItem(TEST_KEY, "1");
+      if (v === "0") sessionStorage.removeItem(TEST_KEY);
+      test = sessionStorage.getItem(TEST_KEY) === "1";
+    } catch {
+      test = false;
+    }
+    const testIdx = PLANTS.findIndex((p) => p.test);
     // URL ka kadam (?step=2/3) tabhi jab wahan tak pahunch sakte hon (reload / share kiya link)
     const want = readStep();
-    const hasPlants = !!d && d.q.some((x) => clampQty(x) > 0);
+    const hasPlants = !!d && Array.isArray(d.q) && d.q.some((x, i) => clampQty(x) > 0 && (test || i !== testIdx));
     const ok = want === 1 || (want === 2 && hasPlants) || (want === 3 && hasPlants && !!d?.id);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- URL + browser storage sirf yahin padh sakte hain
+    setTestOn(test);
     if (ok) setMstep(want);
     else {
       const u = new URL(window.location.href);
@@ -202,7 +216,7 @@ export default function Checkout() {
     }
     if (!d) return;
     restoredRef.current = true;
-    const q = emptyQty().map((_, i) => clampQty(d.q[i]));
+    const q = emptyQty().map((_, i) => (i === testIdx && !test ? 0 : clampQty(d.q?.[i])));
     const f = { ...EMPTY_FORM, ...(d.f || {}) };
     setQty(q);
     setForm(f);
@@ -463,9 +477,26 @@ export default function Checkout() {
           <StepProgress step={mstep} canGo={canGo} onGo={goStep} />
 
           <div className={styles.wstep} data-active={mstep === 1 || undefined}>
+            {/* Phone: bade hero ki jagah — title, madad ka phone, purana order */}
+            <div className={styles.intro}>
+              <h1 className={styles.introTitle}>{t(CT.intro.title)}</h1>
+              <div className={styles.introLinks}>
+                <a className={styles.introCall} href={`tel:+91${CHECKOUT.phoneDisplay}`}>
+                  <Phone size={16} strokeWidth={2.2} aria-hidden="true" />
+                  <span>
+                    {t(CT.intro.help)} <b lang="en">{CHECKOUT.phoneDisplay}</b>
+                  </span>
+                </a>
+                <LocaleLink className={styles.introOld} href="/order/status">
+                  {t(CT.intro.old)}
+                  <ChevronRight size={16} strokeWidth={2.4} aria-hidden="true" />
+                </LocaleLink>
+              </div>
+            </div>
+
             <div className={`${ui.callout} ${styles.notice}`}>
               <Truck size={18} strokeWidth={2} aria-hidden="true" />
-              <span>{t(CT.notice)}</span>
+              <span>{t(CT.noticeShort)}</span>
             </div>
 
             {note?.kind === "list" && (note.ok || note.missing.length) ? (
@@ -487,14 +518,14 @@ export default function Checkout() {
                 hint={t(CT.plants.hint)}
                 done={totals.count > 0}
               >
-                <BulkMeter count={totals.count} />
+                <BulkMeter count={totals.bulkCount} />
                 {note?.kind === "changed" ? (
                   <div className={`${ui.callout}`} role="status">
                     <Info size={18} strokeWidth={2} aria-hidden="true" />
                     <span>{t(CT.plants.changed)}</span>
                   </div>
                 ) : null}
-                <PlantPicker qty={qty} count={totals.count} onQty={onQty} />
+                <CartPicker qty={qty} bulkCount={totals.bulkCount} onQty={onQty} showTest={testOn} />
               </StepCard>
             </div>
           </div>

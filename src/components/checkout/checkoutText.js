@@ -49,6 +49,19 @@ export const CT = {
     en: "Please note: the delivery (courier) charge is extra. It is worked out after your order is packed, based on the total weight of the parcel, so it cannot be taken in advance. It will show on your status page and you will pay it separately.",
   },
 
+  // Chhota notice (lamba wala "ज़रूरी बातें" aur bill mein hai)
+  noticeShort: {
+    hi: "पौधों का पेमेंट अभी। डिलीवरी (कुरियर) चार्ज पैक होने के बाद, वज़न देखकर अलग से लगेगा।",
+    en: "Pay for the plants now. The delivery (courier) charge is extra, worked out from the weight after packing.",
+  },
+
+  // Phone pe bade hero ki jagah chhota sa upar ka hissa
+  intro: {
+    title: { hi: "पौधे ऑर्डर करें", en: "Order plants" },
+    help: { hi: "मदद चाहिए? कॉल करें", en: "Need help? Call" },
+    old: { hi: "पुराना ऑर्डर देखें", en: "Check old order" },
+  },
+
   lookup: {
     title: { hi: "पहले से ऑर्डर किया है?", en: "Already ordered?" },
     line: { hi: "अपना ऑर्डर नंबर डालकर स्टेटस देखें।", en: "Enter your order number to see its status." },
@@ -60,8 +73,8 @@ export const CT = {
   plants: {
     step: { hi: "पौधे चुनें", en: "Pick plants" },
     hint: {
-      hi: "हर पौधे का रेट एक पौधे का है। कुरियर या डिलीवरी का चार्ज अलग से लगेगा।",
-      en: "Each rate is for one plant. Courier or delivery charge is extra.",
+      hi: "पौधा जोड़ें और संख्या बढ़ाएँ। कुल 25 या ज़्यादा पौधों पर सस्ता (बल्क) रेट लगता है।",
+      en: "Add a plant and set the number. A total of 25 or more plants gets the cheaper bulk rate.",
     },
     per: { hi: "प्रति पौधा", en: "per plant" },
     bulkOn: { hi: (n) => `बल्क रेट लागू: ${n} पौधे चुने हैं।`, en: (n) => `Bulk rate applied: ${n} plants selected.` },
@@ -84,6 +97,20 @@ export const CT = {
       en: (names) => `For ${names}, please ask on WhatsApp — not available for online order here.`,
     },
     qty: { hi: "संख्या", en: "Quantity" },
+    cart: { hi: "आपकी टोकरी", en: "Your basket" },
+    cartKinds: { hi: (n) => `(${n} तरह के पौधे)`, en: (n) => `(${n} kind${n > 1 ? "s" : ""})` },
+    cartEmpty: { hi: "टोकरी अभी खाली है", en: "Your basket is empty" },
+    cartEmptySub: { hi: "नीचे से पौधा चुनें और \"जोड़ें\" दबाएँ।", en: "Pick a plant below and press \"Add\"." },
+    removeLabel: { hi: (n) => `${n} हटाएँ`, en: (n) => `Remove ${n}` },
+    suggestTop: { hi: "सबसे ज़्यादा बिकने वाले पौधे", en: "Best-selling plants" },
+    suggestMore: { hi: "किसान इनके साथ ये भी लेते हैं", en: "Farmers also buy these" },
+    add: { hi: "जोड़ें", en: "Add" },
+    addLabel: { hi: (n) => `${n} टोकरी में जोड़ें`, en: (n) => `Add ${n} to basket` },
+    added: { hi: "जुड़ गया", en: "Added" },
+    allOpen: { hi: (n) => `सभी ${n} पौधे देखें`, en: (n) => `See all ${n} plants` },
+    allClose: { hi: "पूरी लिस्ट बंद करें", en: "Close full list" },
+    testTag: { hi: "टेस्ट", en: "TEST" },
+    bulkAt: { hi: (n, m) => `${n}+ पर ${m}`, en: (n, m) => `${m} at ${n}+` },
     less: { hi: "कम करें", en: "Decrease" },
     more: { hi: "बढ़ाएँ", en: "Increase" },
     changed: {
@@ -167,6 +194,17 @@ export const CT = {
       ],
     },
     proofTitle: { hi: "पेमेंट का सबूत", en: "Payment proof" },
+    // Pay step ke 3 chhote kadam (bade gol number ke saath)
+    k1: { hi: (m) => `${m} भेजें`, en: (m) => `Send ${m}` },
+    k1sub: { hi: "QR स्कैन करें या \"UPI ऐप से पे करें\" दबाएँ।", en: "Scan the QR or press \"Pay with UPI app\"." },
+    k2: { hi: "पेमेंट का सबूत डालें", en: "Add payment proof" },
+    k2sub: { hi: "पेमेंट सफल होने के बाद ये दोनों भरें।", en: "Fill both after the payment succeeds." },
+    k3: { hi: "ऑर्डर भेजें", en: "Send the order" },
+    k3sub: {
+      hi: "WhatsApp खुलेगा, वहाँ Send दबाएँ। पैसा हमारे खाते में दिखते ही ऑर्डर नंबर के साथ कन्फर्मेशन आएगा।",
+      en: "WhatsApp opens, press Send there. You get a confirmation with your order number once the money shows in our account.",
+    },
+    more: { hi: "WhatsApp नहीं खुला? दूसरे तरीके", en: "WhatsApp did not open? Other ways" },
     utr: { hi: "पेमेंट के बाद UTR नंबर (12 अंक)", en: "UTR number after payment (12 digits)" },
     utrSub: {
       hi: "UPI ऐप में पेमेंट सफल होने के बाद \"UPI Ref No\" या \"UTR\" लिखा होता है।",
