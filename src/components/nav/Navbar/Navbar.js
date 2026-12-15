@@ -155,9 +155,10 @@ export default function Navbar() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Order on WhatsApp"
+                title="WhatsApp"
               >
-                <MessageCircle size={17} strokeWidth={2} aria-hidden="true" />
-                <span className={styles.ctaText}>Order on WhatsApp</span>
+                {/* Sirf icon — bada "Order on WhatsApp" text tablet / chhote laptop pe navbar todta tha */}
+                <MessageCircle size={20} strokeWidth={2} aria-hidden="true" />
               </a>
               <button
                 type="button"

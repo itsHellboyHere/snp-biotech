@@ -126,6 +126,7 @@
 .nav {
   position: relative;
   display: none;
+  min-width: 0;
   align-items: center;
   gap: clamp(0.125rem, 0.8vw, 0.75rem);
   margin-inline: auto;
@@ -225,19 +226,14 @@
   display: none;
 }
 
+/* WhatsApp — sirf gol icon button (har screen pe) */
 .cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
   height: 44px;
-  min-width: 44px;
-  padding-inline: 12px;
   border-radius: var(--radius-pill);
-  font-family: var(--font-sans-en);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  letter-spacing: -0.005em;
   color: var(--ivory-50);
   background: var(--forest-900);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
@@ -250,10 +246,6 @@
 /* WhatsApp icon pe chhota lime dot — "online" jaisa, nazar khinchta hai */
 .cta svg {
   color: var(--lime-400);
-}
-
-.ctaText {
-  display: none;
 }
 
 .call:active,
@@ -291,11 +283,27 @@
   .call {
     display: inline-grid;
   }
-  .ctaText {
-    display: inline;
+}
+
+/* iPad landscape / chhota laptop (1080–1279px): 6 links + हिं|EN + call + WhatsApp ek line mein
+   — links ki padding aur beech ki jagah thodi kam, kuch bhi bahar na jaye */
+@media (min-width: 1080px) and (max-width: 1279.98px) {
+  .inner {
+    gap: var(--space-4, 1rem);
+    padding-inline: 24px;
   }
-  .cta {
-    padding-inline: 18px 22px;
+  .nav {
+    gap: 0;
+  }
+  .link {
+    padding: 9px 11px;
+    font-size: 0.875rem;
+  }
+  .actions {
+    gap: 8px;
+  }
+  .logoSvg {
+    height: 52px;
   }
 }
 
