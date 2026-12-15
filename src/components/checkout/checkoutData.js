@@ -1,0 +1,86 @@
+// =========================================================
+// Checkout ka saara business data — partner ke order.html / status.html (CONFIG) se, bina badle.
+// Google Sheet backend (Code.gs) isi format ko samajhta hai — yahan kuch badlo to dono
+// jagah (Sheet + ye file) saath badlo.
+//
+// Rate kaise lagta hai:
+//   kul paudhe >= bulkFrom (25)  → bulk rate (r)
+//   kul paudhe <  bulkFrom       → r + 30%, agle 5 rupaye tak upar (ceil(r * 1.30 / 5) * 5)
+// =========================================================
+
+export const CHECKOUT = {
+  whatsapp: "919568555404", // WhatsApp, bina "+" ke
+  phoneDisplay: "9568555404",
+  upiId: "9568555404@ybl",
+  payeeName: "NETR PAL SO RAM KUMAR",
+  udyam: "UDYAM-UP-59-0127324",
+  minOrder: 0, // 0 = koi minimum nahi
+  bulkFrom: 25,
+  smallPct: 30,
+  bigNote: 100000, // isse upar: "UPI ki roz ki limit" wala note
+  maxTotal: 1000000, // isse upar: order block, call karne ko kaho
+  // Google Apps Script Web app (Deploy → Manage deployments → New version; "New deployment" se URL badal jaata hai)
+  sheetUrl:
+    "https://script.google.com/macros/s/AKfycbz3Upz4yLuI0ZPzIcVFSxUbckzskTaBE0bQVzMcCj3FutE5d3FarXt31I4o3i0VVRlw/exec",
+  extraTerms: [], // refund / cancellation ki shartein — client se approve hone ke baad yahan { hi, en }
+};
+
+export const GROUPS = [
+  { id: "fruit", name: { hi: "फलदार पौधे", en: "Fruit plants" } },
+  { id: "timber", name: { hi: "लकड़ी के पौधे", en: "Timber plants" } },
+];
+
+// r = bulk rate (25+ paudhe) · img = website ki apni photo (na ho to patta icon) · site = "मेरी सूची" wala id
+export const PLANTS = [
+  { id: "guava", g: "fruit", hi: "अमरूद", en: "Guava", r: 120, img: "/plants/guava-taiwan.webp", site: "guava" },
+  { id: "lemon", g: "fruit", hi: "नींबू", en: "Lemon", r: 160, img: "/plants/real/lemon-1.webp", site: "lemon" },
+  { id: "kinnow", g: "fruit", hi: "किन्नू", en: "Kinnow", r: 130, img: "/plants/real/kinnow-1.webp", site: "kinnow" },
+  { id: "chikoo", g: "fruit", hi: "चीकू", en: "Chikoo", r: 320, img: "/plants/real/chikoo-1.webp", site: "chikoo" },
+  { id: "litchi", g: "fruit", hi: "लीची", en: "Litchi", r: 320, img: "/plants/real/litchi-1.webp", site: "litchi" },
+  { id: "mosambi", g: "fruit", hi: "मौसमी", en: "Mosambi", r: 130, img: "/plants/real/mosambi-1.webp", site: "mosambi" },
+  { id: "mango", g: "fruit", hi: "आम", en: "Mango", r: 350, img: "/plants/real/mango-1.webp", site: "mango" },
+  { id: "papaya", g: "fruit", hi: "पपीता", en: "Papaya", r: 35 },
+  { id: "banana", g: "fruit", hi: "केला", en: "Banana", r: 35 },
+  { id: "pomegranate", g: "fruit", hi: "अनार", en: "Pomegranate", r: 220 },
+  { id: "amla", g: "fruit", hi: "आंवला", en: "Amla", r: 210, img: "/plants/amla.webp", site: "amla" },
+  { id: "fig", g: "fruit", hi: "अंजीर", en: "Fig", r: 180 },
+  { id: "avocado", g: "fruit", hi: "एवोकाडो", en: "Avocado", r: 700 },
+  { id: "eucalyptus", g: "timber", hi: "यूकेलिप्टस", en: "Eucalyptus", r: 18 },
+  { id: "poplar", g: "timber", hi: "पॉपलर", en: "Poplar", r: 52 },
+  { id: "mahogany", g: "timber", hi: "महोगनी", en: "Mahogany", r: 110 },
+  { id: "sandalwood", g: "timber", hi: "चंदन", en: "Sandalwood", r: 190 },
+  { id: "neem", g: "timber", hi: "नीम", en: "Neem", r: 120, img: "/plants/neem.webp", site: "neem" },
+  { id: "toon", g: "timber", hi: "तून", en: "Toon", r: 110 },
+  { id: "teak", g: "timber", hi: "सागवान", en: "Teak", r: 80, img: "/plants/teak.webp", site: "teak" },
+  { id: "shisham", g: "timber", hi: "शीशम", en: "Shisham", r: 120 },
+];
+
+// Sheet mein Hindi naam hi jaata hai (partner ke page jaisa) — dropdown mein dono
+export const STATES = [
+  { hi: "उत्तर प्रदेश", en: "Uttar Pradesh" },
+  { hi: "उत्तराखंड", en: "Uttarakhand" },
+  { hi: "दिल्ली", en: "Delhi" },
+  { hi: "हरियाणा", en: "Haryana" },
+  { hi: "पंजाब", en: "Punjab" },
+  { hi: "राजस्थान", en: "Rajasthan" },
+  { hi: "मध्य प्रदेश", en: "Madhya Pradesh" },
+  { hi: "बिहार", en: "Bihar" },
+  { hi: "झारखंड", en: "Jharkhand" },
+  { hi: "छत्तीसगढ़", en: "Chhattisgarh" },
+  { hi: "गुजरात", en: "Gujarat" },
+  { hi: "महाराष्ट्र", en: "Maharashtra" },
+  { hi: "हिमाचल प्रदेश", en: "Himachal Pradesh" },
+  { hi: "जम्मू और कश्मीर", en: "Jammu and Kashmir" },
+  { hi: "पश्चिम बंगाल", en: "West Bengal" },
+  { hi: "ओडिशा", en: "Odisha" },
+  { hi: "असम", en: "Assam" },
+  { hi: "कर्नाटक", en: "Karnataka" },
+  { hi: "तेलंगाना", en: "Telangana" },
+  { hi: "आंध्र प्रदेश", en: "Andhra Pradesh" },
+  { hi: "तमिलनाडु", en: "Tamil Nadu" },
+  { hi: "केरल", en: "Kerala" },
+  { hi: "गोवा", en: "Goa" },
+  { hi: "अन्य राज्य या केंद्र शासित प्रदेश", en: "Other state or union territory" },
+];
+
+export const SESSION_KEY = "snp_order_state"; // partner ke page wala hi naam

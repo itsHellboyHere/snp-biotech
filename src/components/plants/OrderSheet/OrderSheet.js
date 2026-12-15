@@ -2,30 +2,31 @@
 
 import Image from "@/components/media/SmartImage";
 import { AnimatePresence, motion } from "motion/react";
-import { MessageCircle, Trash2, X, Sprout } from "lucide-react";
+import { Trash2, X, Sprout, CreditCard } from "lucide-react";
+import LocaleLink from "@/i18n/LocaleLink";
 import { useLang } from "@/i18n/LangProvider";
 import { scriptLang } from "@/i18n/config";
-import { whatsappLink } from "@/lib/site";
 import Sheet from "../Sheet/Sheet";
 import QtyStepper from "../QtyStepper/QtyStepper";
 import { useOrder, setQty, removeItem, setNote, clearOrder, totalOf } from "../orderStore";
-import { getPlant, getVariety, buildOrderMessage } from "../plantsModel";
+import { getPlant, getVariety } from "../plantsModel";
 import { PT } from "../plantsText";
 import styles from "./OrderSheet.module.css";
 
 const EASE = [0.16, 1, 0.3, 1];
 
-/* "मेरी सूची" — sab paudhe ek jagah, ginti badlo, note likho, ek hi WhatsApp message mein bhejo:
+/* "मेरी सूची" — sab paudhe ek jagah, ginti badlo, note likho → "ऑर्डर करें और UPI से पेमेंट करें" (checkout /order)
+   (pehle yahan se WhatsApp message jaata tha, jaise:
    नमस्ते SNP Biotech! मुझे ये पौधे चाहिए:
    • आम (दशहरी) – 50
    • अमरूद – 30
    कुल: 80 पौधे
-   नोट: गाँव रामपुर, अगस्त में चाहिए */
+   नोट: गाँव रामपुर, अगस्त में चाहिए)
+   List ka note checkout ke "कोई और बात" mein apne aap aa jaata hai. */
 export default function OrderSheet({ open, onClose, onOpenPlant }) {
   const { lang, t } = useLang();
   const { items, note } = useOrder();
   const total = totalOf(items);
-  const message = buildOrderMessage(items, note, lang, PT.order[lang] ?? PT.order.hi);
 
   return (
     <Sheet
@@ -46,10 +47,11 @@ export default function OrderSheet({ open, onClose, onOpenPlant }) {
       footer={
         items.length ? (
           <div className={styles.footer}>
-            <a className={styles.send} href={whatsappLink(message)} target="_blank" rel="noopener noreferrer">
-              <MessageCircle size={20} strokeWidth={2} aria-hidden="true" />
-              {t(PT.list.send)}
-            </a>
+            {/* Main button: seedha checkout (/order) — list ke paudhe wahan apne aap bhar jaate hain */}
+            <LocaleLink className={styles.send} href="/order" onClick={onClose}>
+              <CreditCard size={20} strokeWidth={2} aria-hidden="true" />
+              {t(PT.list.pay)}
+            </LocaleLink>
             <p className={styles.price}>{t(PT.list.price)}</p>
           </div>
         ) : null

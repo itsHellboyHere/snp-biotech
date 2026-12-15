@@ -1,0 +1,17 @@
+.panel {
+  display: grid;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: clamp(22px, 1.6rem + 0.6vw, 30px);
+  box-shadow:
+    0 0 0 1px rgba(10, 26, 18, 0.08),
+    0 34px 70px -56px rgba(10, 26, 18, 0.55);
+  scroll-margin-top: 84px;
+}
+
+.body {
+  display: grid;
+  gap: 18px;
+  padding: clamp(18px, 0.9rem + 1.6vw, 30px);
+  background: #fffdf9;
+}

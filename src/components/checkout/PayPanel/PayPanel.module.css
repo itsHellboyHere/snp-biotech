@@ -1,0 +1,66 @@
+.panel {
+  display: grid;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 24px;
+  box-shadow: 0 0 0 1px rgba(10, 26, 18, 0.08);
+}
+
+/* ---------- Light hissa ---------- */
+.body {
+  display: grid;
+  gap: 20px;
+  padding: clamp(18px, 0.9rem + 1.6vw, 30px);
+  background: #fffdf9;
+}
+
+.careful {
+  display: grid;
+  gap: 4px;
+  margin-top: 4px;
+  padding-left: 18px;
+  list-style: disc;
+}
+
+.proof {
+  display: grid;
+  gap: 14px;
+}
+
+.proofTitle {
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--leaf-500);
+}
+
+.actions {
+  display: grid;
+  gap: 10px;
+}
+
+.small {
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--stone-700);
+}
+
+.preview summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--forest-700);
+  cursor: pointer;
+}
+
+.text {
+  margin-top: 6px;
+  min-height: 180px;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  background: #faf7ef;
+}

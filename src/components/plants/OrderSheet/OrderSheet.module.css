@@ -168,6 +168,7 @@
 }
 
 .send {
+  padding-top: 3px; /* Hindi maatraaon ke hisaab se aankh se beech */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -182,6 +183,10 @@
   transition:
     transform var(--dur-fast) var(--ease-out),
     background-color var(--dur-base) var(--ease-out);
+}
+
+.send:lang(en) {
+  padding-top: 0;
 }
 
 .send:active {

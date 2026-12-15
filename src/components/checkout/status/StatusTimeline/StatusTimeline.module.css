@@ -1,0 +1,82 @@
+.tl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.tl li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  min-width: 0;
+  text-align: center;
+}
+
+/* line: pichhle dot se is dot tak */
+.tl li + li::before {
+  content: "";
+  position: absolute;
+  top: 13px;
+  right: 50%;
+  width: 100%;
+  height: 3px;
+  border-radius: 3px;
+  background: rgba(10, 26, 18, 0.1);
+}
+
+.tl li[data-state="done"]::before,
+.tl li[data-state="now"]::before {
+  background: var(--leaf-500);
+}
+
+.dot {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--forest-900);
+  background: #e7e2d4;
+  box-shadow: 0 0 0 4px #fffdf9;
+}
+
+li[data-state="done"] .dot {
+  background: var(--lime-400);
+}
+
+li[data-state="now"] .dot {
+  background: var(--forest-900);
+  box-shadow:
+    0 0 0 4px #fffdf9,
+    0 0 0 8px rgba(198, 243, 107, 0.55);
+}
+
+li[data-state="now"] .dot::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--lime-400);
+}
+
+.label {
+  max-width: 11ch;
+  font-size: 0.75rem;
+  line-height: 1.3;
+  color: var(--stone-500);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 420px) {
+  .label {
+    font-size: 0.8125rem;
+  }
+}
+
+li[data-state="done"] .label,
+li[data-state="now"] .label {
+  font-weight: 600;
+  color: var(--forest-900);
+}

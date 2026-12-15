@@ -1,0 +1,341 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { MessageCircle, RefreshCw, ShoppingBag } from "lucide-react";
+import LocaleLink from "@/i18n/LocaleLink";
+import { useLang } from "@/i18n/LangProvider";
+import { localize } from "@/i18n/config";
+import { CHECKOUT } from "../../checkoutData";
+import { CT } from "../../checkoutText";
+import { ID_RE, UTR_RE, money, scrollToEl, waLink } from "../../checkoutModel";
+import { fetchStatus, postToSheet } from "../../checkoutApi";
+import StatusLookup from "../../StatusLookup/StatusLookup";
+import StatusTimeline from "../StatusTimeline/StatusTimeline";
+import CourierPay from "../CourierPay/CourierPay";
+import ShipCard from "../ShipCard/ShipCard";
+import ui from "../../ui.module.css";
+import styles from "./OrderStatus.module.css";
+
+/* =========================================================
+   /order/status?o=SNP-DDMM-XXXXXX — partner ke status.html ka poora logic, naye design mein
+   - Har 60 sec chupchaap refresh (sirf jab tab saamne ho)
+   - Packed + charge: courier QR → UTR + screenshot → "courierpay" POST → GET se pakka (cutrTail)
+   ========================================================= */
+
+const STAGE_IDX = { received: 0, paid: 1, packed: 2, courierpaid: 2, shipped: 4 };
+
+// Sheet ka item "अमरूद (Guava) × 30 = ₹3,600" — English mein bracket wala naam
+const itemText = (s, lang) => (lang === "en" ? String(s).replace(/^[^(]*\(([^)]*)\)/, "$1") : String(s));
+
+function readId() {
+  try {
+    return (new URLSearchParams(window.location.search).get("o") || "").trim().toUpperCase();
+  } catch {
+    return "";
+  }
+}
+
+export default function OrderStatus() {
+  const { lang, t } = useLang();
+  const router = useRouter();
+  const S = CT.status;
+
+  const [id, setId] = useState(null); // null = abhi URL padha nahi
+  const [view, setView] = useState("load"); // load | find | err | view
+  const [err, setErr] = useState("");
+  const [data, setData] = useState(null);
+  const [utr, setUtr] = useState("");
+  const [shot, setShot] = useState(null);
+  const [proofErr, setProofErr] = useState({});
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState(null);
+  const [utrSent, setUtrSent] = useState(false);
+  const [corrOpen, setCorrOpen] = useState(false);
+  const [spin, setSpin] = useState(false);
+  const utrRef = useRef(null);
+  const alive = useRef(true);
+
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+
+  // URL se order number (sirf browser mein)
+  useEffect(() => {
+    const v = readId();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- URL browser mein hi milta hai
+    setId(v);
+    if (!ID_RE.test(v)) setView("find");
+  }, []);
+
+  const load = useCallback(
+    async (quiet) => {
+      if (!id || !ID_RE.test(id)) return;
+      if (!CHECKOUT.sheetUrl) {
+        setErr(t(S.netFail));
+        setView("err");
+        return;
+      }
+      if (!quiet) setView("load");
+      setSpin(true);
+      try {
+        const d = await fetchStatus(id);
+        if (!alive.current) return;
+        if (d && d.ok) {
+          setData(d);
+          setView("view");
+        } else if (d && d.busy) {
+          if (!quiet) {
+            setErr(t(S.busy));
+            setView("err");
+          }
+        } else {
+          setErr(t(S.notFound));
+          setView("err");
+        }
+      } catch {
+        if (!quiet && alive.current) {
+          setErr(t(S.netFail));
+          setView("err");
+        }
+      } finally {
+        if (alive.current) setSpin(false);
+      }
+    },
+    [id, t, S]
+  );
+
+  useEffect(() => {
+    if (!id || !ID_RE.test(id)) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- network se status laana
+    load(false);
+    const tm = setInterval(() => {
+      if (!document.hidden) load(true);
+    }, 60000);
+    return () => clearInterval(tm);
+  }, [id, load]);
+
+  const goTo = (v) => {
+    router.replace(`${localize(lang, "/order/status")}?o=${encodeURIComponent(v)}`);
+    setUtrSent(false);
+    setCorrOpen(false);
+    setData(null);
+    setId(v);
+  };
+
+  /* ---------- Courier ka UTR bhejo ---------- */
+  const sendCourier = () => {
+    if (busy) return;
+    const u = utr;
+    if (!UTR_RE.test(u)) {
+      setProofErr({ utr: true });
+      setMsg({ text: t(S.utrLen), bad: true });
+      scrollToEl(utrRef.current, -160);
+      setTimeout(() => utrRef.current?.focus({ preventScroll: true }), 450);
+      return;
+    }
+    if (!shot) {
+      setProofErr({ shot: true });
+      setMsg({ text: t(S.shotToo), bad: true });
+      return;
+    }
+    setProofErr({});
+    setBusy(true);
+    setMsg({ text: t(S.sending), bad: false });
+    const post = () => postToSheet({ type: "courierpay", id, utr: u, shot: shot.b64 });
+    post();
+    let n = 0;
+    const again = () => {
+      n++;
+      if (n >= 5) {
+        if (!alive.current) return;
+        setBusy(false);
+        setMsg({ text: t(S.sentFail), bad: true });
+        return;
+      }
+      if (n === 2) post();
+      setTimeout(check, 4000);
+    };
+    const check = () => {
+      if (!alive.current) return;
+      fetchStatus(id)
+        .then((d) => {
+          if (!alive.current) return;
+          if (d && d.ok && d.courierUtr && (!d.cutrTail || d.cutrTail === u.slice(-4))) {
+            setUtrSent(true);
+            setCorrOpen(false);
+            setBusy(false);
+            setMsg({ text: t(S.sentOk), bad: false });
+            setData(d);
+          } else again();
+        })
+        .catch(again);
+    };
+    setTimeout(check, 3000);
+  };
+
+  /* ---------- Kya dikhana hai ---------- */
+  let h = "";
+  let p = "";
+  let needPay = false;
+  let fixBtn = false;
+  if (data) {
+    const utrDone = !!data.courierUtr || utrSent;
+    const st = data.stage;
+    if (st === "received") [h, p] = [t(S.h.received), t(S.p.received)];
+    else if (st === "paid") [h, p] = [t(S.h.paid), t(S.p.paid)];
+    else if (st === "packed") {
+      h = t(S.h.packed);
+      if (data.charge === 0) p = t(S.p.packedFree);
+      else if (!(data.charge > 0)) p = t(S.p.packedWait);
+      else if (utrDone && !corrOpen) {
+        p = t(S.p.packedUtr);
+        fixBtn = true;
+      } else if (utrDone && corrOpen) {
+        p = t(S.p.packedUtr);
+        needPay = true;
+      } else {
+        p = t(S.p.packedPay);
+        needPay = true;
+      }
+    } else if (st === "courierpaid") [h, p] = [data.charge === 0 ? t(S.h.courierpaidFree) : t(S.h.courierpaid), t(S.p.courierpaid)];
+    else if (st === "shipped") [h, p] = [t(S.h.shipped), data.tracking ? t(S.p.shipped) : t(S.p.shippedWait)];
+    else if (st === "cancelled") [h, p] = [t(S.h.cancelled), t(S.p.cancelled)];
+    else [h, p] = [t(S.h.received), t(S.p.received)];
+  }
+  const cancelled = data?.stage === "cancelled";
+  const idx = STAGE_IDX[data?.stage] ?? 0;
+  const showShip = data?.stage === "shipped" && (data.courier || data.tracking);
+
+  return (
+    <div className={`container ${styles.wrap}`}>
+      <header className={styles.head}>
+        <p className={`eyebrow ${styles.eyebrow}`}>{t(S.eyebrow)}</p>
+        {id && ID_RE.test(id) ? (
+          <h1 className={`h2 ${styles.title}`} lang="en">
+            {id}
+          </h1>
+        ) : (
+          <h1 className={`h2 ${styles.title}`}>{t(S.findTitle)}</h1>
+        )}
+        {data?.name ? <p className={styles.hello}>{S.hello[lang](data.name)}</p> : null}
+      </header>
+
+      {view === "find" ? (
+        <div className={`${ui.card} ${styles.box}`}>
+          <StatusLookup initial={id ?? ""} onGo={goTo} />
+        </div>
+      ) : null}
+
+      {view === "load" ? (
+        <div className={`${ui.card} ${styles.box} ${styles.loading}`} role="status">
+          <RefreshCw className={styles.spin} size={20} strokeWidth={2.2} aria-hidden="true" />
+          {t(S.loading)}
+        </div>
+      ) : null}
+
+      {view === "err" ? (
+        <div className={`${ui.card} ${styles.box}`}>
+          <p className={styles.errText} role="alert">
+            {err}
+          </p>
+          <StatusLookup initial={id ?? ""} onGo={goTo} />
+          <a className={`${ui.btn} ${ui.wa}`} href={waLink(id ? S.askText[lang](id) : "")} target="_blank" rel="noopener noreferrer">
+            <MessageCircle size={18} strokeWidth={2.2} aria-hidden="true" />
+            {t(S.ask)}
+          </a>
+        </div>
+      ) : null}
+
+      {view === "view" && data ? (
+        <div className={styles.grid}>
+          <div className={styles.main}>
+            <section className={`${ui.card} ${styles.box}`} aria-live="polite">
+              {!cancelled ? <StatusTimeline idx={idx} /> : null}
+              <div className={styles.now} data-cancel={cancelled || undefined}>
+                <h2 className={styles.h}>{h}</h2>
+                <p className={styles.p}>{p}</p>
+              </div>
+              {fixBtn ? (
+                <button
+                  type="button"
+                  className={ui.ghost}
+                  onClick={() => {
+                    setCorrOpen(true);
+                    setTimeout(() => scrollToEl(document.getElementById("courier-pay")), 60);
+                  }}
+                >
+                  {t(S.utrFix)}
+                </button>
+              ) : null}
+            </section>
+
+            {needPay ? (
+              <CourierPay
+                id={id}
+                charge={data.charge}
+                utr={utr}
+                onUtr={(v) => {
+                  setUtr(v);
+                  if (proofErr.utr) setProofErr((x) => ({ ...x, utr: false }));
+                }}
+                shot={shot}
+                onShot={(s) => {
+                  setShot(s);
+                  if (s) setProofErr((x) => ({ ...x, shot: false }));
+                }}
+                errors={proofErr}
+                utrRef={utrRef}
+                busy={busy}
+                msg={msg}
+                onSend={sendCourier}
+              />
+            ) : msg && !msg.bad && utrSent ? (
+              <p className={`${ui.msg} ${styles.okMsg}`} role="status">
+                {msg.text}
+              </p>
+            ) : null}
+
+            {showShip ? <ShipCard courier={data.courier} tracking={data.tracking} link={data.link} /> : null}
+          </div>
+
+          <aside className={styles.side}>
+            <section className={`${ui.card} ${styles.box}`} aria-labelledby="items-h">
+              <h2 className={`h3 ${styles.itemsTitle}`} id="items-h">
+                {t(S.items)}
+              </h2>
+              <ul className={styles.items}>
+                {(data.items || []).map((x, i) => (
+                  <li key={`${i}-${x}`}>{itemText(x, lang)}</li>
+                ))}
+              </ul>
+              <div className={styles.total}>
+                <span>{t(CT.summary.plantsTotal)}</span>
+                <b lang="en">{money(data.total || 0)}</b>
+              </div>
+            </section>
+
+            <div className={styles.actions}>
+              <button type="button" className={ui.ghost} onClick={() => load(false)} disabled={spin}>
+                <RefreshCw className={spin ? styles.spin : ""} size={16} strokeWidth={2.2} aria-hidden="true" />
+                {t(S.refresh)}
+              </button>
+              <a className={`${ui.btn} ${ui.wa}`} href={waLink(S.askText[lang](id))} target="_blank" rel="noopener noreferrer">
+                <MessageCircle size={18} strokeWidth={2.2} aria-hidden="true" />
+                {t(S.ask)}
+              </a>
+            </div>
+            <p className={styles.keep}>{t(S.keep)}</p>
+            <LocaleLink href="/order" className={`${ui.link} ${styles.newOrder}`}>
+              <ShoppingBag size={16} strokeWidth={2} aria-hidden="true" />
+              {t(S.newOrder)}
+            </LocaleLink>
+          </aside>
+        </div>
+      ) : null}
+    </div>
+  );
+}

@@ -1,0 +1,377 @@
+// =========================================================
+// Checkout + Status pages ka saara text (hi / en)
+// Matlab partner ke order.html / status.html wala hi — sirf naye design ke hisaab se chhota kiya.
+// Functions wale text: CT.x[lang](value)
+// =========================================================
+
+export const CT = {
+  meta: {
+    order: {
+      title: { hi: "ऑर्डर करें और UPI से पेमेंट करें", en: "Order and pay by UPI" },
+      description: {
+        hi: "SNP Biotech नर्सरी, मुरादाबाद — पौधे चुनें, पता भरें, UPI QR से पेमेंट करें और ऑर्डर नंबर से अपना स्टेटस देखें। डिलीवरी चार्ज पैकिंग के बाद।",
+        en: "SNP Biotech nursery, Moradabad — pick plants, add your address, pay by UPI QR and track your order with its number. Delivery charge after packing.",
+      },
+    },
+    status: {
+      title: { hi: "ऑर्डर स्टेटस", en: "Order status" },
+      description: {
+        hi: "अपना SNP Biotech ऑर्डर नंबर डालकर स्टेटस, कुरियर चार्ज और ट्रैकिंग देखें।",
+        en: "Enter your SNP Biotech order number to see status, courier charge and tracking.",
+      },
+    },
+  },
+
+  hero: {
+    eyebrow: { hi: "सुरक्षित UPI चेकआउट", en: "Secure UPI checkout" },
+    title: { hi: "ऑर्डर करें, सीधे UPI से पेमेंट करें", en: "Order and pay directly by UPI" },
+    line: {
+      hi: "पौधे चुनें, अपना पता भरें और QR से पेमेंट करें। ऑर्डर नंबर से हर अपडेट यहीं देखें।",
+      en: "Pick plants, add your address and pay by QR. Follow every update with your order number.",
+    },
+    facts: {
+      address: { hi: "अगवानपुर चौराहा, मुरादाबाद–नूरपुर रोड, मुरादाबाद 244301", en: "Agwanpur Chauraha, Moradabad–Noorpur Road, Moradabad 244301" },
+      phone: { hi: "फ़ोन और WhatsApp", en: "Phone & WhatsApp" },
+      hours: { hi: "रोज़ सुबह 8 से शाम 5 बजे", en: "Daily 8 AM to 5 PM" },
+      udyam: { hi: "उद्यम रजिस्ट्रेशन", en: "Udyam registration" },
+    },
+    how: { hi: "ऑर्डर कैसे करें", en: "How to order" },
+    steps: [
+      { hi: "पौधे चुनें और पता भरें", en: "Pick plants and add your address" },
+      { hi: "QR से पौधों का पेमेंट करें", en: "Pay for the plants by QR" },
+      { hi: "UTR और स्क्रीनशॉट भेजें", en: "Send the UTR and screenshot" },
+      { hi: "पैक होने पर डिलीवरी चार्ज दें", en: "Pay delivery once packed" },
+    ],
+  },
+
+  notice: {
+    hi: "ध्यान दें: डिलीवरी (कुरियर) चार्ज अलग से लगेगा। ऑर्डर पैक होने के बाद पैकेट के कुल वज़न के हिसाब से बनता है, इसलिए पहले नहीं लिया जाता। वह आपको स्टेटस पेज पर दिखेगा और आप उसका पेमेंट अलग से करेंगे।",
+    en: "Please note: the delivery (courier) charge is extra. It is worked out after your order is packed, based on the total weight of the parcel, so it cannot be taken in advance. It will show on your status page and you will pay it separately.",
+  },
+
+  lookup: {
+    title: { hi: "पहले से ऑर्डर किया है?", en: "Already ordered?" },
+    line: { hi: "अपना ऑर्डर नंबर डालकर स्टेटस देखें।", en: "Enter your order number to see its status." },
+    label: { hi: "ऑर्डर नंबर", en: "Order number" },
+    go: { hi: "स्टेटस देखें", en: "See status" },
+    bad: { hi: "कृपया सही ऑर्डर नंबर डालें।", en: "Please enter a valid order number." },
+  },
+
+  plants: {
+    step: { hi: "पौधे चुनें", en: "Pick plants" },
+    hint: {
+      hi: "हर पौधे का रेट एक पौधे का है। कुरियर या डिलीवरी का चार्ज अलग से लगेगा।",
+      en: "Each rate is for one plant. Courier or delivery charge is extra.",
+    },
+    per: { hi: "प्रति पौधा", en: "per plant" },
+    bulkOn: { hi: (n) => `बल्क रेट लागू: ${n} पौधे चुने हैं।`, en: (n) => `Bulk rate applied: ${n} plants selected.` },
+    bulkOff: {
+      hi: (from, n) => `अभी छोटे ऑर्डर का रेट लग रहा है। ${from} या ज़्यादा पौधे (कुल) लेने पर बल्क रेट मिलेगा${n ? ` (अभी ${n} चुने हैं)` : ""}।`,
+      en: (from, n) => `The small-order rate applies right now. ${from} or more plants (total) get the bulk rate${n ? ` (now ${n} selected)` : ""}.`,
+    },
+    moreFor: {
+      hi: (k) => `बस ${k} और पौधे जोड़ें — बल्क रेट लग जाएगा`,
+      en: (k) => `Add just ${k} more plants for the bulk rate`,
+    },
+    bulkLabel: { hi: "बल्क रेट", en: "Bulk rate" },
+    smallLabel: { hi: "छोटे ऑर्डर का रेट", en: "Small-order rate" },
+    fromList: {
+      hi: "आपकी \"मेरी सूची\" के पौधे यहाँ भर दिए गए हैं।",
+      en: "Plants from your list have been filled in here.",
+    },
+    notInList: {
+      hi: (names) => `${names} के लिए WhatsApp पर पूछें — ये यहाँ से ऑनलाइन नहीं मिलते।`,
+      en: (names) => `For ${names}, please ask on WhatsApp — not available for online order here.`,
+    },
+    qty: { hi: "संख्या", en: "Quantity" },
+    less: { hi: "कम करें", en: "Decrease" },
+    more: { hi: "बढ़ाएँ", en: "Increase" },
+    changed: {
+      hi: "पौधे बदलने पर पेमेंट वाला हिस्सा बंद हो गया। नया कुल देखकर दोबारा आगे बढ़ें — नया ऑर्डर नंबर बनेगा।",
+      en: "Changing plants closed the payment part. Check the new total and continue — a new order number will be made.",
+    },
+  },
+
+  form: {
+    step: { hi: "आपकी जानकारी", en: "Your details" },
+    hint: { hi: "पौधे इसी पते पर भेजे जाएँगे। सब कुछ ध्यान से भरें।", en: "Plants will be sent to this address. Please fill it in carefully." },
+    name: { hi: "आपका पूरा नाम", en: "Your full name" },
+    phone: { hi: "WhatsApp नंबर", en: "WhatsApp number" },
+    phonePh: { hi: "10 अंकों का नंबर", en: "10 digit number" },
+    addr: { hi: "पूरा पता (मकान, गली, गाँव या मोहल्ला)", en: "Full address (house, street, village or area)" },
+    city: { hi: "शहर या गाँव", en: "Town or village" },
+    dist: { hi: "ज़िला", en: "District" },
+    state: { hi: "राज्य", en: "State" },
+    statePh: { hi: "राज्य चुनें", en: "Choose state" },
+    pin: { hi: "पिनकोड", en: "PIN code" },
+    pinPh: { hi: "6 अंक", en: "6 digits" },
+    note: { hi: "कोई और बात (वैकल्पिक)", en: "Anything else (optional)" },
+    errors: {
+      name: { hi: "कृपया अपना नाम लिखें।", en: "Please enter your name." },
+      phone: { hi: "कृपया 10 अंकों का सही नंबर लिखें।", en: "Please enter a valid 10 digit number." },
+      addr: { hi: "कृपया पूरा पता लिखें।", en: "Please enter your full address." },
+      city: { hi: "कृपया लिखें।", en: "Please fill this in." },
+      dist: { hi: "कृपया ज़िला लिखें।", en: "Please enter your district." },
+      state: { hi: "कृपया राज्य चुनें।", en: "Please choose your state." },
+      pin: { hi: "कृपया 6 अंकों का पिनकोड लिखें।", en: "Please enter a 6 digit PIN code." },
+    },
+  },
+
+  pay: {
+    step: { hi: "कुल देखें और पेमेंट करें", en: "See total and pay" },
+    hint: {
+      hi: "ऊपर के दोनों हिस्से भरकर बटन दबाएँ। पौधों का कुल अपने आप आ जाएगा।",
+      en: "Fill in the two parts above and press the button. Your plants total will show automatically.",
+    },
+    make: { hi: "मेरा कुल रेट देखें और पेमेंट करें", en: "See my total and pay" },
+    makeShort: { hi: "पेमेंट पर जाएँ", en: "Continue to pay" },
+    noPlant: { hi: "कृपया ऊपर से कम से कम एक पौधा चुनें।", en: "Please pick at least one plant above." },
+    min: { hi: (m) => `कम से कम ${m} का ऑर्डर होना चाहिए।`, en: (m) => `The minimum order is ${m}.` },
+    tooBig: {
+      hi: (p) => `इतने बड़े ऑर्डर के लिए कृपया सीधे WhatsApp या फ़ोन करें: ${p}`,
+      en: (p) => `For an order this large, please WhatsApp or call us directly: ${p}`,
+    },
+    fixRed: { hi: "कृपया लाल निशान वाली जानकारी सही करें।", en: "Please correct the fields marked in red." },
+    orderNo: { hi: "ऑर्डर नंबर", en: "Order number" },
+    payNow: { hi: "अभी ये पेमेंट करें", en: "Pay this now" },
+    scan: { hi: "किसी भी UPI ऐप से स्कैन करें", en: "Scan with any UPI app" },
+    upiId: { hi: "UPI ID", en: "UPI ID" },
+    payee: { hi: "नाम", en: "Name" },
+    copyUpi: { hi: "UPI ID कॉपी करें", en: "Copy UPI ID" },
+    upiCopied: { hi: "UPI ID कॉपी हो गई।", en: "UPI ID copied." },
+    upiNotCopied: { hi: "कॉपी नहीं हुई, ऊपर से खुद लिख लें।", en: "Could not copy, please note it down." },
+    openApp: { hi: "UPI ऐप से पे करें", en: "Pay with UPI app" },
+    noApp: {
+      hi: "अगर कोई UPI ऐप नहीं खुला, तो QR दूसरे फ़ोन से स्कैन करें या UPI ID कॉपी करें।",
+      en: "If no UPI app opened, scan the QR from another phone or copy the UPI ID.",
+    },
+    howScan: {
+      hi: "दूसरे फ़ोन की स्क्रीन से QR स्कैन करें, या इसी फ़ोन पर \"UPI ऐप से पे करें\" दबाएँ। रकम और नाम देखकर ही पेमेंट करें।",
+      en: "Scan the QR from another phone's screen, or tap \"Pay with UPI app\" on this phone. Check the amount and name before paying.",
+    },
+    qrFail: { hi: "QR नहीं बन सका। इस UPI ID पर ठीक यही रकम भेजें:", en: "Could not make the QR. Send exactly this amount to this UPI ID:" },
+    big: {
+      hi: "ध्यान दें: रकम बड़ी है। UPI ऐप की रोज़ की सीमा अक्सर ₹1,00,000 होती है। पेमेंट करने से पहले कृपया WhatsApp पर हमसे बात कर लें।",
+      en: "Note: this is a large amount. UPI apps often have a daily limit of ₹1,00,000. Please talk to us on WhatsApp before paying.",
+    },
+    bigLink: { hi: "WhatsApp पर बात करें", en: "Talk on WhatsApp" },
+    careful: { hi: "सावधान", en: "Careful" },
+    carefulLines: {
+      hi: [
+        "किसी \"कलेक्ट रिक्वेस्ट\" या अनजान लिंक पर पैसे न भेजें।",
+        "पेमेंट के बाद पौधे या उनकी संख्या न बदलें। बदलने पर नया ऑर्डर नंबर बन जाता है।",
+      ],
+      en: [
+        "Do not send money on any \"collect request\" or unknown link.",
+        "Do not change the plants or quantities after paying. A change creates a new order number.",
+      ],
+    },
+    proofTitle: { hi: "पेमेंट का सबूत", en: "Payment proof" },
+    utr: { hi: "पेमेंट के बाद UTR नंबर (12 अंक)", en: "UTR number after payment (12 digits)" },
+    utrSub: {
+      hi: "UPI ऐप में पेमेंट सफल होने के बाद \"UPI Ref No\" या \"UTR\" लिखा होता है।",
+      en: "After a successful payment, your UPI app shows \"UPI Ref No\" or \"UTR\".",
+    },
+    utrPh: { hi: "जैसे 412345678901", en: "e.g. 412345678901" },
+    utrErr: { hi: "कृपया 12 अंकों का UTR नंबर लिखें।", en: "Please enter the 12 digit UTR number." },
+    shot: { hi: "पेमेंट का स्क्रीनशॉट", en: "Payment screenshot" },
+    shotSub: {
+      hi: "UPI ऐप में पेमेंट सफल होने की स्क्रीन का फ़ोटो या स्क्रीनशॉट लगाएँ।",
+      en: "Attach a photo or screenshot of the payment success screen in your UPI app.",
+    },
+    shotPick: { hi: "स्क्रीनशॉट चुनें", en: "Choose screenshot" },
+    shotChange: { hi: "बदलें", en: "Change" },
+    shotErr: { hi: "कृपया पेमेंट का स्क्रीनशॉट लगाएँ।", en: "Please attach the payment screenshot." },
+    shotBad: { hi: "कृपया फ़ोटो या स्क्रीनशॉट चुनें।", en: "Please choose a photo or screenshot." },
+    send: { hi: "WhatsApp पर ऑर्डर भेजें", en: "Send order on WhatsApp" },
+    copy: { hi: "ऑर्डर कॉपी करें", en: "Copy order" },
+    copied: { hi: "ऑर्डर कॉपी हो गया। अब WhatsApp में चिपकाकर भेज दें।", en: "Order copied. Now paste it in WhatsApp and send." },
+    notCopied: { hi: "कॉपी नहीं हुआ। नीचे का टेक्स्ट खुद दबाकर कॉपी करें।", en: "Could not copy. Please press and copy the text below yourself." },
+    fixFirst: { hi: "कृपया पहले ऊपर की जानकारी सही करें।", en: "Please correct the details above first." },
+    sendNote: {
+      hi: "WhatsApp खुलने पर Send दबाएँ। पैसा हमारे खाते में दिखते ही आपके ऑर्डर नंबर के साथ कन्फर्मेशन आएगा।",
+      en: "When WhatsApp opens, press Send. You will get a confirmation with your order number once the money shows in our account.",
+    },
+    statusInfo: {
+      hi: "भेजने के बाद आपको ऑर्डर का स्टेटस लिंक WhatsApp के मैसेज में दिखेगा। उसे अपने फ़ोन में संभालकर रखें। वहीं आपको हर अपडेट और कुरियर चार्ज मिलेगा।",
+      en: "After sending, you will see your order status link inside the WhatsApp message. Keep it safe on your phone. You will get every update and the courier charge there.",
+    },
+    textLabel: { hi: "ऑर्डर का टेक्स्ट", en: "Order text" },
+    showText: { hi: "WhatsApp मैसेज देखें", en: "View WhatsApp message" },
+  },
+
+  sent: {
+    title: { hi: "ऑर्डर नंबर संभालकर रखें", en: "Keep your order number safe" },
+    wait: { hi: "ऑर्डर सिस्टम में सेव हो रहा है...", en: "Saving your order in our system..." },
+    ok: { hi: "ऑर्डर हमारे सिस्टम में सेव हो गया है।", en: "Your order is saved in our system." },
+    fail: {
+      hi: "ऑर्डर सिस्टम में सेव नहीं दिखा। कृपया WhatsApp पर मैसेज ज़रूर भेजें, स्क्रीनशॉट भी साथ भेजें। हमें आपका ऑर्डर वहीं मिल जाएगा।",
+      en: "Your order did not show as saved in our system. Please do send the WhatsApp message, with the screenshot. We will get your order from there.",
+    },
+    yourNo: { hi: "आपका ऑर्डर नंबर", en: "Your order number" },
+    copyId: { hi: "ऑर्डर नंबर कॉपी करें", en: "Copy order number" },
+    idCopied: { hi: "ऑर्डर नंबर कॉपी हो गया।", en: "Order number copied." },
+    idNotCopied: { hi: "कॉपी नहीं हुआ। नंबर खुद लिख लें।", en: "Could not copy. Please note the number down." },
+    open: { hi: "स्टेटस पेज खोलें", en: "Open status page" },
+    change: { hi: "पता या नाम बदलना हो तो WhatsApp पर बताएँ।", en: "To change the address or name, tell us on WhatsApp." },
+    later: {
+      hi: "इस नंबर से आप कभी भी स्टेटस पेज पर अपना ऑर्डर देख सकते हैं।",
+      en: "You can check your order on the status page any time with this number.",
+    },
+  },
+
+  summary: {
+    title: { hi: "आपका ऑर्डर", en: "Your order" },
+    empty: { hi: "अभी कोई पौधा नहीं चुना।", en: "No plants picked yet." },
+    plantsTotal: { hi: "पौधों का कुल", en: "Plants total" },
+    count: { hi: (n) => `${n} पौधे`, en: (n) => `${n} plants` },
+    delivery: { hi: "डिलीवरी चार्ज", en: "Delivery charge" },
+    deliveryLater: { hi: "पैकिंग के बाद", en: "After packing" },
+    payNow: { hi: "अभी देना है", en: "To pay now" },
+    deliveryNote: {
+      hi: "इसमें कुरियर या डिलीवरी का चार्ज शामिल नहीं है। ऑर्डर पैक होने के बाद पैकेट के वज़न के हिसाब से चार्ज बनेगा और आपके स्टेटस पेज पर दिखेगा। वह रकम आपको अलग से देनी होगी।",
+      en: "This does not include the courier or delivery charge. After your order is packed, the charge is worked out from the parcel weight and shows on your status page. You pay it separately.",
+    },
+    secure: { hi: "पेमेंट सीधे SNP Biotech के UPI पर", en: "Payment goes straight to SNP Biotech's UPI" },
+  },
+
+  // Phone ka step-by-step checkout (पौधे → पता → पेमेंट)
+  wiz: {
+    navLabel: { hi: "चेकआउट के कदम", en: "Checkout steps" },
+    steps: [
+      { hi: "पौधे", en: "Plants" },
+      { hi: "पता", en: "Address" },
+      { hi: "पेमेंट", en: "Payment" },
+    ],
+    back: { hi: "वापस", en: "Back" },
+    next1: { hi: "आगे: पता", en: "Next: Address" },
+    next2: { hi: "आगे: पेमेंट", en: "Next: Payment" },
+    next3: { hi: "QR बनाएँ", en: "Get QR" },
+  },
+
+  bar: {
+    picked: { hi: (n) => `${n} पौधे चुने, कुरियर अलग`, en: (n) => `${n} plants picked, courier extra` },
+  },
+
+  terms: {
+    title: { hi: "ज़रूरी बातें", en: "Important points" },
+    list: (c) => ({
+      hi: [
+        `कुल ${c.bulkFrom} या ज़्यादा पौधों पर बल्क रेट लगता है। उससे कम पौधों पर छोटे ऑर्डर का रेट लगता है।`,
+        "पौधों का पेमेंट ऑर्डर के समय होता है। कुरियर या डिलीवरी का चार्ज ऑर्डर पैक होने के बाद आपके स्टेटस पेज पर दिखता है और वह अलग से देना होता है।",
+        "पेमेंट सिर्फ़ इस पेज, स्टेटस पेज या WhatsApp पर हमारे बताए QR या UPI ID पर करें।",
+        "पेमेंट हमारे खाते में दिखने के बाद ही ऑर्डर कन्फर्म होता है, और ऑर्डर नंबर के साथ कन्फर्मेशन भेजा जाता है।",
+        "आपकी जानकारी सिर्फ़ ऑर्डर पहुँचाने के लिए इस्तेमाल होती है।",
+      ],
+      en: [
+        `A total of ${c.bulkFrom} or more plants gets the bulk rate. Fewer plants get the small-order rate.`,
+        "Plants are paid for when you order. The courier or delivery charge shows on your status page after your order is packed, and you pay it separately.",
+        "Pay only on this page, the status page or WhatsApp, using the QR or UPI ID we gave.",
+        "An order is confirmed only after the payment shows in our account, and a confirmation is sent with the order number.",
+        "Your details are used only to deliver your order.",
+      ],
+    }),
+  },
+
+  // WhatsApp message — partner ke page jaisa, line by line
+  wa: {
+    hello: { hi: "नमस्ते SNP Biotech, मैं ऑर्डर देना चाहता हूँ।", en: "Hello SNP Biotech, I would like to place an order." },
+    statusLink: { hi: "ऑर्डर स्टेटस और कुरियर चार्ज देखने का लिंक: ", en: "Link to see order status and courier charge: " },
+    orderNo: { hi: "ऑर्डर नंबर: ", en: "Order number: " },
+    name: { hi: "नाम: ", en: "Name: " },
+    address: { hi: "पता: ", en: "Address: " },
+    plants: { hi: "पौधे (", en: "Plants (" },
+    total: { hi: "पौधों का कुल: ", en: "Plants total: " },
+    extra: { hi: " (कुरियर या डिलीवरी चार्ज अलग)", en: " (courier or delivery charge extra)" },
+    note: { hi: "अन्य बात: ", en: "Other note: " },
+    paid: { hi: "पेमेंट किया: ", en: "Payment made: " },
+    utr: { hi: "UTR नंबर: ", en: "UTR number: " },
+    noUtr: { hi: "(अभी नहीं डाला)", en: "(not entered yet)" },
+    shot: { hi: "पेमेंट का स्क्रीनशॉट ऑर्डर पेज पर लगा दिया है।", en: "I have attached the payment screenshot on the order page." },
+  },
+
+  status: {
+    eyebrow: { hi: "ऑर्डर स्टेटस", en: "Order status" },
+    findTitle: { hi: "अपना ऑर्डर नंबर डालें", en: "Enter your order number" },
+    loading: { hi: "स्टेटस देख रहे हैं...", en: "Checking status..." },
+    hello: { hi: (n) => `नमस्ते ${n}`, en: (n) => `Hello ${n}` },
+    steps: [
+      { hi: "ऑर्डर मिला", en: "Order received" },
+      { hi: "पेमेंट मिला", en: "Payment received" },
+      { hi: "पैक हो गया", en: "Packed" },
+      { hi: "कुरियर भेजा", en: "Courier sent" },
+    ],
+    h: {
+      received: { hi: "ऑर्डर मिल गया", en: "Order received" },
+      paid: { hi: "पेमेंट मिल गया", en: "Payment received" },
+      packed: { hi: "ऑर्डर पैक हो गया", en: "Order packed" },
+      courierpaidFree: { hi: "कुरियर निकल रहा है", en: "Your courier is being sent" },
+      courierpaid: { hi: "कुरियर चार्ज मिल गया", en: "Courier charge received" },
+      shipped: { hi: "कुरियर भेज दिया गया", en: "Courier sent" },
+      cancelled: { hi: "ऑर्डर रद्द", en: "Order cancelled" },
+    },
+    p: {
+      received: {
+        hi: "आपका ऑर्डर हमें मिल गया है। हम आपका पेमेंट जाँच रहे हैं, इसमें थोड़ा समय लग सकता है।",
+        en: "We have received your order. We are checking your payment, this may take a little time.",
+      },
+      paid: { hi: "आपका पेमेंट मिल गया है और आपका ऑर्डर तैयार हो रहा है।", en: "Your payment is received and your order is being prepared." },
+      packedFree: {
+        hi: "इस ऑर्डर पर डिलीवरी चार्ज नहीं लगा है। आपका कुरियर जल्दी निकाल दिया जाएगा, ट्रैकिंग नंबर यहीं दिखेगा।",
+        en: "There is no delivery charge on this order. Your courier will be sent soon and the tracking number will show here.",
+      },
+      packedWait: {
+        hi: "आपका ऑर्डर पैक हो गया है। आपके एरिया का कुरियर चार्ज हम जल्दी यहीं बता देंगे।",
+        en: "Your order is packed. We will show your area's courier charge here shortly.",
+      },
+      packedUtr: { hi: "कुरियर चार्ज का UTR हमें मिल गया है। हम पेमेंट जाँच रहे हैं।", en: "We have received the UTR for the courier charge. We are checking the payment." },
+      packedPay: {
+        hi: "आपका ऑर्डर पैक हो गया है। नीचे कुरियर चार्ज का पेमेंट करें, फिर आपका कुरियर निकाल दिया जाएगा।",
+        en: "Your order is packed. Please pay the courier charge below, then your courier will be sent out.",
+      },
+      courierpaid: {
+        hi: "आपका कुरियर निकल रहा है। ट्रैकिंग नंबर ऑफ़िस समय (सुबह 8 से शाम 5) में 2 से 3 घंटे में यहीं दिखने लगेगा।",
+        en: "Your courier is being sent. The tracking number will show here within 2 to 3 hours during office hours (8 AM to 5 PM).",
+      },
+      shipped: { hi: "आपका ऑर्डर निकल चुका है। नीचे ट्रैकिंग नंबर देखें।", en: "Your order has been dispatched. See the tracking number below." },
+      shippedWait: { hi: "आपका ऑर्डर निकल चुका है। ट्रैकिंग नंबर थोड़ी देर में यहीं दिखेगा।", en: "Your order has been dispatched. The tracking number will show here shortly." },
+      cancelled: { hi: "ये ऑर्डर रद्द हो गया है। ज़्यादा जानकारी के लिए WhatsApp पर पूछें।", en: "This order has been cancelled. Ask on WhatsApp for more details." },
+    },
+    utrFix: { hi: "UTR गलत हो गया? दोबारा भेजें", en: "Wrong UTR? Send again" },
+    items: { hi: "आपका ऑर्डर", en: "Your order" },
+    courierTitle: { hi: "कुरियर चार्ज", en: "Courier charge" },
+    courierLine: {
+      hi: "ये आपके एरिया का कुरियर चार्ज है। पेमेंट के बाद आपका कुरियर निकाल दिया जाएगा।",
+      en: "This is the courier charge for your area. Your courier will be sent out after the payment.",
+    },
+    courierWeight: { hi: "ये चार्ज आपके पैकेट के कुल वज़न के हिसाब से बना है।", en: "This charge is based on the total weight of your parcel." },
+    sendProof: { hi: "UTR और स्क्रीनशॉट भेजें", en: "Send UTR and screenshot" },
+    sending: { hi: "UTR और स्क्रीनशॉट जा रहे हैं...", en: "Sending UTR and screenshot..." },
+    sentOk: { hi: "UTR और स्क्रीनशॉट मिल गया। हम पेमेंट जाँच रहे हैं।", en: "UTR and screenshot received. We are checking the payment." },
+    sentFail: { hi: "UTR सिस्टम में दिखा नहीं। कृपया दोबारा दबाएँ या WhatsApp पर भेजें।", en: "The UTR did not show in our system. Please press again or send it on WhatsApp." },
+    utrLen: { hi: "UTR 12 अंक का होना चाहिए।", en: "UTR must be 12 digits." },
+    shotToo: { hi: "कृपया पेमेंट का स्क्रीनशॉट भी लगाएँ।", en: "Please attach the payment screenshot too." },
+    shipTitle: { hi: "कुरियर की जानकारी", en: "Courier details" },
+    courier: { hi: "कुरियर", en: "Courier" },
+    tracking: { hi: "ट्रैकिंग नंबर", en: "Tracking number" },
+    track: { hi: "ट्रैक करें", en: "Track" },
+    copyTrk: { hi: "ट्रैकिंग नंबर कॉपी करें", en: "Copy tracking number" },
+    trkCopied: { hi: "ट्रैकिंग नंबर कॉपी हो गया।", en: "Tracking number copied." },
+    refresh: { hi: "स्टेटस दोबारा देखें", en: "Check status again" },
+    ask: { hi: "WhatsApp पर पूछें", en: "Ask on WhatsApp" },
+    askText: { hi: (id) => `नमस्ते SNP Biotech, मेरा ऑर्डर नंबर ${id} है।`, en: (id) => `Hello SNP Biotech, my order number is ${id}.` },
+    keep: {
+      hi: "इस पेज का लिंक अपने फ़ोन में संभालकर रखें। यही आपके ऑर्डर का सबूत है और यहीं आपको हर अपडेट दिखेगा।",
+      en: "Keep this page link safe on your phone. It is the proof of your order and you will see every update here.",
+    },
+    notFound: { hi: "ये ऑर्डर नंबर नहीं मिला। नंबर दोबारा जाँचें या WhatsApp पर पूछें।", en: "This order number was not found. Please check it again or ask on WhatsApp." },
+    busy: {
+      hi: "स्टेटस अभी व्यस्त है। कृपया थोड़ी देर बाद दोबारा खोलें या WhatsApp पर पूछें।",
+      en: "The status system is busy. Please try again after a while or ask on WhatsApp.",
+    },
+    netFail: { hi: "स्टेटस अभी नहीं मिल पाया। कृपया थोड़ी देर बाद दोबारा खोलें।", en: "Could not get the status right now. Please try again after a while." },
+    newOrder: { hi: "नया ऑर्डर करें", en: "Place a new order" },
+  },
+
+  copyFail: { hi: "कॉपी नहीं हुआ", en: "Could not copy" },
+};

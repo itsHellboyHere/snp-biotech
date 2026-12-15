@@ -1,0 +1,236 @@
+// =========================================================
+// Checkout ka hisaab-kitaab — sirf pure functions (React nahi), partner ke order.html ke logic jaisa
+// =========================================================
+
+import { CHECKOUT, PLANTS, STATES } from "./checkoutData";
+import { CT } from "./checkoutText";
+
+export const ID_RE = /^SNP-\d{4}-[A-Z0-9]{6}$/;
+export const UTR_RE = /^\d{12}$/;
+export const MAX_QTY = 9999;
+
+const pick = (v, lang) => (v && typeof v === "object" && "hi" in v ? v[lang] ?? v.hi : v);
+
+/* ---------- Ankde ---------- */
+// Hindi ank (०-९) → 0-9 (customer Hindi keyboard se bhi likh sake)
+export function dg(s) {
+  return String(s == null ? "" : s).replace(/[०-९]/g, (c) => String(c.charCodeAt(0) - 0x0966));
+}
+export const digits = (s) => dg(s).replace(/\D/g, "");
+export const clampQty = (n) => Math.min(MAX_QTY, Math.max(0, Math.floor(Number(n) || 0)));
+export const money = (n) => "₹" + Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+
+// +91 / 0 hata ke 10 ank
+export function cleanPhone(v) {
+  let d = digits(v);
+  if (d.length === 12 && d.startsWith("91")) d = d.slice(2);
+  if (d.length === 11 && d.startsWith("0")) d = d.slice(1);
+  return d;
+}
+
+/* ---------- Rate ---------- */
+export const emptyQty = () => PLANTS.map(() => 0);
+export const countOf = (qty) => qty.reduce((s, q) => s + q, 0);
+export const isBulk = (count) => count >= CHECKOUT.bulkFrom;
+export function unitRate(plant, count) {
+  return isBulk(count) ? plant.r : Math.ceil((plant.r * (1 + CHECKOUT.smallPct / 100)) / 5) * 5;
+}
+export function totals(qty) {
+  const count = countOf(qty);
+  let sum = 0;
+  PLANTS.forEach((p, i) => {
+    sum += qty[i] * unitRate(p, count);
+  });
+  return { count, sum, bulk: isBulk(count) };
+}
+
+/* ---------- Order ---------- */
+// SNP-DDMM-XXXXXX — milte-julte akshar (O/0, I/1) nahi
+export function newOrderId() {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, "0");
+  const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let r = "";
+  try {
+    const u = new Uint8Array(6);
+    crypto.getRandomValues(u);
+    for (let i = 0; i < 6; i++) r += A[u[i] % A.length];
+  } catch {
+    for (let j = 0; j < 6; j++) r += A[Math.floor(Math.random() * A.length)];
+  }
+  return `SNP-${p(d.getDate())}${p(d.getMonth() + 1)}-${r}`;
+}
+
+// Order banate waqt ki "photo" — baad mein form badle to bhi rate/list wahi rahe
+export function buildOrder(qty, lang, id) {
+  const t = totals(qty);
+  const lines = []; // screen ke liye
+  const linesTxt = []; // WhatsApp ke liye
+  const items = []; // Sheet ke liye — "अमरूद (Guava) × 30 = ₹3,600" (status page isi format pe chalta hai)
+  PLANTS.forEach((p, i) => {
+    const q = qty[i];
+    if (!q) return;
+    const u = unitRate(p, t.count);
+    const name = lang === "en" ? p.en : p.hi;
+    lines.push({ id: p.id, name, qty: q, unit: u, amount: q * u });
+    linesTxt.push(`- ${name} × ${q} × ${money(u)} = ${money(q * u)}`);
+    items.push(`${p.hi} (${p.en}) × ${q} = ${money(q * u)}`);
+  });
+  return {
+    id,
+    total: t.sum,
+    count: t.count,
+    bulk: t.bulk,
+    rateType: t.bulk ? "बल्क" : "छोटा",
+    lines,
+    linesTxt,
+    items,
+  };
+}
+
+/* ---------- Form ---------- */
+export const EMPTY_FORM = { name: "", phone: "", addr: "", city: "", dist: "", state: "", pin: "", note: "" };
+
+export function validateForm(f) {
+  const e = {};
+  if (f.name.trim().length < 2) e.name = true;
+  if (!/^[6-9]\d{9}$/.test(cleanPhone(f.phone))) e.phone = true;
+  if (f.addr.trim().length < 8) e.addr = true;
+  if (f.city.trim().length < 2) e.city = true;
+  if (f.dist.trim().length < 2) e.dist = true;
+  if (!f.state) e.state = true;
+  if (!/^\d{6}$/.test(digits(f.pin))) e.pin = true;
+  return e;
+}
+export const FIELD_ORDER = ["name", "phone", "addr", "city", "dist", "state", "pin"];
+
+export const stateName = (hi, lang) => {
+  const s = STATES.find((x) => x.hi === hi);
+  return s ? s[lang] ?? s.hi : hi;
+};
+
+/* ---------- WhatsApp message (partner wala hi kram) ---------- */
+export function composeMessage({ order, form, utr, lang, statusUrl }) {
+  const W = CT.wa;
+  const L = (k) => pick(W[k], lang);
+  const rateLabel = pick(order.bulk ? CT.plants.bulkLabel : CT.plants.smallLabel, lang).toLowerCase();
+  const lines = [
+    L("hello"),
+    L("orderNo") + order.id,
+    L("name") + form.name.trim(),
+    "WhatsApp: " + cleanPhone(form.phone),
+    L("address") +
+      `${form.addr.trim()}, ${form.city.trim()}, ${form.dist.trim()}, ${stateName(form.state, lang)} - ${digits(form.pin)}`,
+    L("plants") + rateLabel + "):",
+    ...order.linesTxt,
+    L("total") + money(order.total) + L("extra"),
+  ];
+  const note = form.note.trim();
+  if (note) lines.push(L("note") + note);
+  lines.push(L("paid") + money(order.total) + " (UPI)");
+  lines.push(L("utr") + (utr || L("noUtr")));
+  lines.push(L("shot"));
+  if (statusUrl) lines.splice(2, 0, L("statusLink") + statusUrl);
+  return lines.join("\n");
+}
+
+export const waLink = (text) => `https://wa.me/${CHECKOUT.whatsapp}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
+
+/* ---------- UPI ---------- */
+export function upiLink(amount, note) {
+  return (
+    `upi://pay?pa=${CHECKOUT.upiId}` +
+    `&pn=${encodeURIComponent(CHECKOUT.payeeName || "SNP Biotech")}` +
+    `&am=${Number(amount).toFixed(2)}&cu=INR&tn=${encodeURIComponent(note)}`
+  );
+}
+
+/* ---------- Screenshot → chhota JPEG (base64) — Sheet ~1.3M base64 tak hi leta hai ---------- */
+export function readShot(file) {
+  return new Promise((resolve) => {
+    if (!file || !/^image\//.test(file.type)) return resolve(null);
+    const r = new FileReader();
+    r.onerror = () => resolve(null);
+    r.onload = () => {
+      const im = new Image();
+      im.onerror = () => resolve(null);
+      im.onload = () => {
+        const k = Math.min(1, 1600 / Math.max(im.width, im.height));
+        const c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(im.width * k));
+        c.height = Math.max(1, Math.round(im.height * k));
+        c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+        const url = c.toDataURL("image/jpeg", 0.72);
+        resolve({ b64: url.split(",")[1], url });
+      };
+      im.src = r.result;
+    };
+    r.readAsDataURL(file);
+  });
+}
+
+/* ---------- Clipboard ---------- */
+export function copyText(s) {
+  const fallback = () => {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = s;
+      ta.setAttribute("readonly", "");
+      ta.style.cssText = "position:fixed;top:0;opacity:0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        ta.setSelectionRange(0, 99999);
+      } catch {}
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch {
+      return false;
+    }
+  };
+  try {
+    if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(s).then(() => true, fallback);
+  } catch {}
+  return Promise.resolve(fallback());
+}
+
+/* ---------- Session (tab band hone tak yaad, 6 ghante) ---------- */
+export function loadSession(key) {
+  try {
+    const raw = sessionStorage.getItem(key);
+    if (!raw) return null;
+    const d = JSON.parse(raw);
+    if (!d || !Array.isArray(d.q) || Date.now() - (d.t || 0) > 6 * 3600 * 1000) return null;
+    return d;
+  } catch {
+    return null;
+  }
+}
+export function saveSession(key, data) {
+  try {
+    sessionStorage.setItem(key, JSON.stringify({ ...data, t: Date.now() }));
+  } catch {
+    // Screenshot bada ho to storage bhar jaata hai — uske bina bachao
+    try {
+      sessionStorage.setItem(key, JSON.stringify({ ...data, shot: null, t: Date.now() }));
+    } catch {}
+  }
+}
+export function clearSession(key) {
+  try {
+    sessionStorage.removeItem(key);
+  } catch {}
+}
+
+/* ---------- Scroll — site pe Lenis (smooth wheel) chalta hai.
+   Phone (touch) pe Lenis kuch smooth nahi karta aur uski position purani reh sakti hai → browser ka apna scroll.
+   Desktop pe Lenis ko seedha pixel do (element dene pe purani position se galat hisaab lagata hai). ---------- */
+export function scrollToEl(el, offset = -88) {
+  if (!el || typeof window === "undefined") return;
+  const y = Math.max(0, el.getBoundingClientRect().top + window.scrollY + offset);
+  const lenis = window.__lenis;
+  const fine = window.matchMedia?.("(hover: hover) and (pointer: fine)").matches;
+  if (lenis && fine) lenis.scrollTo(y, { duration: 0.9, force: true });
+  else window.scrollTo({ top: y, behavior: "smooth" });
+}

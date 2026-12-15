@@ -1,0 +1,56 @@
+.box {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.title {
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.35;
+  color: var(--forest-900);
+}
+
+.line {
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--stone-700);
+}
+
+.box[data-dark] .title {
+  color: var(--ivory-50);
+}
+
+.box[data-dark] .line {
+  color: rgba(245, 241, 232, 0.65);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+@media (min-width: 420px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+.input {
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.input::placeholder {
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
+.go {
+  min-height: 52px;
+}
+
+.box[data-dark] .err {
+  color: #ffb4a8;
+}

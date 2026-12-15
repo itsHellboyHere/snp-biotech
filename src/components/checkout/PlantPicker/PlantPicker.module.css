@@ -1,0 +1,147 @@
+.groups {
+  container-type: inline-size;
+  display: grid;
+  gap: 22px;
+}
+
+.group {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.gname {
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--leaf-500);
+}
+
+.list {
+  display: grid;
+  gap: 10px;
+}
+
+/* Card 640px+ : 2 column (har row compact) */
+@container (min-width: 640px) {
+  .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  grid-template-areas:
+    "pic info"
+    "pic qty"
+    "line line";
+  align-items: center;
+  gap: 8px 12px;
+  min-width: 0;
+  padding: 12px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(10, 26, 18, 0.08);
+  transition: box-shadow var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+
+.row[data-on] {
+  background: #fbfef4;
+  box-shadow:
+    inset 0 0 0 2px var(--leaf-500),
+    0 14px 30px -24px rgba(79, 138, 91, 0.9);
+}
+
+/* Ek column aur chaudi jagah (520–639px card): stepper usi line mein, daayein */
+@container (min-width: 520px) and (max-width: 639px) {
+  .row {
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "pic info qty"
+      "line line line";
+  }
+  .row .qty {
+    justify-self: end;
+  }
+}
+
+.pic {
+  grid-area: pic;
+  align-self: start;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #eef5e2;
+}
+
+.pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.info {
+  grid-area: info;
+  min-width: 0;
+}
+
+.name {
+  font-weight: 600;
+  font-size: 1.0625rem;
+  line-height: 1.25;
+  color: var(--forest-900);
+  overflow-wrap: anywhere;
+}
+
+.other {
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  color: var(--stone-500);
+}
+
+.rate {
+  margin-top: 3px;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  color: var(--stone-700);
+}
+
+.rate b {
+  font-family: var(--font-display-en);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--forest-700);
+}
+
+.bulkHint {
+  white-space: nowrap;
+  font-size: 0.75rem;
+  color: var(--leaf-500);
+}
+
+.qty {
+  grid-area: qty;
+  justify-self: start;
+  width: 132px;
+}
+
+.line {
+  grid-area: line;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(10, 26, 18, 0.12);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--stone-700);
+}
+
+.line b {
+  font-family: var(--font-display-en);
+  color: var(--forest-900);
+}

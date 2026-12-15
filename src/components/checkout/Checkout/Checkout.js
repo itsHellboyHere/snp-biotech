@@ -1,0 +1,586 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Info, Truck } from "lucide-react";
+import { useLang } from "@/i18n/LangProvider";
+import { localize } from "@/i18n/config";
+import { useOrder } from "@/components/plants/orderStore";
+import { useMedia } from "@/components/plants/hooks";
+import { useRouter } from "next/navigation";
+import { getPlant } from "@/components/plants/plantsModel";
+import { CHECKOUT, PLANTS, SESSION_KEY } from "../checkoutData";
+import { CT } from "../checkoutText";
+import {
+  EMPTY_FORM,
+  FIELD_ORDER,
+  UTR_RE,
+  buildOrder,
+  clampQty,
+  cleanPhone,
+  clearSession,
+  composeMessage,
+  copyText,
+  countOf,
+  digits,
+  emptyQty,
+  loadSession,
+  money,
+  newOrderId,
+  saveSession,
+  scrollToEl,
+  totals as calcTotals,
+  validateForm,
+} from "../checkoutModel";
+import { fetchStatus, postToSheet } from "../checkoutApi";
+import CheckoutHero from "../CheckoutHero/CheckoutHero";
+import StepCard from "../StepCard/StepCard";
+import BulkMeter from "../BulkMeter/BulkMeter";
+import PlantPicker from "../PlantPicker/PlantPicker";
+import AddressForm from "../AddressForm/AddressForm";
+import OrderSummary from "../OrderSummary/OrderSummary";
+import PayPanel from "../PayPanel/PayPanel";
+import OrderTerms from "../OrderTerms/OrderTerms";
+import MobileBar from "../MobileBar/MobileBar";
+import StepProgress from "../StepProgress/StepProgress";
+import ui from "../ui.module.css";
+import styles from "./Checkout.module.css";
+
+/* =========================================================
+   /order — premium UPI checkout (partner ke order.html ka poora flow, naye design mein)
+   1. Paudhe (25+ = bulk rate)   2. Pata   3. Kul → QR → UTR + screenshot → WhatsApp + Sheet
+   Sheet mein save hua ya nahi — GET se pakka (3s, phir har 4s, 5 baar; 2nd pe dobara POST)
+   Tab band hone tak sab yaad (sessionStorage, 6 ghante) — language badlo to bhi kuch nahi khota
+   ========================================================= */
+
+// Phone wizard ka kadam URL mein (?step=2) — taaki phone ka back button pichhle kadam pe le jaaye
+function readStep() {
+  try {
+    const s = Number(new URLSearchParams(window.location.search).get("step"));
+    return s === 2 || s === 3 ? s : 1;
+  } catch {
+    return 1;
+  }
+}
+
+function hashForm(f) {
+  const s = Object.values(f).join("~");
+  let h = 5381;
+  for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+  return h;
+}
+
+export default function Checkout() {
+  const { lang, t } = useLang();
+  const { items: listItems, note: listNote } = useOrder(); // website ki "मेरी सूची" (+ uska note)
+
+  const [qty, setQty] = useState(emptyQty);
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [errors, setErrors] = useState({});
+  const [order, setOrder] = useState(null);
+  const [utr, setUtr] = useState("");
+  const [shot, setShot] = useState(null); // { b64, url }
+  const [proofErr, setProofErr] = useState({});
+  const [sentBox, setSentBox] = useState(false);
+  const [sent, setSent] = useState(null); // wait | ok | fail
+  const [makeMsg, setMakeMsg] = useState(null);
+  const [copyMsg, setCopyMsg] = useState(null);
+  const [note, setNote] = useState(null); // { kind: "list" | "changed", missing }
+  const [mstep, setMstep] = useState(1); // phone wizard: 1 पौधे · 2 पता · 3 पेमेंट (desktop pe sab ek saath)
+  const [barMsg, setBarMsg] = useState(null);
+  const isPhone = useMedia("(max-width: 1023px)");
+  const router = useRouter();
+  const layoutRef = useRef(null);
+
+  const fieldRefs = useRef({});
+  const honeyRef = useRef(null);
+  const utrRef = useRef(null);
+  const payRef = useRef(null);
+  const plantsRef = useRef(null);
+  const restoredRef = useRef(false);
+  const resumeRef = useRef(false);
+  const touchedRef = useRef(false);
+  const doneRef = useRef(false);
+  const sentKeyRef = useRef("");
+  const vtokRef = useRef("");
+  const live = useRef({});
+
+  const totals = useMemo(() => calcTotals(qty), [qty]);
+  const statusHref = order ? `${localize(lang, "/order/status")}?o=${encodeURIComponent(order.id)}` : "";
+  const message = useMemo(() => {
+    if (!order) return "";
+    const origin = typeof window !== "undefined" ? window.location.origin : "";
+    return composeMessage({ order, form, utr, lang, statusUrl: origin + statusHref });
+  }, [order, form, utr, lang, statusHref]);
+
+  useEffect(() => {
+    live.current = { order, form, utr, shot, qty };
+  });
+
+  /* ---------- Sheet ---------- */
+  const bodyOf = useCallback(() => {
+    const L = live.current;
+    return {
+      type: "order",
+      id: L.order.id,
+      name: L.form.name.trim(),
+      phone: cleanPhone(L.form.phone),
+      address: L.form.addr.trim(),
+      city: L.form.city.trim(),
+      district: L.form.dist.trim(),
+      state: L.form.state,
+      pin: digits(L.form.pin),
+      items: L.order.items.join("\n"),
+      total: L.order.total,
+      rateType: L.order.rateType,
+      utr: L.utr,
+      note: L.form.note.trim(),
+      shot: L.shot?.b64 ?? "",
+      fax_ref: honeyRef.current?.value ?? "",
+    };
+  }, []);
+
+  const logOrder = useCallback(() => {
+    const L = live.current;
+    if (!L.order || !CHECKOUT.sheetUrl) return;
+    const key = `${L.order.id}|${L.utr}|${L.shot ? 1 : 0}|${hashForm(L.form)}`;
+    if (sentKeyRef.current === key) return;
+    sentKeyRef.current = key;
+    const id = L.order.id;
+    const post = () => postToSheet(bodyOf());
+    post();
+    const tok = `${key}|${Date.now()}`;
+    vtokRef.current = tok;
+    setSent("wait");
+
+    const verify = (n) => {
+      if (vtokRef.current !== tok) return;
+      const again = () => {
+        if (vtokRef.current !== tok) return;
+        if (n >= 5) {
+          setSent("fail");
+          sentKeyRef.current = ""; // dobara dabaane pe phir bheje
+          return;
+        }
+        if (n === 2) post();
+        setTimeout(() => verify(n + 1), 4000);
+      };
+      fetchStatus(id)
+        .then((d) => {
+          if (vtokRef.current !== tok) return;
+          if (d && d.ok) {
+            setSent("ok");
+            doneRef.current = true;
+            clearSession(SESSION_KEY);
+          } else again();
+        })
+        .catch(again);
+    };
+    setTimeout(() => verify(0), 3000);
+  }, [bodyOf]);
+
+  // Page chhodte hi verify ka loop band
+  useEffect(
+    () => () => {
+      vtokRef.current = "";
+    },
+    [],
+  );
+
+  /* ---------- Restore (pehle) → warna "मेरी सूची" se bharo ---------- */
+  useEffect(() => {
+    const d = loadSession(SESSION_KEY);
+    // URL ka kadam (?step=2/3) tabhi jab wahan tak pahunch sakte hon (reload / share kiya link)
+    const want = readStep();
+    const hasPlants = !!d && d.q.some((x) => clampQty(x) > 0);
+    const ok = want === 1 || (want === 2 && hasPlants) || (want === 3 && hasPlants && !!d?.id);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- URL + browser storage sirf yahin padh sakte hain
+    if (ok) setMstep(want);
+    else {
+      const u = new URL(window.location.href);
+      u.searchParams.delete("step");
+      window.history.replaceState(null, "", u);
+    }
+    if (!d) return;
+    restoredRef.current = true;
+    const q = emptyQty().map((_, i) => clampQty(d.q[i]));
+    const f = { ...EMPTY_FORM, ...(d.f || {}) };
+    setQty(q);
+    setForm(f);
+    if (d.id && countOf(q) > 0) {
+      setOrder(buildOrder(q, lang, d.id));
+      setUtr(digits(d.utr || "").slice(0, 12));
+      if (d.shot) setShot({ b64: d.shot, url: `data:image/jpeg;base64,${d.shot}` });
+      if (d.sent) {
+        setSentBox(true);
+        if (d.ok) {
+          setSent("ok");
+          doneRef.current = true;
+        } else {
+          resumeRef.current = true; // pichli baar save pakka nahi hua tha — order set hote hi dobara
+        }
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- sirf pehli baar
+  }, []);
+
+  useEffect(() => {
+    if (!resumeRef.current || !order) return;
+    resumeRef.current = false;
+    logOrder();
+  }, [order, logOrder]);
+
+  useEffect(() => {
+    if (restoredRef.current || touchedRef.current || !listItems.length) return;
+    touchedRef.current = true;
+    const q = emptyQty();
+    const missing = [];
+    for (const it of listItems) {
+      const i = PLANTS.findIndex((p) => p.site === it.id);
+      if (i >= 0) q[i] = clampQty(q[i] + it.qty);
+      else {
+        const p = getPlant(it.id);
+        if (p) missing.push(p.name[lang] ?? p.name.hi);
+      }
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- "मेरी सूची" browser mein hi hoti hai
+    if (countOf(q) > 0) setQty(q);
+    if (listNote?.trim()) setForm((f) => (f.note ? f : { ...f, note: listNote.trim().slice(0, 300) }));
+    setNote({ kind: "list", ok: countOf(q) > 0, missing: [...new Set(missing)] });
+  }, [listItems, listNote, lang]);
+
+  /* ---------- Save (400ms baad) ---------- */
+  useEffect(() => {
+    if (doneRef.current) return;
+    const tm = setTimeout(() => {
+      if (doneRef.current) return;
+      saveSession(SESSION_KEY, {
+        q: qty,
+        f: form,
+        id: order?.id ?? "",
+        utr,
+        shot: shot?.b64 ?? null,
+        sent: sentBox,
+        ok: sent === "ok",
+      });
+    }, 400);
+    return () => clearTimeout(tm);
+  }, [qty, form, order, utr, shot, sentBox, sent]);
+
+  /* ---------- Actions ---------- */
+  const resetPay = () => {
+    setOrder(null);
+    setUtr("");
+    setShot(null);
+    setProofErr({});
+    setSentBox(false);
+    setSent(null);
+    setCopyMsg(null);
+    sentKeyRef.current = "";
+    vtokRef.current = "";
+    doneRef.current = false;
+  };
+
+  const onQty = (i, n) => {
+    touchedRef.current = true;
+    setMakeMsg(null);
+    setQty((prev) => {
+      const next = [...prev];
+      next[i] = clampQty(n);
+      return next;
+    });
+    if (order) {
+      resetPay();
+      setNote({ kind: "changed" });
+    } else if (note?.kind === "changed") setNote(null);
+  };
+
+  const onField = (k, v) => {
+    let val = v;
+    if (k === "pin") val = digits(v).slice(0, 6);
+    const next = { ...form, [k]: val };
+    setForm(next);
+    if (errors[k]) setErrors((e) => ({ ...e, [k]: validateForm(next)[k] }));
+  };
+
+  const focusField = (k) => {
+    const el = fieldRefs.current[k];
+    if (!el) return;
+    scrollToEl(el, -140);
+    setTimeout(() => el.focus({ preventScroll: true }), 450);
+  };
+
+  /* ---------- Phone wizard ---------- */
+  const toTop = () => {
+    const el = layoutRef.current;
+    if (!el) return;
+    const y = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 84);
+    window.scrollTo({ top: y, behavior: "instant" });
+  };
+
+  // Aage: URL mein ?step=N (history entry) · Peeche: browser ka back (popstate) hi kadam badalta hai
+  const goStep = (n) => {
+    setBarMsg(null);
+    if (n === mstep) return;
+    const cur = readStep();
+    if (n > mstep) {
+      // beech ke kadam bhi history mein (1 → 3 kiya to back pe 2 aaye)
+      for (let k = mstep + 1; k <= n; k++) {
+        const u = new URL(window.location.href);
+        u.searchParams.set("step", String(k));
+        window.history.pushState(null, "", u);
+      }
+    } else if (cur === mstep && cur > 1) {
+      window.history.go(n - mstep); // popstate → setMstep
+      return;
+    } else {
+      const u = new URL(window.location.href);
+      if (n === 1) u.searchParams.delete("step");
+      else u.searchParams.set("step", String(n));
+      window.history.replaceState(null, "", u);
+    }
+    setMstep(n);
+    requestAnimationFrame(toTop);
+  };
+
+  useEffect(() => {
+    const onPop = () => {
+      setMstep(readStep());
+      setBarMsg(null);
+      requestAnimationFrame(toTop);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  const canGo = (n) => (n === 1 ? true : n === 2 ? totals.count > 0 : !!order);
+
+  const wizBack = () => {
+    if (mstep > 1) return goStep(mstep - 1);
+    if (window.history.length > 1) router.back();
+    else router.push(localize(lang, "/plants"));
+  };
+
+  const wizNext = () => {
+    if (mstep === 1) {
+      if (!totals.count) return setBarMsg(t(CT.pay.noPlant));
+      return goStep(2);
+    }
+    make();
+  };
+
+  const make = () => {
+    setMakeMsg(null);
+    setBarMsg(null);
+    if (!totals.count) {
+      setMakeMsg(t(CT.pay.noPlant));
+      if (isPhone) {
+        setBarMsg(t(CT.pay.noPlant));
+        goStep(1);
+      } else scrollToEl(plantsRef.current);
+      return;
+    }
+    if (CHECKOUT.minOrder && totals.sum < CHECKOUT.minOrder)
+      return setMakeMsg(CT.pay.min[lang](money(CHECKOUT.minOrder)));
+    if (totals.sum > CHECKOUT.maxTotal) return setMakeMsg(CT.pay.tooBig[lang](CHECKOUT.phoneDisplay));
+    const errs = validateForm(form);
+    setErrors(errs);
+    const first = FIELD_ORDER.find((k) => errs[k]);
+    if (first) {
+      setMakeMsg(t(CT.pay.fixRed));
+      if (isPhone) {
+        setBarMsg(t(CT.pay.fixRed));
+        if (mstep !== 2) goStep(2);
+        setTimeout(() => focusField(first), 120);
+      } else focusField(first);
+      return;
+    }
+    if (!order) {
+      setOrder(buildOrder(qty, lang, newOrderId()));
+      setNote(null);
+    }
+    if (isPhone) goStep(3);
+    else requestAnimationFrame(() => requestAnimationFrame(() => scrollToEl(payRef.current)));
+  };
+
+  const onSendClick = (e) => {
+    const errs = validateForm(form);
+    const first = FIELD_ORDER.find((k) => errs[k]);
+    if (first) {
+      e.preventDefault();
+      setErrors(errs);
+      setCopyMsg({ text: t(CT.pay.fixFirst), bad: true });
+      if (isPhone) {
+        goStep(2);
+        setTimeout(() => focusField(first), 120);
+      } else focusField(first);
+      return;
+    }
+    if (!UTR_RE.test(utr)) {
+      e.preventDefault();
+      setProofErr({ utr: true });
+      scrollToEl(utrRef.current, -160);
+      setTimeout(() => utrRef.current?.focus({ preventScroll: true }), 450);
+      return;
+    }
+    if (!shot) {
+      e.preventDefault();
+      setProofErr({ shot: true });
+      return;
+    }
+    setProofErr({});
+    setCopyMsg(null);
+    logOrder();
+    setSentBox(true);
+  };
+
+  const onCopy = async () => {
+    const errs = validateForm(form);
+    const first = FIELD_ORDER.find((k) => errs[k]);
+    if (first) {
+      setErrors(errs);
+      setCopyMsg({ text: t(CT.pay.fixFirst), bad: true });
+      focusField(first);
+      return;
+    }
+    if (UTR_RE.test(utr) && shot) logOrder();
+    const ok = await copyText(message);
+    setCopyMsg({ text: t(ok ? CT.pay.copied : CT.pay.notCopied), bad: !ok });
+  };
+
+  const formOk = order && !FIELD_ORDER.some((k) => errors[k]);
+  const primary = order
+    ? { label: t(CT.pay.payNow), go: () => scrollToEl(payRef.current) }
+    : { label: t(CT.pay.makeShort), go: make };
+
+  return (
+    <>
+      <div className={styles.hero} data-mstep={mstep}>
+        <CheckoutHero />
+      </div>
+
+      <div ref={layoutRef} className={`container ${styles.layout}`} data-mstep={mstep}>
+        <div className={styles.main}>
+          <StepProgress step={mstep} canGo={canGo} onGo={goStep} />
+
+          <div className={styles.wstep} data-active={mstep === 1 || undefined}>
+            <div className={`${ui.callout} ${styles.notice}`}>
+              <Truck size={18} strokeWidth={2} aria-hidden="true" />
+              <span>{t(CT.notice)}</span>
+            </div>
+
+            {note?.kind === "list" && (note.ok || note.missing.length) ? (
+              <div className={`${ui.callout} ${ui.calloutGreen}`} role="status">
+                <Info size={18} strokeWidth={2} aria-hidden="true" />
+                <span>
+                  {note.ok ? t(CT.plants.fromList) : null}
+                  {note.ok && note.missing.length ? " " : null}
+                  {note.missing.length ? CT.plants.notInList[lang](note.missing.join(", ")) : null}
+                </span>
+              </div>
+            ) : null}
+
+            <div ref={plantsRef}>
+              <StepCard
+                n={1}
+                id="step-plants"
+                title={t(CT.plants.step)}
+                hint={t(CT.plants.hint)}
+                done={totals.count > 0}
+              >
+                <BulkMeter count={totals.count} />
+                {note?.kind === "changed" ? (
+                  <div className={`${ui.callout}`} role="status">
+                    <Info size={18} strokeWidth={2} aria-hidden="true" />
+                    <span>{t(CT.plants.changed)}</span>
+                  </div>
+                ) : null}
+                <PlantPicker qty={qty} count={totals.count} onQty={onQty} />
+              </StepCard>
+            </div>
+          </div>
+
+          <div className={styles.wstep} data-active={mstep === 2 || undefined}>
+            <StepCard n={2} id="step-details" title={t(CT.form.step)} hint={t(CT.form.hint)} done={!!formOk}>
+              <AddressForm form={form} errors={errors} onChange={onField} fieldRefs={fieldRefs} honeyRef={honeyRef} />
+            </StepCard>
+          </div>
+
+          <div className={styles.wstep} data-active={mstep === 3 || undefined}>
+            <StepCard
+              n={3}
+              id="step-pay"
+              title={t(CT.pay.step)}
+              hint={order ? null : t(CT.pay.hint)}
+              done={sent === "ok"}
+            >
+              <div className={styles.mobileOnly}>
+                <OrderSummary compact qty={qty} totals={totals} />
+              </div>
+
+              {!order ? (
+                <div className={styles.make}>
+                  <button type="button" className={`${ui.btn} ${ui.full} ${styles.makeBtn}`} onClick={make}>
+                    {t(CT.pay.make)}
+                  </button>
+                  {makeMsg ? (
+                    <p className={`${ui.msg} ${ui.msgBad}`} role="alert">
+                      {makeMsg}
+                    </p>
+                  ) : null}
+                </div>
+              ) : (
+                <div ref={payRef} className={styles.pay}>
+                  <PayPanel
+                    order={order}
+                    message={message}
+                    utr={utr}
+                    onUtr={(v) => {
+                      setUtr(v);
+                      if (proofErr.utr && UTR_RE.test(v)) setProofErr((p) => ({ ...p, utr: false }));
+                    }}
+                    shot={shot}
+                    onShot={(s) => {
+                      setShot(s);
+                      if (s) setProofErr((p) => ({ ...p, shot: false }));
+                    }}
+                    proofErr={proofErr}
+                    utrRef={utrRef}
+                    onSendClick={onSendClick}
+                    onCopy={onCopy}
+                    copyMsg={copyMsg}
+                    sentBox={sentBox}
+                    sentState={sent}
+                    statusHref={statusHref}
+                  />
+                </div>
+              )}
+            </StepCard>
+
+            <OrderTerms />
+          </div>
+        </div>
+
+        <aside className={styles.aside} aria-label={t(CT.summary.title)}>
+          <div className={styles.sticky}>
+            <OrderSummary
+              qty={qty}
+              totals={totals}
+              orderId={order?.id}
+              onPrimary={sent === "ok" ? null : primary.go}
+              primaryLabel={primary.label}
+            />
+          </div>
+        </aside>
+      </div>
+
+      <MobileBar
+        count={totals.count}
+        total={totals.sum}
+        onBack={wizBack}
+        onNext={wizNext}
+        msg={barMsg}
+        nextLabel={mstep === 1 ? t(CT.wiz.next1) : mstep === 2 ? t(CT.wiz.next2) : !order ? t(CT.wiz.next3) : null}
+      />
+    </>
+  );
+}

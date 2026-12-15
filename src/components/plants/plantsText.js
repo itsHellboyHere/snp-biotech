@@ -130,6 +130,7 @@ export const PT = {
     kinds: { hi: (n) => `${n} तरह के`, en: (n) => `${n} kind${n === 1 ? "" : "s"}` },
     open: { hi: "सूची देखें", en: "View list" },
     send: { hi: "WhatsApp पर भेजें", en: "Send on WhatsApp" },
+    pay: { hi: "ऑर्डर करें और UPI से पेमेंट करें", en: "Order & pay by UPI" },
     go: { hi: "भेजें", en: "Send" },
     clear: { hi: "सूची खाली करें", en: "Clear list" },
     sum: { hi: "कुल", en: "Total" },
@@ -139,8 +140,8 @@ export const PT = {
       en: "e.g. your village/town, when you need them…",
     },
     price: {
-      hi: "दाम और उपलब्धता हम WhatsApp पर बताएँगे।",
-      en: "We'll share prices and availability on WhatsApp.",
+      hi: "अगले पेज पर रेट, कुल और UPI पेमेंट।",
+      en: "Rates, total and UPI payment on the next page.",
     },
     emptyTitle: { hi: "सूची अभी ख़ाली है", en: "Your list is empty" },
     emptyLine: { hi: "किसी पौधे पर “सूची में जोड़ें” दबाइए।", en: "Tap “Add to list” on any plant." },
