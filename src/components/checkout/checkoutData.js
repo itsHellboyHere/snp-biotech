@@ -63,7 +63,7 @@ export const PLANTS = [
   { id: "test", g: "test", hi: "टेस्ट पौधा", en: "Test plant", r: 1, fixed: true, test: true },
 ];
 
-export const TEST_KEY = "snp:test"; // sessionStorage — ?test=1 ek baar khola to us tab mein yaad
+export const TEST_KEY = "snp:test"; // sessionStorage — ?test=1 ek baar khola to us tab mein yaad (adhoore order mein test paudha ho to bhi on)
 
 // "आपके लिए सुझाव" — sabse zyada bikne wale pehle (photo wale paudhe upar)
 export const POPULAR = ["guava", "lemon", "mango", "amla", "kinnow", "litchi", "mosambi", "chikoo", "teak", "neem",

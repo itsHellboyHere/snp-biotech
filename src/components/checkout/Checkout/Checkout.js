@@ -53,7 +53,7 @@ import styles from "./Checkout.module.css";
    /order — premium UPI checkout (partner ke order.html ka poora flow, naye design mein)
    1. Paudhe (25+ = bulk rate)   2. Pata   3. Kul → QR → UTR + screenshot → WhatsApp + Sheet
    Sheet mein save hua ya nahi — GET se pakka (3s, phir har 4s, 5 baar; 2nd pe dobara POST)
-   Tab band hone tak sab yaad (sessionStorage, 6 ghante) — language badlo to bhi kuch nahi khota
+   Adhoora order phone mein yaad (localStorage, 24 ghante) — refresh / tab band / language badlo, order number wahi rahe
    ========================================================= */
 
 // Phone wizard ka kadam URL mein (?step=2) — taaki phone ka back button pichhle kadam pe le jaaye
@@ -137,7 +137,7 @@ export default function Checkout() {
   }, [order, form, utr, lang, statusHref]);
 
   useEffect(() => {
-    live.current = { order, form, utr, shot, qty, lang };
+    live.current = { order, form, utr, shot, qty, lang, sentBox, sent };
   });
 
   /* ---------- Sheet ---------- */
@@ -247,6 +247,8 @@ export default function Checkout() {
       test = false;
     }
     const testIdx = PLANTS.findIndex((p) => p.test);
+    // Pichhle order mein test paudha tha to wo bhi wapas aaye (warna order number kho jaata)
+    if (!test && testIdx >= 0 && clampQty(d?.q?.[testIdx]) > 0) test = true;
     const addIds = readIds("add");
     const showIds = readIds("show");
     if (addIds.length || showIds.length) {
@@ -262,7 +264,20 @@ export default function Checkout() {
     const ok = want === 1 || (want === 2 && hasPlants) || (want === 3 && hasPlants && !!d?.id);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- URL + browser storage sirf yahin padh sakte hain
     setTestOn(test);
-    if (ok) setMstep(want);
+    let phoneNow = false;
+    try {
+      phoneNow = window.matchMedia("(max-width: 1023px)").matches;
+    } catch {}
+    if (ok && phoneNow && want === 1 && hasPlants && d?.id && !addIds.length) {
+      // Bana hua order (naya tab / link dobara khola): seedha pay wale kadam pe — order number saamne
+      // (history mein 2 aur 3 dono, taaki phone ka back pichhle kadam pe jaaye)
+      for (const k of [2, 3]) {
+        const u = new URL(window.location.href);
+        u.searchParams.set("step", String(k));
+        window.history.pushState(null, "", u);
+      }
+      setMstep(3);
+    } else if (ok) setMstep(want);
     else {
       const u = new URL(window.location.href);
       u.searchParams.delete("step");
@@ -332,23 +347,46 @@ export default function Checkout() {
     setNote({ kind: "list", ok: countOf(q) > 0, missing: [...new Set(missing)] });
   }, [listItems, listNote, lang]);
 
-  /* ---------- Save (400ms baad) ---------- */
+  /* ---------- Save: 400ms baad, order banate hi turant, aur page chhodte/refresh karte waqt ---------- */
+  const saveNow = useCallback(() => {
+    if (doneRef.current) return;
+    const L = live.current;
+    if (!L.qty) return;
+    saveSession(SESSION_KEY, {
+      q: L.qty,
+      f: L.form,
+      id: L.order?.id ?? "",
+      utr: L.utr,
+      shot: L.shot?.b64 ?? null,
+      sent: L.sentBox,
+      ok: L.sent === "ok",
+    });
+  }, []);
+
   useEffect(() => {
     if (doneRef.current) return;
-    const tm = setTimeout(() => {
-      if (doneRef.current) return;
-      saveSession(SESSION_KEY, {
-        q: qty,
-        f: form,
-        id: order?.id ?? "",
-        utr,
-        shot: shot?.b64 ?? null,
-        sent: sentBox,
-        ok: sent === "ok",
-      });
-    }, 400);
+    const tm = setTimeout(saveNow, 400);
     return () => clearTimeout(tm);
-  }, [qty, form, order, utr, shot, sentBox, sent]);
+  }, [qty, form, order, utr, shot, sentBox, sent, saveNow]);
+
+  // Naya order number bana → bina ruke likh do (turant refresh kiya to bhi na khoye)
+  const orderId = order?.id ?? "";
+  useEffect(() => {
+    if (orderId) saveNow();
+  }, [orderId, saveNow]);
+
+  useEffect(() => {
+    const flush = () => saveNow();
+    const onVis = () => {
+      if (document.visibilityState === "hidden") saveNow();
+    };
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, [saveNow]);
 
   /* ---------- Actions ---------- */
   const resetPay = () => {

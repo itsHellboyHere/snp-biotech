@@ -215,31 +215,53 @@ export function copyText(s) {
   return Promise.resolve(fallback());
 }
 
-/* ---------- Session (tab band hone tak yaad, 6 ghante) ---------- */
-export function loadSession(key) {
+/* ---------- Adhoora order (phone mein yaad, 24 ghante) ----------
+   localStorage: refresh, tab band, naya tab, browser band — kuch bhi ho, order number wahi rahe.
+   Purana sessionStorage wala data bhi ek baar padh lete hain (pehle ke customers ke liye). */
+const KEEP_MS = 24 * 3600 * 1000;
+function store() {
   try {
-    const raw = sessionStorage.getItem(key);
-    if (!raw) return null;
-    const d = JSON.parse(raw);
-    if (!d || !Array.isArray(d.q) || Date.now() - (d.t || 0) > 6 * 3600 * 1000) return null;
-    return d;
+    return window.localStorage;
   } catch {
     return null;
   }
 }
-export function saveSession(key, data) {
-  try {
-    sessionStorage.setItem(key, JSON.stringify({ ...data, t: Date.now() }));
-  } catch {
-    // Screenshot bada ho to storage bhar jaata hai — uske bina bachao
+export function loadSession(key) {
+  const read = (st) => {
     try {
-      sessionStorage.setItem(key, JSON.stringify({ ...data, shot: null, t: Date.now() }));
+      const raw = st?.getItem(key);
+      if (!raw) return null;
+      const d = JSON.parse(raw);
+      if (!d || !Array.isArray(d.q) || Date.now() - (d.t || 0) > KEEP_MS) return null;
+      return d;
+    } catch {
+      return null;
+    }
+  };
+  let old = null;
+  try {
+    old = window.sessionStorage;
+  } catch {}
+  return read(store()) || read(old);
+}
+export function saveSession(key, data) {
+  const st = store();
+  if (!st) return;
+  try {
+    st.setItem(key, JSON.stringify({ ...data, t: Date.now() }));
+  } catch {
+    // Screenshot bada ho to storage bhar jaata hai — uske bina bachao (order number zaroor bache)
+    try {
+      st.setItem(key, JSON.stringify({ ...data, shot: null, t: Date.now() }));
     } catch {}
   }
 }
 export function clearSession(key) {
   try {
-    sessionStorage.removeItem(key);
+    window.localStorage.removeItem(key);
+  } catch {}
+  try {
+    window.sessionStorage.removeItem(key);
   } catch {}
 }
 
