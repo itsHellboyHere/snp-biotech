@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronRight, Info, Phone, Truck } from "lucide-react";
 import { useLang } from "@/i18n/LangProvider";
 import { localize } from "@/i18n/config";
-import { useOrder } from "@/components/plants/orderStore";
+import { useOrder, clearOrder } from "@/components/plants/orderStore";
 import { useMedia } from "@/components/plants/hooks";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -108,6 +108,7 @@ export default function Checkout() {
   const [mstep, setMstep] = useState(1); // phone wizard: 1 पौधे · 2 पता · 3 पेमेंट (desktop pe sab ek saath)
   const [barMsg, setBarMsg] = useState(null);
   const [testOn, setTestOn] = useState(false); // ?test=1 → ₹1 wala test paudha (sirf live test)
+  const [ready, setReady] = useState(false); // pichhla checkout wapas aa gaya — ab "मेरी सूची" jodo
   const [focusIds, setFocusIds] = useState([]); // ?show= wale paudhe — sujhav mein pehle
   const isPhone = useMedia("(max-width: 1023px)");
   const router = useRouter();
@@ -121,6 +122,8 @@ export default function Checkout() {
   const payRef = useRef(null);
   const plantsRef = useRef(null);
   const restoredRef = useRef(false);
+  // "मेरी सूची" ka kaunsa roop checkout mein jud chuka hai — list badli to hi dobara jode
+  const listSigRef = useRef("");
   const resumeRef = useRef(false);
   const touchedRef = useRef(false);
   const doneRef = useRef(false);
@@ -204,6 +207,7 @@ export default function Checkout() {
             setSent("ok");
             doneRef.current = true;
             clearSession(SESSION_KEY);
+            clearOrder(); // order Sheet mein pahunch gaya — "मेरी सूची" khaali, agla order naye se
             const L2 = live.current.lang;
             if (d.mismatch) {
               // Sheet ne rakam galat paayi (Code.gs v2.1) — customer ko seedha batao, dobara pay na kare
@@ -264,6 +268,7 @@ export default function Checkout() {
     const ok = want === 1 || (want === 2 && hasPlants) || (want === 3 && hasPlants && !!d?.id);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- URL + browser storage sirf yahin padh sakte hain
     setTestOn(test);
+    setReady(true);
     let phoneNow = false;
     try {
       phoneNow = window.matchMedia("(max-width: 1023px)").matches;
@@ -295,12 +300,14 @@ export default function Checkout() {
       if (d) {
         // Pichhla adhoora checkout: pata wagairah rakho, par order/pay naye se (paudhe badle hain)
         restoredRef.current = true;
+        listSigRef.current = typeof d.ls === "string" ? d.ls : "";
         setForm({ ...EMPTY_FORM, ...(d.f || {}) });
       }
       return;
     }
     if (!d) return;
     restoredRef.current = true;
+    listSigRef.current = typeof d.ls === "string" ? d.ls : "";
     const q = emptyQty().map((_, i) => (i === testIdx && !test ? 0 : clampQty(d.q?.[i])));
     const f = { ...EMPTY_FORM, ...(d.f || {}) };
     setQty(q);
@@ -328,8 +335,15 @@ export default function Checkout() {
     logOrder();
   }, [order, logOrder]);
 
+  /* ---------- "मेरी सूची" (Plants page) → checkout ----------
+     Pehle: purana adhoora checkout yaad ho (localStorage) to list bilkul nahi judti thi →
+     Plants page pe 5 paudhe chune, "अभी खरीदें" dabaya, checkout khaali. Ab: list ka har naya roop
+     (paudha / ginti badli) ek baar judta hai; jo checkout mein pehle se hai wo bhi rehta hai. */
   useEffect(() => {
-    if (restoredRef.current || touchedRef.current || !listItems.length) return;
+    if (!ready || !listItems.length) return;
+    const sig = listItems.map((it) => `${it.id}|${it.variety ?? ""}|${it.qty}`).join(",");
+    if (sig === listSigRef.current) return; // ye list pehle hi jud chuki hai
+    listSigRef.current = sig;
     touchedRef.current = true;
     const q = emptyQty();
     const missing = [];
@@ -341,11 +355,28 @@ export default function Checkout() {
         if (p) missing.push(p.name[lang] ?? p.name.hi);
       }
     }
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- "मेरी सूची" browser mein hi hoti hai
-    if (countOf(q) > 0) setQty((prev) => prev.map((x, i) => Math.max(x, q[i]))); // jo pehle se hai wo bhi rahe
+    if (countOf(q) > 0) {
+      const prev = live.current.qty || emptyQty();
+      const next = prev.map((x, i) => Math.max(x, q[i]));
+      if (next.some((x, i) => x !== prev[i])) {
+        setQty(next);
+        // Paudhe badle → purana order number / pay ab galat — naya banega
+        if (live.current.order) {
+          setOrder(null);
+          setUtr("");
+          setShot(null);
+          setProofErr({});
+          setSentBox(false);
+          setSent(null);
+          sentKeyRef.current = "";
+          vtokRef.current = "";
+          doneRef.current = false;
+        }
+      }
+    }
     if (listNote?.trim()) setForm((f) => (f.note ? f : { ...f, note: listNote.trim().slice(0, 300) }));
     setNote({ kind: "list", ok: countOf(q) > 0, missing: [...new Set(missing)] });
-  }, [listItems, listNote, lang]);
+  }, [ready, listItems, listNote, lang]);
 
   /* ---------- Save: 400ms baad, order banate hi turant, aur page chhodte/refresh karte waqt ---------- */
   const saveNow = useCallback(() => {
@@ -360,6 +391,7 @@ export default function Checkout() {
       shot: L.shot?.b64 ?? null,
       sent: L.sentBox,
       ok: L.sent === "ok",
+      ls: listSigRef.current,
     });
   }, []);
 
