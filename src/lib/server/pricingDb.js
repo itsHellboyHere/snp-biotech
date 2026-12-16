@@ -34,3 +34,8 @@ export async function loadPricing({ maxAgeMs = 15_000, timeoutMs = 6_000 } = {})
   mem = { at: Date.now(), value };
   return value;
 }
+
+// Admin ne rate badle → memory wala purana roop turant bhool jao (agla order naye rate pe)
+export function forgetPricingCache() {
+  mem = null;
+}

@@ -1,0 +1,418 @@
+.board {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 16px 0;
+}
+
+.shown {
+  font-variant-numeric: tabular-nums;
+}
+
+.refresh {
+  margin-left: auto;
+}
+
+.spin {
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.tools {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid var(--a-line);
+}
+
+.search {
+  position: relative;
+  display: block;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--a-faint);
+  pointer-events: none;
+}
+
+.searchInput {
+  padding-left: 40px;
+  padding-right: 40px;
+  background: var(--a-hover);
+  border-color: transparent;
+}
+
+.searchInput::-webkit-search-cancel-button {
+  display: none;
+}
+
+.searchClear {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--a-muted);
+  cursor: pointer;
+}
+
+/* Filter chips — phone pe sideways scroll */
+.chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 -16px;
+  padding: 0 16px 2px;
+}
+
+.chips::-webkit-scrollbar {
+  display: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 6px 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--a-line-strong);
+  background: #fff;
+  color: var(--a-ink);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  flex: none;
+  transition:
+    background var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+
+.chip:hover {
+  background: var(--a-hover);
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--forest-700);
+  outline-offset: 2px;
+}
+
+.chipText {
+  display: block;
+}
+
+:lang(hi) .chipText {
+  padding-top: 0.12em;
+}
+
+.chipN {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--a-hover);
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.chipOn {
+  background: var(--forest-900);
+  border-color: var(--forest-900);
+  color: var(--ivory-50);
+}
+
+.chipOn:hover {
+  background: var(--forest-900);
+}
+
+.chipOn .chipN {
+  background: rgba(245, 241, 232, 0.16);
+}
+
+.chipHot:not(.chipOn) .chipN {
+  background: var(--mango-400);
+  color: var(--forest-900);
+}
+
+/* ---------- Table (desktop) ---------- */
+.tableWrap {
+  display: none;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th {
+  padding: 11px 16px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--a-faint);
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--a-line);
+  background: #fcfbf8;
+  white-space: nowrap;
+}
+
+:lang(hi) .table th {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.8125rem;
+}
+
+.table td {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--a-line);
+  vertical-align: top;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.r {
+  text-align: right;
+}
+
+.table th.r {
+  text-align: right;
+}
+
+.row {
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out);
+}
+
+.row:hover {
+  background: #faf9f5;
+}
+
+.rowOn,
+.rowOn:hover {
+  background: #f1f5ea;
+}
+
+.idBtn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--a-ink);
+  font-family: var(--font-display-en);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.idBtn:hover {
+  text-decoration: underline;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.meta {
+  font-size: 0.8125rem;
+  color: var(--a-muted);
+}
+
+.amt {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.statusCell {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.tags:empty {
+  display: none;
+}
+
+/* ---------- Phone cards ---------- */
+.cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: 14px 44px 14px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--a-line);
+  background: #fff;
+  color: var(--a-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cards li:last-child .card {
+  border-bottom: 0;
+}
+
+.card:active {
+  background: var(--a-hover);
+}
+
+.cardTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.cardName {
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.3;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cardMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  color: var(--a-muted);
+  line-height: 1.35;
+}
+
+.cardId {
+  font-family: var(--font-display-en);
+  font-weight: 600;
+  color: var(--a-ink);
+}
+
+.chev {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--a-faint);
+}
+
+.card .tags {
+  margin-top: 2px;
+}
+
+/* ---------- Khaali / loading ---------- */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 48px 20px;
+  text-align: center;
+}
+
+.emptyIcon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: var(--a-hover);
+  color: var(--a-faint);
+}
+
+.emptyTitle {
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.skel {
+  padding: 6px 16px 12px;
+}
+
+.skelRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--a-line);
+}
+
+@media (min-width: 900px) {
+  .tools {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .search {
+    flex: 0 0 340px;
+  }
+
+  .chips {
+    margin: 0;
+    padding: 0;
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
+  .tableWrap {
+    display: block;
+  }
+
+  .cards {
+    display: none;
+  }
+
+  .head {
+    padding: 20px 20px 0;
+  }
+
+  .tools {
+    padding: 16px 20px;
+  }
+}

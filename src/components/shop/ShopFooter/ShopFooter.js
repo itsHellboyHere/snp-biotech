@@ -1,5 +1,6 @@
 "use client";
 
+import { useAdminRoute } from "@/components/shop/shared/useAdminRoute";
 import { useLang } from "@/i18n/LangProvider";
 import LocaleLink from "@/i18n/LocaleLink";
 import Logo from "@/components/nav/Logo";
@@ -13,7 +14,9 @@ const YEAR = new Date().getFullYear();
 
 // Footer — kahani, kaise ugaate hain, nursery visit, privacy: purane nav ke saare links yahan
 export default function ShopFooter() {
+  const adminRoute = useAdminRoute();
   const { lang, t } = useLang();
+  if (adminRoute) return null; // admin ka apna dhaancha
   return (
     <footer className={s.footer}>
       <div className={s.inner}>

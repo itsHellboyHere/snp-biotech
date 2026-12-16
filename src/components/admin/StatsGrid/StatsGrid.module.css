@@ -1,0 +1,188 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.tile {
+  padding: 16px;
+  min-width: 0;
+}
+
+.tileHero {
+  grid-column: 1 / -1;
+  background: var(--forest-900);
+  border-color: var(--forest-900);
+  color: var(--ivory-50);
+}
+
+.k {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--a-muted);
+  line-height: 1.3;
+}
+
+.tileHero .k,
+.tileHero .sub {
+  color: rgba(245, 241, 232, 0.66);
+}
+
+.v {
+  margin-top: 8px;
+  font-family: var(--font-display-en);
+  font-size: clamp(1.375rem, 1.1rem + 1.2vw, 1.875rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.tileHero .v {
+  color: var(--lime-400);
+  font-size: clamp(1.75rem, 1.3rem + 2vw, 2.5rem);
+}
+
+.sub {
+  margin-top: 6px;
+  font-size: 0.8125rem;
+  color: var(--a-muted);
+  line-height: 1.35;
+}
+
+/* ---------- Abhi kya karna hai ---------- */
+.todo {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr;
+  padding: 6px;
+}
+
+.todoItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 10px;
+  border-radius: 14px;
+  min-width: 0;
+}
+
+.todoItem + .todoItem {
+  border-top: 1px solid var(--a-line);
+  border-radius: 0;
+}
+
+.todoIcon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  flex: none;
+  background: var(--tone-bg);
+  color: var(--tone-ink);
+}
+
+.todoText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.todoTop {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.todoN {
+  font-family: var(--font-display-en);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--tone-ink);
+}
+
+.todoLabel {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.todoSub {
+  font-size: 0.8125rem;
+  color: var(--a-muted);
+  line-height: 1.35;
+}
+
+.toneWarn {
+  --tone-bg: #fff3d6;
+  --tone-ink: #8a5a00;
+}
+
+.toneInfo {
+  --tone-bg: #e8eefc;
+  --tone-ink: #2c4a9e;
+}
+
+.toneGood {
+  --tone-bg: #e7f5df;
+  --tone-ink: #2f6b1f;
+}
+
+.toneDone {
+  --tone-bg: var(--a-hover);
+  --tone-ink: var(--a-faint);
+}
+
+.chartCard {
+  grid-column: 1 / -1;
+  padding: 16px;
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .tileHero {
+    grid-column: auto;
+  }
+
+  .tile {
+    padding: 20px;
+  }
+
+  .todo {
+    grid-template-columns: repeat(3, 1fr);
+    padding: 8px;
+  }
+
+  .todoItem + .todoItem {
+    border-top: 0;
+    border-left: 1px solid var(--a-line);
+  }
+
+  .chartCard {
+    padding: 20px 22px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.6fr);
+    grid-template-rows: auto auto;
+  }
+
+  .chartCard {
+    grid-column: 4;
+    grid-row: 1 / span 2;
+  }
+
+  .todo {
+    grid-column: 1 / 4;
+  }
+}

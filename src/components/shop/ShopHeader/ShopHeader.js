@@ -1,5 +1,6 @@
 "use client";
 
+import { useAdminRoute } from "@/components/shop/shared/useAdminRoute";
 import { useLang } from "@/i18n/LangProvider";
 import LocaleLink from "@/i18n/LocaleLink";
 import Logo from "@/components/nav/Logo";
@@ -22,7 +23,9 @@ import s from "./ShopHeader.module.css";
 // Sticky — upar chipka rehta hai.
 // =========================================================
 export default function ShopHeader() {
+  const adminRoute = useAdminRoute();
   const { t } = useLang();
+  if (adminRoute) return null; // admin ka apna dhaancha
   return (
     <>
       <div className={s.strip}>

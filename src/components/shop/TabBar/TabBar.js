@@ -1,5 +1,6 @@
 "use client";
 
+import { useAdminRoute } from "@/components/shop/shared/useAdminRoute";
 import { usePathname } from "next/navigation";
 import { Home, LayoutGrid, PackageSearch, MessageCircle } from "lucide-react";
 import { useLang } from "@/i18n/LangProvider";
@@ -11,6 +12,7 @@ import s from "./TabBar.module.css";
 
 // Phone ka neeche wala tab bar (app jaisa): होम · श्रेणियाँ · मेरे ऑर्डर · मदद (WhatsApp)
 export default function TabBar() {
+  const adminRoute = useAdminRoute();
   const { lang, t } = useLang();
   const path = stripLocale(usePathname() || "/").path;
   // Checkout ki apni neeche wali patti hai ("आगे: पता") — wahan tab bar nahi
@@ -20,6 +22,7 @@ export default function TabBar() {
     { href: "/plants", label: ST.menuCats, Icon: LayoutGrid, on: path.startsWith("/plants") || path.startsWith("/search") },
     { href: "/account", label: ST.account, Icon: PackageSearch, on: path.startsWith("/account") || path.startsWith("/order/status") },
   ];
+  if (adminRoute) return null; // admin ka apna dhaancha
   return (
     <nav className={s.bar} aria-label={t(ST.menuCats)}>
       {tabs.map(({ href, label, Icon, on }) => (

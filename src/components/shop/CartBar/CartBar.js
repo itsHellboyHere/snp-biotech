@@ -1,5 +1,6 @@
 "use client";
 
+import { useAdminRoute } from "@/components/shop/shared/useAdminRoute";
 import { usePathname } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { useLang } from "@/i18n/LangProvider";
@@ -13,11 +14,13 @@ import s from "./CartBar.module.css";
 // Blinkit jaisi neeche ki patti: "17 पौधे · ₹4,255 · आगे बढ़ें →"
 // + thok nudge ("8 और जोड़ें, ₹985 बचाएँ"). Checkout / status page pe nahi dikhti.
 export default function CartBar() {
+  const adminRoute = useAdminRoute();
   const { t } = useLang();
   const path = stripLocale(usePathname() || "/").path;
   const { items } = useOrder();
   const sum = cartSummary(items);
   if (!items.length || path.startsWith("/order") || path === "/cart" || path === "/login") return null;
+  if (adminRoute) return null; // admin ka apna dhaancha
   return (
     <div className={s.wrap}>
       {sum.toBulk > 0 && sum.bulkSaving > 0 ? (

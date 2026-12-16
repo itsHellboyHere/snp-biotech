@@ -10,7 +10,7 @@ import { localize } from "@/i18n/config";
 import { CHECKOUT } from "../../checkoutData";
 import { CT } from "../../checkoutText";
 import { ID_RE, UTR_RE, money, recentOrders, rememberOrder, scrollToEl, waLink } from "../../checkoutModel";
-import { fetchStatus, postToSheet } from "../../checkoutApi";
+import { postCourierPay, fetchStatus, postToSheet } from "../../checkoutApi";
 import StatusLookup from "../../StatusLookup/StatusLookup";
 import StatusTimeline from "../StatusTimeline/StatusTimeline";
 import CourierPay from "../CourierPay/CourierPay";
@@ -154,7 +154,10 @@ export default function OrderStatus() {
     setProofErr({});
     setBusy(true);
     setMsg({ text: t(S.sending), bad: false });
-    const post = () => postToSheet({ type: "courierpay", id, utr: u, shot: shot.b64 });
+    const post = () => {
+      postCourierPay(id, u); // DB (asli)
+      postToSheet({ type: "courierpay", id, utr: u, shot: shot.b64 }); // screenshot ki copy
+    };
     post();
     let n = 0;
     const again = () => {

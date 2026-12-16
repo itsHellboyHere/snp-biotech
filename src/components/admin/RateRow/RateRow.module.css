@@ -1,0 +1,78 @@
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 104px 104px;
+  align-items: start;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--a-line);
+}
+
+.name {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding-top: 11px;
+}
+
+.label {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.sub {
+  font-size: 0.75rem;
+  color: var(--a-faint);
+  line-height: 1.3;
+}
+
+.cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.pre {
+  position: absolute;
+  left: 11px;
+  top: 22px;
+  transform: translateY(-50%);
+  font-size: 0.9375rem;
+  color: var(--a-faint);
+  pointer-events: none;
+}
+
+.input {
+  padding-left: 24px;
+  padding-right: 8px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.input::placeholder {
+  font-weight: 400;
+  font-size: 0.8125rem;
+}
+
+.seed {
+  font-size: 0.6875rem;
+  color: #8a5a00;
+  line-height: 1.2;
+  padding-left: 2px;
+}
+
+.na {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  color: var(--a-faint);
+}
+
+@media (min-width: 600px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) 130px 130px;
+    gap: 12px;
+  }
+}

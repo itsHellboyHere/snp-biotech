@@ -1,0 +1,100 @@
+/* =========================================================
+   Admin ka dhaancha — desktop: baayein patli dark patti + kaam ki jagah
+   phone: upar patti + neeche tabs (AdminNav khud sambhalta hai)
+   Rang ke token yahin — saare admin components inhi se
+   ========================================================= */
+
+.shell,
+.gate,
+.gateWrap {
+  --a-bg: #f4f2ec;
+  --a-ink: var(--forest-900);
+  --a-muted: #5b5c52;
+  --a-faint: #8f8d82;
+  --a-line: rgba(10, 26, 18, 0.08);
+  --a-line-strong: rgba(10, 26, 18, 0.16);
+  --a-hover: #f3f1ea;
+  --a-side: 248px;
+  background: var(--a-bg);
+  color: var(--a-ink);
+  font-family: var(--font-body);
+  min-height: 100svh;
+}
+
+.shell {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+.main {
+  min-width: 0;
+  padding: 16px 14px calc(96px + env(safe-area-inset-bottom));
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@media (min-width: 1024px) {
+  .shell {
+    grid-template-columns: var(--a-side) minmax(0, 1fr);
+  }
+
+  .main {
+    padding: 28px 32px 48px;
+    max-width: 1360px;
+    width: 100%;
+  }
+
+  .stack {
+    gap: 20px;
+  }
+}
+
+/* ---------- Darwaza (login / admin nahi) ---------- */
+.gate {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+}
+
+.gateWrap {
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+}
+
+.gateCard {
+  width: min(100%, 420px);
+  padding: 32px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: center;
+  align-items: center;
+}
+
+.gateIcon {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  background: var(--forest-900);
+  color: var(--lime-400);
+}
+
+.gateIconBad {
+  background: #fde8e4;
+  color: #a3301f;
+}
+
+.gateTitle {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.25;
+}

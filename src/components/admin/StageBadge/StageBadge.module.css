@@ -1,0 +1,75 @@
+.badge {
+  --c-bg: #fff3d6;
+  --c-ink: #8a5a00;
+  --c-dot: #e0a100;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 0 10px 0 8px;
+  border-radius: 999px;
+  background: var(--c-bg);
+  color: var(--c-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.lg {
+  min-height: 32px;
+  padding: 0 13px 0 11px;
+  font-size: 0.9375rem;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--c-dot);
+  flex: none;
+}
+
+.text {
+  display: block;
+}
+
+:lang(hi) .text {
+  padding-top: 0.14em;
+}
+
+.received {
+  --c-bg: #fff3d6;
+  --c-ink: #8a5a00;
+  --c-dot: #e0a100;
+}
+
+.paid {
+  --c-bg: #e8eefc;
+  --c-ink: #2c4a9e;
+  --c-dot: #4a6fd8;
+}
+
+.packed {
+  --c-bg: #f1e9fb;
+  --c-ink: #5f3a94;
+  --c-dot: #8a5cc9;
+}
+
+.courierpaid {
+  --c-bg: #e4f4f4;
+  --c-ink: #1f6464;
+  --c-dot: #2f9a9a;
+}
+
+.shipped {
+  --c-bg: #e7f5df;
+  --c-ink: #2f6b1f;
+  --c-dot: #4b9a33;
+}
+
+.cancelled {
+  --c-bg: #efeeea;
+  --c-ink: #6b6a62;
+  --c-dot: #a8a69c;
+}

@@ -1,0 +1,212 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 96px; /* neeche ki chipki patti ke liye jagah */
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 720px;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.ver {
+  font-size: 0.8125rem;
+  color: var(--a-faint);
+}
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 6px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #fff3d6;
+  color: #6e4800;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.sec {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.general {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 640px) {
+  .general {
+    grid-template-columns: 1fr 1fr;
+    max-width: 640px;
+  }
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  max-width: 200px;
+}
+
+.help {
+  font-size: 0.75rem;
+  color: var(--a-faint);
+  line-height: 1.35;
+}
+
+/* ---------- Paudhe ---------- */
+.plantsHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.search {
+  position: relative;
+  flex: 1 1 220px;
+  max-width: 320px;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--a-faint);
+  pointer-events: none;
+}
+
+.searchInput {
+  padding-left: 38px;
+  background: var(--a-hover);
+  border-color: transparent;
+}
+
+.colHead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 104px 104px;
+  gap: 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--a-faint);
+  position: sticky;
+  top: 56px;
+  z-index: 2;
+  background: #fff;
+  padding: 6px 0;
+}
+
+@media (min-width: 600px) {
+  .colHead {
+    grid-template-columns: minmax(0, 1fr) 130px 130px;
+    gap: 12px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .colHead {
+    top: 0;
+  }
+}
+
+.plants {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.plant {
+  display: flex;
+  flex-direction: column;
+  padding-top: 12px;
+}
+
+.plant + .plant {
+  border-top: 1px solid var(--a-line-strong);
+}
+
+.plantName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
+  padding-bottom: 4px;
+}
+
+/* ---------- Neeche patti ---------- */
+.bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(66px + env(safe-area-inset-bottom));
+  z-index: 25;
+  padding: 0 12px 10px;
+  pointer-events: none;
+  transform: translateY(16px);
+  opacity: 0;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    opacity var(--dur-fast) var(--ease-out);
+}
+
+.barOn {
+  transform: none;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.barInner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 12px 12px 12px 18px;
+  border-radius: 18px;
+  background: var(--forest-900);
+  color: var(--ivory-50);
+  box-shadow: 0 18px 40px -18px rgba(5, 13, 9, 0.6);
+}
+
+.barText {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.barBtns {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+@media (min-width: 1024px) {
+  .bar {
+    left: var(--a-side);
+    bottom: 0;
+    padding: 0 32px 20px;
+  }
+}
