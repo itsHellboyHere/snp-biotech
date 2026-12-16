@@ -327,12 +327,7 @@ export default function OrderStatus() {
           <div className={styles.main}>
             <section className={`${ui.card} ${styles.box}`} aria-live="polite">
               {!cancelled ? <StatusTimeline idx={idx} /> : null}
-              {data.mismatch && !cancelled ? (
-                <div className={`${ui.callout} ${ui.calloutRed}`} role="alert">
-                  <MessageCircle size={18} strokeWidth={2} aria-hidden="true" />
-                  <span>{S.mismatchNote[lang](money(data.expected || 0))}</span>
-                </div>
-              ) : null}
+              {/* Sheet sirf backup (v2.3) — rakam ki jaanch yahan nahi; asli total DB ka */}
               <div className={styles.now} data-cancel={cancelled || undefined}>
                 <h2 className={styles.h}>{h}</h2>
                 <p className={styles.p}>{p}</p>
