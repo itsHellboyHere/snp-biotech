@@ -9,6 +9,7 @@ import { breadcrumbJsonLd } from "@/components/seo/schema";
 import { PRODUCTS, getProduct, bulkFrom } from "@/lib/catalog/catalog";
 import { getDisplayPricing } from "@/lib/server/displayPricing";
 import { applyPricing } from "@/lib/shared/pricing";
+import { plantOgImage } from "@/lib/seo/ogPlants";
 import { pageMetadata } from "@/i18n/seo";
 import { localize, tr } from "@/i18n/config";
 import { site } from "@/lib/site";
@@ -44,7 +45,13 @@ export async function generateMetadata({ params }) {
     title: { hi: `${name} (${other}) का पौधा`, en: `${name} (${other}) plant` },
     description: { hi: describe(p, "hi"), en: describe(p, "en") },
   });
-  return { ...meta, openGraph: { ...meta.openGraph, images: [{ url: p.shot, alt: name }] } };
+  // Paudhe ki apni share photo (JPEG 1200×630) — OG aur X dono pe wahi
+  const img = plantOgImage(p.id, lang === "en" ? `${name} plant — SNP Biotech nursery` : `${name} का पौधा — SNP Biotech नर्सरी`);
+  return {
+    ...meta,
+    openGraph: { ...meta.openGraph, images: [img] },
+    twitter: { ...meta.twitter, images: [{ url: img.url, alt: img.alt }] },
+  };
 }
 
 // params ko yahan await NAHI karte — Next.js "instant navigation": page ka dhaancha har paudhe ke

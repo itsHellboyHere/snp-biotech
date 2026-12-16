@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Tiro;src:url(FONTS/tiro-devanagari-hindi/files/tiro-devanagari-hindi-devanagari-400-normal.woff2)}
+@font-face{font-family:Tiro;src:url(FONTS/tiro-devanagari-hindi/files/tiro-devanagari-hindi-latin-400-normal.woff2);unicode-range:U+0000-00FF,U+2013,U+2014,U+20B9}
+@font-face{font-family:Mukta;font-weight:400;src:url(FONTS/mukta/files/mukta-devanagari-400-normal.woff2)}
+@font-face{font-family:Mukta;font-weight:600;src:url(FONTS/mukta/files/mukta-devanagari-600-normal.woff2)}
+@font-face{font-family:Mukta;font-weight:700;src:url(FONTS/mukta/files/mukta-devanagari-700-normal.woff2)}
+@font-face{font-family:Mukta;font-weight:400;src:url(FONTS/mukta/files/mukta-latin-400-normal.woff2);unicode-range:U+0000-00FF,U+2013,U+2014,U+2022}
+@font-face{font-family:Mukta;font-weight:600;src:url(FONTS/mukta/files/mukta-latin-600-normal.woff2);unicode-range:U+0000-00FF,U+2013,U+2014,U+2022}
+@font-face{font-family:Mukta;font-weight:700;src:url(FONTS/mukta/files/mukta-latin-700-normal.woff2);unicode-range:U+0000-00FF,U+2013,U+2014,U+2022}
+*{margin:0;box-sizing:border-box}
+html,body{width:1200px;height:630px;overflow:hidden}
+body{display:grid;grid-template-columns:600px 600px;background:radial-gradient(120% 90% at 80% 20%,#fbf8f1 0%,#f3ecdd 60%,#ece3cf 100%);font-family:Mukta,sans-serif;color:#10261a}
+.ph{position:relative;margin:28px 0 28px 28px;border-radius:30px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(10,26,18,.45)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.tx{display:flex;flex-direction:column;padding:56px 56px 48px 56px}
+.logo{height:76px;align-self:flex-start}
+.mid{margin-top:auto;margin-bottom:auto;padding-top:8px}
+.hi{font-family:Tiro,serif;font-size:118px;line-height:1.15;color:#10261a;letter-spacing:-.5px}
+.hi.s{font-size:92px}.hi.xs{font-size:76px}
+.en{font-size:44px;font-weight:600;color:#3f8f2a;line-height:1.1;margin-top:4px}
+.chips{display:flex;gap:12px;margin-top:26px;flex-wrap:wrap}
+.chip{font-size:27px;font-weight:600;line-height:1;padding:14px 22px 10px;border-radius:999px;background:#10261a;color:#f5f1e8}
+.chip.l{background:#fff;color:#10261a;border:2px solid rgba(16,38,26,.12)}
+.ft{display:flex;align-items:center;gap:12px;font-size:27px;font-weight:600;color:#4a4a42;border-top:2px solid rgba(16,38,26,.1);padding-top:22px}
+.dot{width:12px;height:12px;border-radius:50%;background:#4caf2a;flex:none}
+.ft b{color:#10261a}
+</style></head><body>
+<div class="ph"><img id="img"></div>
+<div class="tx">
+ <img class="logo" src="LOGO">
+ <div class="mid"><div class="hi" id="hi"></div><div class="en" id="en"></div><div class="chips" id="chips"></div></div>
+ <div class="ft"><span class="dot"></span><span>मुरादाबाद की भरोसेमंद नर्सरी · <b>snpbiotech.in</b></span></div>
+</div></body></html>
