@@ -217,7 +217,15 @@ export async function claimOrder(id, uid, token) {
   });
 }
 
+// where(uid) + orderBy(createdAt) ke liye Firestore ko composite index chahiye — wo bana nahi tha, to har
+// user (0 order wala bhi) ko "Something went wrong" dikhta tha. Ab sirf uid se laao (single-field index
+// apne aap hota hai) aur naya-pehle yahin sort karo. Ek user ke order gine-chune hote hain.
+const tsMs = (t) => (t && typeof t.toMillis === "function" ? t.toMillis() : 0);
 export async function ordersOfUser(uid, limit = 50) {
-  const snap = await db().collection("orders").where("uid", "==", uid).orderBy("createdAt", "desc").limit(limit).get();
-  return snap.docs.map((d) => publicOrder(d.data(), { full: true }));
+  const snap = await db().collection("orders").where("uid", "==", uid).limit(500).get();
+  return snap.docs
+    .map((d) => d.data())
+    .sort((a, b) => tsMs(b.createdAt) - tsMs(a.createdAt))
+    .slice(0, limit)
+    .map((o) => publicOrder(o, { full: true }));
 }
