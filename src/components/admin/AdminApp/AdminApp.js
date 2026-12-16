@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ShieldAlert, LogIn, FlaskConical } from "lucide-react";
+import { ShieldAlert, LogIn } from "lucide-react";
 import { useLang } from "@/i18n/LangProvider";
 import { localize } from "@/i18n/config";
 import LocaleLink from "@/i18n/LocaleLink";
@@ -197,20 +197,6 @@ export default function AdminApp() {
       />
 
       <main id="main" className={s.main}>
-        {data?.demo ? (
-          <div className={s.demo} role="note">
-            <FlaskConical size={20} aria-hidden="true" className={s.demoIcon} />
-            <span className={s.demoText}>
-              <b>{t(AD.demo.title)}</b>
-              <span>{t(AD.demo.sub)}</span>
-            </span>
-            {demoParam ? (
-              <button type="button" className={`${ui.btn} ${ui.ghost} ${ui.small}`} onClick={() => setQuery({ demo: null, o: null })}>
-                <span className={ui.btnLabel}>{t(AD.demo.off)}</span>
-              </button>
-            ) : null}
-          </div>
-        ) : null}
         {tab === "orders" ? (
           <div className={s.stack}>
             <StatsGrid stats={stats} loading={!data && !err} />

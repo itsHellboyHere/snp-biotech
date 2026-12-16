@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useDeferredValue, useMemo, useState } from "react";
+import { Fragment, useDeferredValue, useMemo, useRef, useState } from "react";
 import { RefreshCw, Search, X, Inbox, ChevronRight, Phone, Download, AlertTriangle } from "lucide-react";
 import { useLang } from "@/i18n/LangProvider";
 import Skeleton from "@/components/feedback/Skeleton/Skeleton";
@@ -39,6 +39,7 @@ export default function OrdersBoard({ orders, now, loading, capped, cap, range, 
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(25);
   const dq = useDeferredValue(q);
+  const boxRef = useRef(null); // page badle → list ke upar (id nahi — Next pichhla page chhupa ke rakhta hai, id do baar)
 
   const counts = useMemo(() => {
     const c = {};
@@ -92,7 +93,7 @@ export default function OrdersBoard({ orders, now, loading, capped, cap, range, 
   };
   const goPage = (p) => {
     setPage(Math.max(1, Math.min(pages, p)));
-    document.getElementById("orders-h")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    boxRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
   const csv = () =>
     downloadText(
@@ -106,7 +107,7 @@ export default function OrdersBoard({ orders, now, loading, capped, cap, range, 
   };
 
   return (
-    <section className={`${ui.card} ${s.board}`} aria-labelledby="orders-h">
+    <section ref={boxRef} className={`${ui.card} ${s.board}`} aria-labelledby="orders-h">
       {/* ---------- Upar: naam · range ka kul · CSV / refresh ---------- */}
       <div className={s.head}>
         <div className={s.headText}>

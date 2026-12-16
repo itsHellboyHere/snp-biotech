@@ -206,8 +206,11 @@
   line-height: 1.2;
 }
 
-.topSite {
+.topLang {
   margin-left: auto;
+}
+
+.topSite {
   display: grid;
   place-items: center;
   width: 40px;
@@ -277,4 +280,9 @@
   .bottom {
     display: none;
   }
+}
+
+.lang {
+  align-self: flex-start;
+  margin: 0 8px 4px;
 }

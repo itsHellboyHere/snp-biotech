@@ -2,6 +2,7 @@
 
 import { ClipboardList, Plus, IndianRupee, ExternalLink } from "lucide-react";
 import { useLang } from "@/i18n/LangProvider";
+import LangToggle from "@/components/nav/LangToggle/LangToggle";
 import { AD } from "../adminText";
 import s from "./AdminNav.module.css";
 
@@ -51,6 +52,7 @@ export default function AdminNav({ tab, counts, user, onTab, siteHref }) {
         </div>
         <nav className={s.sideNav}>{links(s.sideLink)}</nav>
         <div className={s.foot}>
+          <LangToggle tone="dark" className={s.lang} />
           <a href={siteHref} className={s.site}>
             <ExternalLink size={16} aria-hidden="true" />
             <span className={s.label}>{t(AD.site)}</span>
@@ -80,6 +82,7 @@ export default function AdminNav({ tab, counts, user, onTab, siteHref }) {
           SNP
         </span>
         <span className={s.topTitle}>{t(AD.nav[tab])}</span>
+        <LangToggle tone="dark" className={s.topLang} />
         <a href={siteHref} className={s.topSite} aria-label={t(AD.site)}>
           <ExternalLink size={18} aria-hidden="true" />
         </a>

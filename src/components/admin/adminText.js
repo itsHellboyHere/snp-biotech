@@ -23,14 +23,6 @@ export const AD = {
     rates: { hi: "रेट", en: "Rates" },
   },
   refresh: { hi: "ताज़ा करें", en: "Refresh" },
-  demo: {
-    title: { hi: "डेमो डेटा — ये असली ऑर्डर नहीं हैं", en: "Demo data — these are not real orders" },
-    sub: {
-      hi: "सिर्फ़ दिखाने के लिए। यहाँ किया बदलाव डेटाबेस में नहीं जाता, नया ऑर्डर नहीं बनता।",
-      en: "For showing only. Changes here don't reach the database and new orders are blocked.",
-    },
-    off: { hi: "असली डेटा देखें", en: "See real data" },
-  },
   updated: { hi: (t) => `${t} अपडेट हुआ`, en: (t) => `Updated ${t}` },
 
   stats: {
