@@ -57,6 +57,46 @@ export function lineImage(line) {
 
 export const lineName = (line, lang) => (lang === "en" ? line.nameEn || line.name : line.name);
 
+// Kadam kab poora hua — history se (admin ne jab status badla). Na mile to null.
+export function stepAt(order, step) {
+  const want = step === "received" ? ["new", "received"] : step === "packed" ? ["packed", "courierpaid"] : [step];
+  if (step === "received" && order?.createdAt) return order.createdAt;
+  const h = (order?.history ?? []).find((x) => want.includes(x.status));
+  return h?.at ?? null;
+}
+
+// Khoj — order number ya paudhe ka naam (hindi/english)
+export function searchOrders(orders, q) {
+  const t = q.trim().toLowerCase();
+  if (!t) return orders;
+  return orders.filter(
+    (o) =>
+      o.id.toLowerCase().includes(t) ||
+      (o.items ?? []).some((l) => `${l.name} ${l.nameEn ?? ""}`.toLowerCase().includes(t)),
+  );
+}
+
+// Mahine ke hisaab se: [{ key, label, orders }] — naye pehle
+export function byMonth(orders, lang) {
+  const groups = [];
+  for (const o of orders) {
+    const d = new Date(o.createdAt || 0);
+    const key = d.toLocaleDateString("en-CA", { year: "numeric", month: "2-digit", timeZone: "Asia/Kolkata" });
+    let g = groups.find((x) => x.key === key);
+    if (!g) {
+      g = { key, label: monthYear(o.createdAt, lang), orders: [] };
+      groups.push(g);
+    }
+    g.orders.push(o);
+  }
+  return groups;
+}
+
+export function shortDate(ms, lang) {
+  if (!ms) return "";
+  return new Date(ms).toLocaleDateString(LOC[lang], { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
+}
+
 // "Phir se mangaayein" — online bikne wale paudhe hi cart mein. [{id, variety, qty}]
 export function reorderLines(order) {
   return (order?.items ?? [])

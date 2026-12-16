@@ -1,0 +1,21 @@
+.head { display: grid; gap: 10px; margin-bottom: 20px; }
+.back {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 36px;
+  margin-left: -8px;
+  padding: 0 12px 0 6px;
+  border-radius: 999px;
+  color: var(--brand-fg);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  line-height: 1;
+  transition: background-color var(--dur-fast);
+}
+.back:hover { background: var(--surface-3); }
+.back:focus-visible { outline: 3px solid var(--mango-400); outline-offset: 2px; }
+.row { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; }
+.txt { min-width: 0; }
+.right { flex: none; }

@@ -1,0 +1,41 @@
+.list { display: grid; }
+.step { position: relative; display: flex; gap: 14px; padding-bottom: 20px; }
+.step:last-child { padding-bottom: 0; }
+/* Bindu ke neeche ki line (aakhri ke baad nahi) */
+.step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 28px;
+  bottom: 2px;
+  left: 12px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--surface-3);
+}
+.step[data-state="done"]:not(:last-child)::after { background: var(--leaf-500); }
+.dot {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 2px var(--hair-2);
+  color: #fff;
+}
+.step[data-state="done"] .dot { background: var(--leaf-500); box-shadow: none; }
+.step[data-state="now"] .dot {
+  background: var(--lime);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--lime) 28%, transparent);
+  animation: pulse 2.2s var(--ease-in-out) infinite;
+}
+.step[data-state="now"] .dot::after { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--on-lime); }
+@keyframes pulse { 50% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--lime) 0%, transparent); } }
+.txt { display: grid; gap: 2px; padding-top: 2px; min-width: 0; }
+.name { font-size: 1rem; font-weight: 800; line-height: 1.3; color: var(--fg); }
+.step[data-state="next"] .name { font-weight: 700; color: var(--fg-3); }
+.sub { font-size: 0.875rem; line-height: 1.4; color: var(--fg-2); }
+.when { font-size: 0.8125rem; font-weight: 600; color: var(--fg-3); }

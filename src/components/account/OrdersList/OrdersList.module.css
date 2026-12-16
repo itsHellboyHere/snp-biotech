@@ -1,0 +1,98 @@
+.tools { display: grid; gap: 12px; margin-bottom: 22px; }
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 0 8px 0 15px;
+  border-radius: 15px;
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+  color: var(--fg-3);
+  transition: box-shadow var(--dur-fast);
+}
+.search:focus-within { box-shadow: var(--shadow-1), inset 0 0 0 2px var(--leaf-500); }
+.search input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font-size: 1rem;
+}
+.search input:focus { outline: none; }
+.search input::placeholder { color: var(--fg-3); }
+.search input::-webkit-search-cancel-button { display: none; }
+.clear {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--surface-3);
+  color: var(--fg-2);
+}
+
+/* Segmented tabs — barabar hisse, chuna hua gehra */
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 15px;
+  background: var(--surface-3);
+}
+.tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 6px;
+  border-radius: 11px;
+  color: var(--fg-2);
+  font-size: 0.875rem;
+  font-weight: 800;
+  line-height: 1;
+  transition: background-color var(--dur-fast), color var(--dur-fast), box-shadow var(--dur-fast);
+}
+.tab:hover:not(:disabled) { color: var(--fg); }
+.tab[aria-pressed="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 1px 3px rgba(10, 26, 18, 0.12), 0 0 0 1px var(--hair); }
+.tab:disabled { opacity: 0.45; cursor: default; }
+.tab:focus-visible { outline: 3px solid var(--mango-400); outline-offset: 1px; }
+.count { font-family: var(--font-sans-en); font-size: 0.75rem; font-weight: 700; color: var(--fg-3); }
+.tab[aria-pressed="true"] .count { color: var(--brand-fg); }
+
+.groups { display: grid; gap: 26px; }
+.month { margin: 0 6px 10px; font-size: 0.875rem; font-weight: 800; color: var(--fg-3); }
+.list { display: grid; gap: 12px; }
+
+.guest {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  margin-top: 22px;
+  padding: 0 14px;
+  border-radius: 14px;
+  color: var(--brand-fg);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-align: center;
+}
+.guest:hover { background: var(--surface-3); }
+.guest:focus-visible { outline: 3px solid var(--mango-400); outline-offset: 2px; }
+
+.sk { display: grid; gap: 16px; padding: 16px; }
+.skRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+@media (max-width: 359px) {
+  .tab { flex-direction: column; gap: 3px; min-height: 46px; font-size: 0.8125rem; }
+}
+@media (min-width: 768px) {
+  .tools { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .tabs { width: 400px; }
+}

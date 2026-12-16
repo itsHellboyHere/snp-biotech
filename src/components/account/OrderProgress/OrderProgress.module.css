@@ -1,0 +1,9 @@
+.wrap { display: grid; gap: 7px; }
+
+.bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.seg { height: 5px; border-radius: 999px; background: var(--surface-3); }
+.seg[data-on] { background: var(--leaf-500); }
+.seg[data-now] { background: linear-gradient(90deg, var(--leaf-500), var(--lime)); background-size: 200% 100%; animation: flow 2.4s linear infinite; }
+@keyframes flow { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+.txt { display: block; font-size: 0.8125rem; color: var(--fg-3); }
+.txt strong { font-weight: 800; color: var(--fg-2); }

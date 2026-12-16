@@ -20,7 +20,7 @@ export default function TabBar() {
   const tabs = [
     { href: "/", label: ST.home, Icon: Home, on: path === "/" },
     { href: "/plants", label: ST.menuCats, Icon: LayoutGrid, on: path.startsWith("/plants") || path.startsWith("/search") },
-    { href: "/account", label: ST.account, Icon: PackageSearch, on: path.startsWith("/account") || path.startsWith("/order/status") },
+    { href: "/account/orders", label: ST.account, Icon: PackageSearch, on: path.startsWith("/account") || path.startsWith("/order/status") },
   ];
   if (adminRoute) return null; // admin ka apna dhaancha
   return (

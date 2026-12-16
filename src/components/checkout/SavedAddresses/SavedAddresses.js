@@ -34,7 +34,7 @@ export default function SavedAddresses({ form, onPick }) {
     <div className={s.wrap}>
       <div className={s.head}>
         <p className={s.title}>{T.title[lang]}</p>
-        <LocaleLink href="/account?tab=addresses" className={s.manage}>
+        <LocaleLink href="/account#addresses" className={s.manage}>
           <Settings2 size={14} strokeWidth={2.4} aria-hidden="true" />
           {T.manage[lang]}
         </LocaleLink>

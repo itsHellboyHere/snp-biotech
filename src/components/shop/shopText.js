@@ -11,6 +11,7 @@ export const ST = {
   pinSave: { hi: "सेव करें", en: "Save" },
   pinBad: { hi: "6 अंक का सही पिनकोड डालें", en: "Enter a valid 6-digit pincode" },
   account: { hi: "मेरे ऑर्डर", en: "My orders" },
+  profile: { hi: "मेरा खाता", en: "My account" },
   login: { hi: "लॉगिन", en: "Log in" },
   logout: { hi: "लॉगआउट", en: "Log out" },
   logoutAll: { hi: "सभी फ़ोन से लॉगआउट", en: "Log out of all devices" },

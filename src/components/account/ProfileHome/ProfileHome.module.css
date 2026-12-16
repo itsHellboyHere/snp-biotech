@@ -1,0 +1,3 @@
+.page { display: grid; gap: 26px; }
+.skHero { display: grid; justify-items: center; gap: 12px; padding-top: 8px; }
+.skTiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }

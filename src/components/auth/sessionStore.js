@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { clearOrder } from "@/components/plants/orderStore";
 import { fetchMe, logout as apiLogout } from "./authClient";
 import { resetCartSync } from "./cartSync";
+import { resetAccount } from "@/components/account/ordersStore";
 import { errorText } from "@/components/feedback/apiErrors";
 
 // =========================================================
@@ -72,10 +73,12 @@ export function refreshSession() {
 function dropLocal() {
   resetCartSync();
   clearOrder();
+  resetAccount(); // pichhle user ke orders/profile memory se bhi
 }
 
 // Login ke turant baad (server ka jawab haath mein hai — dobara fetch nahi)
 export function setSignedIn({ user, isAdmin }) {
+  resetAccount(); // naya login — purane orders na dikhein
   set({
     status: "in",
     user,

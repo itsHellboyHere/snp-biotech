@@ -8,7 +8,7 @@ import s from "./ThemeToggle.module.css";
 const OPTS = [
   { id: "light", Icon: Sun, label: { hi: "लाइट", en: "Light" } },
   { id: "dark", Icon: Moon, label: { hi: "डार्क", en: "Dark" } },
-  { id: "system", Icon: MonitorSmartphone, label: { hi: "फ़ोन जैसा", en: "System" } },
+  { id: "system", Icon: MonitorSmartphone, label: { hi: "ऑटो", en: "Auto" } },
 ];
 const GROUP = { hi: "रंग (थीम)", en: "Theme" };
 

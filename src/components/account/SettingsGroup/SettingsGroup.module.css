@@ -1,0 +1,13 @@
+.group { scroll-margin-top: 150px; }
+.list { overflow: hidden; }
+/* Rows ke beech ki line icon ke baad se (iOS jaisa) — SettingsRow khud data-row lagata hai */
+.list > [data-row] { position: relative; }
+.list > [data-row] + [data-row]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 62px;
+  right: 0;
+  height: 1px;
+  background: var(--hair);
+}

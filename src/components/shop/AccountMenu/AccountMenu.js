@@ -94,9 +94,13 @@ export default function AccountMenu() {
             <strong>{u.name}</strong>
             <span>{u.email}</span>
           </p>
-          <LocaleLink href="/account" className={s.item} onClick={() => setOpen(false)}>
+          <LocaleLink href="/account/orders" className={s.item} onClick={() => setOpen(false)}>
             <PackageSearch size={18} strokeWidth={2} aria-hidden="true" />
             <span className={s.lbl}>{t(ST.account)}</span>
+          </LocaleLink>
+          <LocaleLink href="/account" className={s.item} onClick={() => setOpen(false)}>
+            <UserRound size={18} strokeWidth={2} aria-hidden="true" />
+            <span className={s.lbl}>{t(ST.profile)}</span>
           </LocaleLink>
           <button type="button" className={s.item} onClick={logout} disabled={busy} aria-busy={busy}>
             {busy ? <Spinner size={18} /> : <LogOut size={18} strokeWidth={2} aria-hidden="true" />}

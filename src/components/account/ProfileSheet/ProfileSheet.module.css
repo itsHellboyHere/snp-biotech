@@ -1,0 +1,13 @@
+.fields { display: grid; gap: 18px; padding-top: 6px; }
+.phoneWrap { position: relative; }
+.cc {
+  position: absolute;
+  top: 50%;
+  left: 15px;
+  transform: translateY(-50%);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--fg-3);
+  pointer-events: none;
+}
+.phone { padding-left: 52px; letter-spacing: 0.02em; }

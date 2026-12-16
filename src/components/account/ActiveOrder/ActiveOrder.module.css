@@ -1,0 +1,22 @@
+.head { display: flex; align-items: baseline; justify-content: space-between; }
+.all { margin: 0 6px 8px; font-size: 0.8125rem; font-weight: 800; color: var(--brand-fg); }
+.all:hover { text-decoration: underline; }
+.card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 12px 14px 14px;
+  color: var(--fg);
+  transition: box-shadow var(--dur-fast), transform 140ms var(--ease-out);
+}
+.card:hover { box-shadow: var(--shadow-2); }
+.card:active { transform: scale(0.99); }
+.card:focus-visible { outline: 3px solid var(--mango-400); outline-offset: 2px; }
+.thumb { flex: none; width: 60px; height: 60px; overflow: hidden; border-radius: 16px; background: var(--surface-3); }
+.thumb img { width: 100%; height: 100%; object-fit: cover; }
+.main { flex: 1; min-width: 0; display: grid; gap: 8px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.total { font-family: var(--font-sans-en); font-size: 1rem; font-weight: 800; }
+.name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.9375rem; font-weight: 700; }
+.rest { font-weight: 600; color: var(--fg-3); }
+.chev { flex: none; color: var(--fg-3); }

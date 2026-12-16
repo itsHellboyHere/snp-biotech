@@ -1,0 +1,78 @@
+/* Phone: neeche se upar aane wali sheet · 768+: beech mein dialog */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: var(--scrim);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: fade 220ms var(--ease-out);
+}
+@keyframes fade { from { opacity: 0; } }
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: min(92svh, 780px);
+  border-radius: 28px 28px 0 0;
+  background: var(--surface);
+  box-shadow: var(--shadow-2);
+  animation: up 360ms var(--ease-out);
+}
+@keyframes up { from { transform: translateY(48px); opacity: 0.3; } }
+
+.head { position: relative; display: flex; align-items: center; gap: 12px; padding: 22px 16px 10px 22px; }
+.grab {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 40px;
+  height: 5px;
+  margin-left: -20px;
+  border-radius: 999px;
+  background: var(--hair-2);
+}
+.title {
+  flex: 1;
+  font-family: var(--font-body);
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--fg);
+}
+.close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--surface-3);
+  color: var(--fg-2);
+}
+.close:hover { color: var(--fg); }
+.close:focus-visible { outline: 3px solid var(--mango-400); outline-offset: 2px; }
+
+.body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 6px 22px 18px; }
+.foot {
+  display: grid;
+  gap: 10px;
+  padding: 12px 22px calc(14px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -1px 0 var(--hair);
+}
+
+@media (min-width: 768px) {
+  .scrim { align-items: center; padding: 24px; }
+  .sheet { max-width: 560px; border-radius: 28px; animation-name: pop; }
+  .sheet[data-size="lg"] { max-width: 640px; }
+  .sheet[data-size="sm"] { max-width: 440px; }
+  .grab { display: none; }
+  .head { padding: 24px 18px 10px 26px; }
+  .body { padding: 6px 26px 20px; }
+  .foot { padding: 14px 26px 22px; }
+}
+@keyframes pop { from { transform: scale(0.97); opacity: 0; } }

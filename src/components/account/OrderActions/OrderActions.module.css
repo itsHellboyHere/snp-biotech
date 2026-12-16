@@ -1,0 +1,5 @@
+/* Do bade button — cart ki neeche wali patti se na takrayein, isliye chipke nahi, card ke saath */
+.bar { display: grid; grid-template-columns: auto 1fr; gap: 10px; }
+.help { padding: 0 18px; }
+.again { width: 100%; }
+@media (min-width: 640px) { .bar { grid-template-columns: 1fr 1fr; } }

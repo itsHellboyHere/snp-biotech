@@ -1,0 +1,13 @@
+.wrap { display: grid; justify-items: center; gap: 14px; padding: 6px 0 4px; text-align: center; }
+.icon {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 20px;
+  background: var(--info-bg);
+  color: var(--info-fg);
+}
+.icon[data-danger] { background: var(--bad-bg); color: var(--bad-fg); }
+.body { max-width: 36ch; font-size: 0.9375rem; line-height: 1.55; color: var(--fg-2); }
+.btns { display: grid; gap: 8px; width: 100%; margin-top: 6px; }

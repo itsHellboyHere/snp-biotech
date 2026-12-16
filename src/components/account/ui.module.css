@@ -1,31 +1,40 @@
 /* =========================================================
-   Mera khata — sanjhe tukde (card, button, chip, heading)
-   Sirf semantic tokens (--surface, --fg, --btn…) — light aur dark dono apne aap
+   Mera khata + mere ऑर्डर — sanjhe tukde. App jaisa saaf look (Apple Settings / Flipkart):
+   sans heading, inset-grouped list, halki parchhaai, bade tap-target.
+   Sirf semantic tokens (--surface, --fg, --btn…) — light aur dark dono apne aap.
    ========================================================= */
 
+/* Page ka dhaancha — beech mein patla column */
+.page { width: 100%; max-width: 720px; margin: 0 auto; padding: 18px 0 40px; }
+.pageWide { max-width: 860px; }
+@media (min-width: 1024px) { .page { padding-top: 32px; padding-bottom: 64px; } }
+
+.h1 {
+  font-family: var(--font-body);
+  font-size: clamp(1.625rem, 1.3rem + 1.2vw, 2.125rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--fg);
+}
+:lang(hi) .h1 { letter-spacing: 0; line-height: 1.25; }
+.lead { margin-top: 4px; font-size: 0.9375rem; color: var(--fg-3); }
+
+/* Section ka chhota label (list ke upar) aur neeche ki halki line */
+.secLabel {
+  margin: 0 6px 8px;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--fg-3);
+}
+.secFoot { margin: 8px 6px 0; font-size: 0.8125rem; line-height: 1.5; color: var(--fg-3); }
+
 .card {
-  border-radius: 22px;
+  border-radius: 20px;
   background: var(--surface);
   box-shadow: var(--shadow-1);
 }
-
-/* Section ka sir: bada title + chhoti line + daayein action */
-.head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 14px;
-}
-.title {
-  font-family: var(--font-display);
-  font-size: clamp(1.375rem, 1.1rem + 1vw, 1.75rem);
-  font-weight: 400;
-  line-height: 1.2;
-  color: var(--fg);
-}
-:lang(en) .title { font-family: var(--font-display-en); font-weight: 600; letter-spacing: -0.03em; }
-.sub { margin-top: 4px; font-size: 0.875rem; line-height: 1.45; color: var(--fg-3); }
 
 /* ---------- Buttons ---------- */
 .btn {
@@ -33,115 +42,63 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 46px;
-  padding: 0 18px;
+  min-height: 48px;
+  padding: 0 20px;
   border-radius: 14px;
   font-size: 0.9375rem;
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1;
   white-space: nowrap;
-  transition: background-color var(--dur-fast), color var(--dur-fast), box-shadow var(--dur-fast), transform 120ms;
+  transition: background-color var(--dur-fast), color var(--dur-fast), box-shadow var(--dur-fast), transform 120ms, filter var(--dur-fast);
 }
 .btn:active:not(:disabled) { transform: scale(0.98); }
 .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 .btn:focus-visible { outline: 3px solid var(--mango-400); outline-offset: 2px; }
-.sm { min-height: 38px; padding: 0 13px; border-radius: 11px; font-size: 0.875rem; gap: 6px; }
+.sm { min-height: 40px; padding: 0 14px; border-radius: 12px; font-size: 0.875rem; gap: 6px; }
+.block { width: 100%; }
 
 .primary { background: var(--btn); color: var(--on-btn); }
 .primary:hover:not(:disabled) { background: var(--btn-hover); }
 .lime { background: var(--lime); color: var(--on-lime); }
 .lime:hover:not(:disabled) { filter: brightness(1.04); }
 .soft { background: var(--surface-3); color: var(--fg); }
-.soft:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--hair-2); }
-.outline { background: transparent; color: var(--fg); box-shadow: inset 0 0 0 1.5px var(--hair-2); }
+.soft:hover:not(:disabled) { filter: brightness(0.97); }
+:root[data-mode="dark"] .soft:hover:not(:disabled) { filter: brightness(1.15); }
+.outline { background: var(--surface); color: var(--fg); box-shadow: inset 0 0 0 1.5px var(--hair-2); }
 .outline:hover:not(:disabled) { background: var(--surface-2); }
-.ghost { background: transparent; color: var(--fg-2); }
-.ghost:hover:not(:disabled) { background: var(--surface-3); color: var(--fg); }
 .danger { background: var(--bad-fg); color: #fff; }
-.danger:hover:not(:disabled) { filter: brightness(1.08); }
-:root[data-mode="dark"] .danger { color: #1a0d0a; }
-.dangerText { background: transparent; color: var(--bad-fg); }
-.dangerText:hover:not(:disabled) { background: var(--bad-bg); }
+:root[data-mode="dark"] .danger { color: #1d0f0c; }
+.danger:hover:not(:disabled) { filter: brightness(1.07); }
 
 /* Button / pill ke andar ka text — Hindi ki shirorekha ke kaaran thoda neeche, taaki aankh ko beech mein lage */
 .lbl { display: block; line-height: 1; }
 :lang(hi) .lbl { padding-top: 0.14em; }
 
-/* ---------- Chips (filter) ---------- */
-.chips {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding: 2px 2px 4px;
-}
-.chips::-webkit-scrollbar { display: none; }
-.chip {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 38px;
-  padding: 0 14px;
-  border-radius: 999px;
-  background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--hair-2);
-  color: var(--fg-2);
-  font-size: 0.875rem;
-  font-weight: 700;
-  line-height: 1;
-  transition: background-color var(--dur-fast), color var(--dur-fast);
-}
-.chip:hover { color: var(--fg); }
-.chip[aria-pressed="true"] { background: var(--btn); color: var(--on-btn); box-shadow: none; }
-.chip:focus-visible { outline: 3px solid var(--mango-400); outline-offset: 2px; }
-.count {
-  display: inline-grid;
-  place-items: center;
-  min-width: 22px;
-  height: 22px;
-  padding: 0 6px;
-  border-radius: 999px;
-  background: var(--surface-3);
-  color: var(--fg-2);
-  font-family: var(--font-sans-en);
-  font-size: 0.75rem;
-  font-weight: 800;
-  line-height: 1;
-}
-.chip[aria-pressed="true"] .count { background: color-mix(in srgb, var(--on-btn) 18%, transparent); color: var(--on-btn); }
-
 /* ---------- Khaali haalat ---------- */
-.empty {
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-  padding: 44px 20px;
-  text-align: center;
-}
-.emptyIcon {
+.empty { display: grid; justify-items: center; gap: 8px; padding: 48px 22px; text-align: center; }
+.emptyArt {
   display: grid;
   place-items: center;
-  width: 72px;
-  height: 72px;
-  margin-bottom: 6px;
-  border-radius: 24px;
-  background: var(--ok-bg);
+  width: 84px;
+  height: 84px;
+  margin-bottom: 8px;
+  border-radius: 28px;
+  background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--lime) 55%, transparent), transparent 70%), var(--ok-bg);
   color: var(--ok-fg);
 }
-.emptyTitle { font-size: 1.125rem; font-weight: 800; color: var(--fg); }
-.emptySub { max-width: 34ch; font-size: 0.9375rem; line-height: 1.5; color: var(--fg-3); }
-.emptyCta { margin-top: 8px; }
+.emptyTitle { font-size: 1.1875rem; font-weight: 800; color: var(--fg); }
+.emptySub { max-width: 34ch; font-size: 0.9375rem; line-height: 1.55; color: var(--fg-3); }
+.emptyCta { margin-top: 10px; }
 
-/* Form ke field (profile editor) — checkout ke ui jaisa, bas semantic */
-.field { display: grid; gap: 6px; }
-.label { font-size: 0.875rem; font-weight: 700; color: var(--fg-2); }
+/* ---------- Form (sheets) ---------- */
+.field { display: grid; gap: 7px; }
+.label { font-size: 0.875rem; font-weight: 800; color: var(--fg-2); }
 .input {
   width: 100%;
-  min-height: 50px;
-  padding: 0 14px;
+  min-height: 52px;
+  padding: 0 15px;
   border: 0;
-  border-radius: 13px;
+  border-radius: 14px;
   background: var(--surface-2);
   box-shadow: inset 0 0 0 1.5px var(--hair-2);
   color: var(--fg);
@@ -151,6 +108,22 @@
 .input::placeholder { color: var(--fg-3); }
 .input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--leaf-500); }
 .input[aria-invalid="true"] { box-shadow: inset 0 0 0 2px var(--bad-fg); }
-.input:read-only { color: var(--fg-3); }
-.err { font-size: 0.8125rem; font-weight: 600; color: var(--bad-fg); }
+.input:read-only { color: var(--fg-3); background: var(--surface-3); box-shadow: none; }
+.err { font-size: 0.8125rem; font-weight: 700; color: var(--bad-fg); }
 .help { font-size: 0.8125rem; color: var(--fg-3); }
+
+.copyBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 9px;
+  background: var(--surface-3);
+  color: var(--fg-2);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.copyBtn:hover { color: var(--fg); }
+.copyBtn:focus-visible { outline: 3px solid var(--mango-400); outline-offset: 2px; }
