@@ -23,6 +23,14 @@ export const AD = {
     rates: { hi: "रेट", en: "Rates" },
   },
   refresh: { hi: "ताज़ा करें", en: "Refresh" },
+  demo: {
+    title: { hi: "डेमो डेटा — ये असली ऑर्डर नहीं हैं", en: "Demo data — these are not real orders" },
+    sub: {
+      hi: "सिर्फ़ दिखाने के लिए। यहाँ किया बदलाव डेटाबेस में नहीं जाता, नया ऑर्डर नहीं बनता।",
+      en: "For showing only. Changes here don't reach the database and new orders are blocked.",
+    },
+    off: { hi: "असली डेटा देखें", en: "See real data" },
+  },
   updated: { hi: (t) => `${t} अपडेट हुआ`, en: (t) => `Updated ${t}` },
 
   stats: {
@@ -31,6 +39,9 @@ export const AD = {
     month: { hi: "पिछले 30 दिन", en: "Last 30 days" },
     orders: { hi: (n) => `${n} ऑर्डर`, en: (n) => `${n} order${n === 1 ? "" : "s"}` },
     plants: { hi: (n) => `${n} पौधे`, en: (n) => `${n} plants` },
+    allTime: { hi: "अब तक की कुल बिक्री", en: "All-time sales" },
+    allOrders: { hi: "कुल ऑर्डर", en: "Total orders" },
+    customers: { hi: "ग्राहक", en: "Customers" },
     toVerify: { hi: "पेमेंट जाँचना है", en: "Verify payment" },
     withProof: { hi: (n) => `${n} में UTR/फ़ोटो है`, en: (n) => `${n} with UTR/photo` },
     pendingAmt: { hi: (m) => `${m} आना बाकी`, en: (m) => `${m} pending` },
@@ -76,6 +87,7 @@ export const AD = {
     sheetFail: { hi: "Sheet नहीं गया", en: "Not in Sheet" },
   },
   shown: { hi: (n, all) => `${all} में से ${n}`, en: (n, all) => `${n} of ${all}` },
+  recent: { hi: (n) => `हाल के ${n} ऑर्डर में खोज`, en: (n) => `Searching the latest ${n}` },
 
   // Order drawer
   d: {
@@ -142,6 +154,7 @@ export const AD = {
     bad_charge: { hi: "चार्ज 0 या उससे ज़्यादा पूरा नंबर डालें", en: "Enter a whole number, 0 or more" },
     bad_utr: { hi: "UTR 12 अंकों का होता है", en: "UTR has 12 digits" },
     same_stage: { hi: "ऑर्डर पहले से इसी स्टेटस पर है", en: "Order is already in that status" },
+    demo_mode: { hi: "डेमो में असली ऑर्डर नहीं बनता — डेमो बंद करके बनाएँ", en: "Demo mode can't create real orders — turn demo off first" },
     bad_user: { hi: "चुना हुआ ग्राहक खाता नहीं मिला — दोबारा चुनें", en: "Picked customer account not found — pick again" },
   },
 

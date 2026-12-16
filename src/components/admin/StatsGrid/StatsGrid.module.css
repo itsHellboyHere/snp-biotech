@@ -179,10 +179,55 @@
 
   .chartCard {
     grid-column: 4;
-    grid-row: 1 / span 2;
+    grid-row: 1 / span 3;
   }
 
   .todo {
+    grid-column: 1 / 4;
+  }
+}
+
+/* ---------- Ab tak ka kul (upar patli patti) ---------- */
+.all {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 4px;
+}
+
+.allItem {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 12px;
+  min-width: 0;
+}
+
+.allItem + .allItem {
+  border-left: 1px solid var(--a-line);
+}
+
+.allV {
+  font-family: var(--font-display-en);
+  font-size: clamp(1.0625rem, 0.9rem + 0.9vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+:lang(hi) .allV {
+  font-family: var(--font-body);
+}
+
+@media (min-width: 768px) {
+  .allItem {
+    padding: 14px 20px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .all {
     grid-column: 1 / 4;
   }
 }

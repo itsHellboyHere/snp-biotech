@@ -10,22 +10,32 @@ import { after } from "next/server";
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { db } from "@/lib/server/firebaseAdmin";
 import { requireAdmin } from "@/lib/server/adminAuth";
-import { listOrders, adminRow, adminDetail, statsOf } from "@/lib/server/adminOrders";
+import { listOrders, adminRow, adminDetail, statsOf, totalsAllTime } from "@/lib/server/adminOrders";
+import { isDemo, demoStore, demoTotals } from "@/lib/server/adminDemo";
 import { createOrder, validateCustomer } from "@/lib/server/orders";
 import { postOrderToSheet } from "@/lib/server/sheet";
 import { json, fail, sameOrigin, readJson, guard } from "@/lib/server/http";
 
-export const GET = guard(async () => {
+const LIST = 400; // browser ko itne naye order (khoj/filter inhi mein)
+
+export const GET = guard(async (request) => {
   const { admin, res } = await requireAdmin();
   if (!admin) return res;
-  const orders = await listOrders(400);
-  return json({ ok: true, orders: orders.map(adminRow), stats: statsOf(orders), now: Date.now() });
+  if (isDemo(request)) {
+    // DEMO: memory ka data (DB nahi) — ADMIN_DEMO=1 ya ?demo=1
+    const { orders } = demoStore();
+    const stats = { ...statsOf(orders), ...demoTotals() };
+    return json({ ok: true, demo: true, orders: orders.slice(0, LIST).map(adminRow), total: orders.length, stats, now: Date.now() });
+  }
+  const [orders, totals] = await Promise.all([listOrders(LIST), totalsAllTime()]);
+  return json({ ok: true, orders: orders.map(adminRow), total: null, stats: { ...statsOf(orders), ...totals }, now: Date.now() });
 });
 
 export const POST = guard(async (request) => {
   if (!sameOrigin(request)) return fail("forbidden", 403);
   const { admin, res } = await requireAdmin();
   if (!admin) return res;
+  if (isDemo(request)) return fail("demo_mode", 409); // demo mein asli order nahi banta
   const { body, error } = await readJson(request, 50_000);
   if (error) return error;
 

@@ -4,7 +4,7 @@ import { ShieldCheck, Package, Truck } from "lucide-react";
 import { useLang } from "@/i18n/LangProvider";
 import Skeleton from "@/components/feedback/Skeleton/Skeleton";
 import { AD } from "../adminText";
-import { money } from "../adminFormat";
+import { money, moneyShort, count } from "../adminFormat";
 import SalesChart from "../SalesChart/SalesChart";
 import ui from "../adminUi/adminUi.module.css";
 import s from "./StatsGrid.module.css";
@@ -68,6 +68,26 @@ export default function StatsGrid({ stats, loading }) {
 
   return (
     <section className={s.grid}>
+      {stats.allTime ? (
+        <div className={`${ui.card} ${s.all}`}>
+          <div className={s.allItem}>
+            <span className={s.k}>{t(AD.stats.allTime)}</span>
+            <span className={`${s.allV} ${ui.num}`} title={money(stats.allTime.amount)}>
+              {moneyShort(stats.allTime.amount, lang)}
+            </span>
+          </div>
+          <div className={s.allItem}>
+            <span className={s.k}>{t(AD.stats.allOrders)}</span>
+            <span className={`${s.allV} ${ui.num}`}>{count(stats.allTime.orders)}</span>
+          </div>
+          {stats.customers != null ? (
+            <div className={s.allItem}>
+              <span className={s.k}>{t(AD.stats.customers)}</span>
+              <span className={`${s.allV} ${ui.num}`}>{count(stats.customers)}</span>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
       {money3.map(({ key, v, extra }) => (
         <div key={key} className={`${ui.card} ${s.tile} ${key === "today" ? s.tileHero : ""}`}>
           <p className={s.k}>{t(AD.stats[key])}</p>

@@ -21,22 +21,37 @@ function pushAddr(list, name, phone, address) {
   if (list.length < 5) list.push({ name: name ?? "", phone: phone ?? "", address });
 }
 
-export async function searchCustomers(q, limit = 8) {
+const tooShort = (q) => {
   const words = low(q).split(/\s+/).filter(Boolean);
-  const qDigits = digits(q);
-  if (!words.length || (q.trim().length < 2 && qDigits.length < 2)) return [];
+  return !words.length || (q.trim().length < 2 && digits(q).length < 2);
+};
 
+export async function searchCustomers(q, limit = 8) {
+  if (tooShort(q)) return [];
   const store = db();
   const [usersSnap, ordersSnap] = await Promise.all([
     store.collection("users").limit(1000).get(),
     store.collection("orders").orderBy("createdAt", "desc").limit(500).get(),
   ]);
+  return matchCustomers(
+    usersSnap.docs.map((d) => ({ id: d.id, ...d.data() })),
+    ordersSnap.docs.map((d) => d.data()),
+    q,
+    limit,
+  );
+}
 
+// Saaf hisaab (DB ke bina) — users [{id, name, email, phone, photo, addresses}] + orders (naye pehle)
+// Demo data bhi isi se khojta hai
+export function matchCustomers(users, orderList, q, limit = 8) {
+  if (tooShort(q)) return [];
+  const words = low(q).split(/\s+/).filter(Boolean);
+  const qDigits = digits(q);
   const byKey = new Map(); // uid:… ya phone:…
   const phoneToUid = new Map();
 
-  for (const d of usersSnap.docs) {
-    const u = d.data();
+  for (const u of users) {
+    const d = { id: u.id };
     const addresses = [];
     for (const a of Array.isArray(u.addresses) ? u.addresses : []) pushAddr(addresses, a.name, a.phone, a.address);
     const ph = phone10(u.phone || addresses[0]?.phone);
@@ -45,8 +60,7 @@ export async function searchCustomers(q, limit = 8) {
     if (ph) phoneToUid.set(ph, c.key);
   }
 
-  for (const d of ordersSnap.docs) {
-    const o = d.data();
+  for (const o of orderList) {
     const ph = phone10(o.phone);
     const key = o.uid && byKey.has(`uid:${o.uid}`) ? `uid:${o.uid}` : phoneToUid.get(ph) ?? (ph ? `phone:${ph}` : null);
     if (!key) continue;

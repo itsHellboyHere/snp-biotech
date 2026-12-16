@@ -1,5 +1,5 @@
 import "server-only";
-import { FieldValue, Timestamp } from "firebase-admin/firestore";
+import { AggregateField, FieldValue, Timestamp } from "firebase-admin/firestore";
 import { db } from "./firebaseAdmin";
 
 // =========================================================
@@ -90,6 +90,29 @@ export async function listOrders(limit = 400) {
   return snap.docs.map((d) => d.data());
 }
 
+/* ---------- Ab tak ka kul (sab order) + grahak — Firestore count/sum (sasta: ~1 read / 1000 doc) ----------
+   Galti ho (purana SDK / index) → null, dashboard us hisse ko chhupa deta hai */
+export async function totalsAllTime() {
+  try {
+    const store = db();
+    const [agg, users] = await Promise.all([
+      store
+        .collection("orders")
+        .where("status", "!=", "cancelled")
+        .aggregate({ n: AggregateField.count(), sum: AggregateField.sum("total") })
+        .get(),
+      store.collection("users").count().get(),
+    ]);
+    return {
+      allTime: { orders: agg.data().n ?? 0, amount: agg.data().sum ?? 0 },
+      customers: users.data().count ?? 0,
+    };
+  } catch (e) {
+    console.warn("[admin] kul hisaab nahi mila:", e?.message);
+    return { allTime: null, customers: null };
+  }
+}
+
 /* ---------- Hisaab (India ka din) ---------- */
 function istDayStart(now = Date.now()) {
   const ist = now + 5.5 * 3600_000;
@@ -135,7 +158,7 @@ export function statsOf(orders, now = Date.now()) {
 /* ---------- Status badalna / payment pakka / note ----------
    action: verify · unverify · stage · note
    Galat cheez → { error } (route 422 banata hai) */
-const NEXT_OK = {
+export const NEXT_OK = {
   received: ["paid", "packed", "cancelled"],
   paid: ["received", "packed", "cancelled"],
   packed: ["paid", "courierpaid", "shipped", "cancelled"],

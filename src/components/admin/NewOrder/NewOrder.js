@@ -129,6 +129,10 @@ export default function NewOrder({ onCreated }) {
       onCreated?.(r.order);
       return;
     }
+    if (r.error === "demo_mode") {
+      toast.error(t(AD.err.demo_mode));
+      return;
+    }
     if (r.error === "bad_user") {
       setCust(null);
       toast.error(t(AD.err.bad_user));

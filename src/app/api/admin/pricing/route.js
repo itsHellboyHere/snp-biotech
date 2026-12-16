@@ -8,6 +8,7 @@ import { revalidateTag } from "next/cache";
 import { requireAdmin } from "@/lib/server/adminAuth";
 import { readPricing, checkPricing, savePricing } from "@/lib/server/adminPricing";
 import { forgetPricingCache } from "@/lib/server/pricingDb";
+import { isDemo } from "@/lib/server/adminDemo";
 import { json, fail, sameOrigin, readJson, guard } from "@/lib/server/http";
 
 export const GET = guard(async () => {
@@ -20,6 +21,7 @@ export const PUT = guard(async (request) => {
   if (!sameOrigin(request)) return fail("forbidden", 403);
   const { admin, res } = await requireAdmin();
   if (!admin) return res;
+  if (isDemo(request)) return fail("demo_mode", 409); // demo mein asli rate nahi badalte
   const { body, error } = await readJson(request, 60_000);
   if (error) return error;
   const c = checkPricing(body);

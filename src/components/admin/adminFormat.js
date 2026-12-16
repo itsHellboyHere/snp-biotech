@@ -3,6 +3,17 @@ export const money = (n) => "₹" + Number(n || 0).toLocaleString("en-IN", { max
 
 const LOC = { hi: "hi-IN", en: "en-IN" };
 
+// ₹5.25 लाख / ₹2.1 करोड़ — bade aankde chhote mein
+export function moneyShort(n, lang) {
+  const v = Number(n || 0);
+  const fix = (x) => (x >= 100 ? x.toFixed(0) : x >= 10 ? x.toFixed(1) : x.toFixed(2)).replace(/\.0+$/, "");
+  if (v >= 1e7) return `₹${fix(v / 1e7)} ${lang === "en" ? "Cr" : "करोड़"}`;
+  if (v >= 1e5) return `₹${fix(v / 1e5)} ${lang === "en" ? "L" : "लाख"}`;
+  return money(v);
+}
+
+export const count = (n) => Number(n || 0).toLocaleString("en-IN");
+
 export function when(ms, lang, now = Date.now()) {
   if (!ms) return "—";
   const d = Math.round((now - ms) / 1000);

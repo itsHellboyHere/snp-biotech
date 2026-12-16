@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ShieldAlert, LogIn } from "lucide-react";
+import { ShieldAlert, LogIn, FlaskConical } from "lucide-react";
 import { useLang } from "@/i18n/LangProvider";
 import { localize } from "@/i18n/config";
 import LocaleLink from "@/i18n/LocaleLink";
@@ -10,7 +10,7 @@ import { useSession } from "@/components/auth/sessionStore";
 import Spinner from "@/components/feedback/Spinner/Spinner";
 import ErrorState from "@/components/feedback/ErrorState/ErrorState";
 import { toastError } from "@/components/feedback/apiErrors";
-import { fetchAdminOrders } from "../adminApi";
+import { fetchAdminOrders, setAdminDemo } from "../adminApi";
 import { AD } from "../adminText";
 import AdminNav from "../AdminNav/AdminNav";
 import StatsGrid from "../StatsGrid/StatsGrid";
@@ -38,6 +38,8 @@ export default function AdminApp() {
   const params = useSearchParams();
   const tab = TABS.includes(params.get("tab")) ? params.get("tab") : "orders";
   const openId = params.get("o");
+  const demoParam = params.get("demo") === "1";
+  setAdminDemo(demoParam); // har API call ke saath ?demo=1 (server nakli data deta hai)
 
   const [data, setData] = useState(null); // { orders, stats, now }
   const [err, setErr] = useState(null);
@@ -55,7 +57,7 @@ export default function AdminApp() {
       loadingRef.current = false;
       setLoading(false);
       if (r.ok) {
-        setData({ orders: r.orders ?? [], stats: r.stats, now: r.now ?? Date.now() });
+        setData({ orders: r.orders ?? [], total: r.total ?? null, stats: r.stats, now: r.now ?? Date.now(), demo: Boolean(r.demo) });
         setErr(null);
       } else if (quiet) {
         if (r.error !== "offline") toastError(r, { id: "admin-refresh" });
@@ -80,7 +82,7 @@ export default function AdminApp() {
       clearInterval(tm);
       document.removeEventListener("visibilitychange", onVis);
     };
-  }, [isAdmin, load]);
+  }, [isAdmin, load, demoParam]);
 
   const setQuery = useCallback(
     (patch, { push = false } = {}) => {
@@ -175,6 +177,20 @@ export default function AdminApp() {
       />
 
       <main id="main" className={s.main}>
+        {data?.demo ? (
+          <div className={s.demo} role="note">
+            <FlaskConical size={20} aria-hidden="true" className={s.demoIcon} />
+            <span className={s.demoText}>
+              <b>{t(AD.demo.title)}</b>
+              <span>{t(AD.demo.sub)}</span>
+            </span>
+            {demoParam ? (
+              <button type="button" className={`${ui.btn} ${ui.ghost} ${ui.small}`} onClick={() => setQuery({ demo: null, o: null })}>
+                <span className={ui.btnLabel}>{t(AD.demo.off)}</span>
+              </button>
+            ) : null}
+          </div>
+        ) : null}
         {tab === "orders" ? (
           <div className={s.stack}>
             <StatsGrid stats={stats} loading={!data && !err} />
@@ -185,6 +201,7 @@ export default function AdminApp() {
             ) : (
               <OrdersBoard
                 orders={data?.orders}
+                total={data?.total}
                 now={data?.now}
                 loading={loading}
                 onRefresh={() => load()}

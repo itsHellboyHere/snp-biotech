@@ -23,7 +23,7 @@ const match = (o, f) => {
 
 const norm = (x) => String(x ?? "").toLowerCase();
 
-export default function OrdersBoard({ orders, now, loading, onRefresh, onOpen, activeId }) {
+export default function OrdersBoard({ orders, total, now, loading, onRefresh, onOpen, activeId }) {
   const { lang, t } = useLang();
   const [filter, setFilter] = useState("all");
   const [q, setQ] = useState("");
@@ -58,7 +58,11 @@ export default function OrdersBoard({ orders, now, loading, onRefresh, onOpen, a
           {t(AD.nav.orders)}
         </h2>
         <span className={`${ui.muted} ${s.shown}`}>
-          {orders ? AD.shown[lang](list.length, orders.length) : ""}
+          {orders
+            ? total && total > orders.length
+              ? `${AD.shown[lang](list.length, orders.length)} · ${AD.recent[lang](orders.length)}`
+              : AD.shown[lang](list.length, orders.length)
+            : ""}
         </span>
         <button type="button" className={`${ui.iconBtn} ${s.refresh}`} onClick={onRefresh} aria-label={t(AD.refresh)} disabled={loading}>
           <RefreshCw size={18} className={loading ? s.spin : ""} aria-hidden="true" />

@@ -117,6 +117,10 @@ export default function RatesEditor() {
       load();
       return;
     }
+    if (r.error === "demo_mode") {
+      toast.error(t(AD.err.demo_mode));
+      return;
+    }
     if (r.error === "invalid" && Array.isArray(r.bad)) {
       setBad(new Set(r.bad));
       toast.error(AD.r.bad[lang](r.bad.length));
