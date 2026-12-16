@@ -14,6 +14,7 @@ import { createAdminOrder } from "../adminApi";
 import { AD } from "../adminText";
 import { money, digitsOnly } from "../adminFormat";
 import PlantFinder from "../PlantFinder/PlantFinder";
+import CustomerPicker from "../CustomerPicker/CustomerPicker";
 import ui from "../adminUi/adminUi.module.css";
 import s from "./NewOrder.module.css";
 
@@ -35,6 +36,7 @@ export default function NewOrder({ onCreated }) {
   const [utr, setUtr] = useState("");
   const [busy, setBusy] = useState(false);
   const [plantErr, setPlantErr] = useState(false);
+  const [cust, setCust] = useState(null); // chuna purana grahak { uid|null, name, email, addresses, addrIdx }
   const refs = useRef({});
 
   const p = pricingNow();
@@ -65,7 +67,24 @@ export default function NewOrder({ onCreated }) {
     if (!v) setOrder((o) => o.filter((x) => x !== id));
   };
 
+  // Purana grahak chuna → form bharo (pata = chuna hua ya pehla). uid ho to order uske khaate mein.
+  const pickCustomer = (c, a, i = 0) => {
+    setCust({ ...c, addrIdx: a ? i : -1 });
+    setForm((f) => ({
+      ...f,
+      name: a?.name || c.name || f.name,
+      phone: a?.phone || c.phone || f.phone,
+      addr: a?.address?.line ?? f.addr,
+      city: a?.address?.city ?? f.city,
+      dist: a?.address?.dist ?? f.dist,
+      state: STATES.some((st) => st.hi === a?.address?.state) ? a.address.state : f.state,
+      pin: a?.address?.pin ?? f.pin,
+    }));
+    setErrors({});
+  };
+
   const reset = () => {
+    setCust(null);
     setForm(EMPTY_FORM);
     setErrors({});
     setQty(emptyQty());
@@ -101,12 +120,18 @@ export default function NewOrder({ onCreated }) {
       items: PLANTS.map((pl, i) => ({ plantId: pl.id, qty: qty[i] })).filter((x) => x.qty > 0),
       paid,
       utr,
+      uid: cust?.uid || undefined,
     });
     setBusy(false);
     if (r.ok) {
       toast.success(AD.n.done[lang](r.order.id));
       reset();
       onCreated?.(r.order);
+      return;
+    }
+    if (r.error === "bad_user") {
+      setCust(null);
+      toast.error(t(AD.err.bad_user));
       return;
     }
     if (r.error === "invalid" && r.errors) {
@@ -188,6 +213,7 @@ export default function NewOrder({ onCreated }) {
           {/* ---------- Grahak ---------- */}
           <section className={`${ui.card} ${ui.cardPad} ${s.sec}`}>
             <h2 className={ui.h2}>{t(AD.n.customer)}</h2>
+            <CustomerPicker picked={cust} onPick={pickCustomer} onClear={() => setCust(null)} />
             <div className={s.fields}>
               {field("name", t(AD.n.name), { input: { autoComplete: "off", maxLength: 60 } })}
               {field("phone", t(AD.n.phone), { input: { inputMode: "tel", autoComplete: "off" } })}

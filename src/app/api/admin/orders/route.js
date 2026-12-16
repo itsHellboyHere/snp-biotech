@@ -1,7 +1,8 @@
 // =========================================================
 // GET  /api/admin/orders        — naye 400 order (chhota roop) + hisaab  → { ok, orders, stats }
 // POST /api/admin/orders        — admin kisi ke liye order banaye (phone / dukaan pe aaya order)
-//   body: { name, phone, address{line, city, dist, state, pin}, note, items[{plantId, qty}], paid, utr }
+//   body: { name, phone, address{line, city, dist, state, pin}, note, items[{plantId, qty}], paid, utr, uid? }
+//   uid = purana login wala grahak (CustomerPicker se) — order uske account mein
 // Sirf admin (requireAdmin). Rate hamesha DB se — admin bhi total nahi bhejta.
 // =========================================================
 
@@ -33,7 +34,16 @@ export const POST = guard(async (request) => {
   const utr = typeof body.utr === "string" ? body.utr.replace(/\D/g, "").slice(0, 12) : "";
   if (utr && utr.length !== 12) return fail("bad_utr", 422);
 
-  const r = await createOrder({ uid: null, customer: v.data, items: body.items, lang: "hi", utr });
+  // Purana login wala grahak chuna → order uske account ("मेरे ऑर्डर") mein bhi
+  let uid = null;
+  if (typeof body.uid === "string" && body.uid) {
+    if (!/^[A-Za-z0-9_-]{6,128}$/.test(body.uid)) return fail("bad_user", 422);
+    const u = await db().collection("users").doc(body.uid).get();
+    if (!u.exists) return fail("bad_user", 422);
+    uid = body.uid;
+  }
+
+  const r = await createOrder({ uid, customer: v.data, items: body.items, lang: "hi", utr, byAdmin: true });
   if (r.error === "empty") return fail("empty", 422);
   if (r.error) return fail(r.error, 409);
 

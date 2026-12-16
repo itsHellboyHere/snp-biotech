@@ -72,7 +72,8 @@ export function validateCustomer(body) {
 const sameAddress = (x, y) =>
   x.phone === y.phone && x.address?.pin === y.address?.pin && x.address?.line === y.address?.line;
 
-export async function createOrder({ uid, customer, items, clientTotal, key, lang, id: wantId, utr, hasShot }) {
+// byAdmin: admin ne grahak ke liye banaya — grahak ka cart mat chhedo, history mein "admin"
+export async function createOrder({ uid, customer, items, clientTotal, key, lang, id: wantId, utr, hasShot, byAdmin = false }) {
   const pricing = await loadPricing({ maxAgeMs: 10_000 }); // DB ke rate — nahi mile to order NAHI (guard 503)
   const price = priceOrder(items, customer.address.pin, pricing);
   if (!price.count) return { error: "empty" };
@@ -135,7 +136,7 @@ export async function createOrder({ uid, customer, items, clientTotal, key, lang
         clientTotal: Number.isFinite(ct) ? ct : null,
         priceMismatch,
         status: "new",
-        history: [{ status: "new", at: now, by: uid ? "customer" : "guest" }],
+        history: [{ status: "new", at: now, by: byAdmin ? "admin" : uid ? "customer" : "guest" }],
         payment,
         courier: null,
         sheet: null,
@@ -147,7 +148,7 @@ export async function createOrder({ uid, customer, items, clientTotal, key, lang
       });
       if (keyRef) tx.create(keyRef, { orderId: id, expiresAt: Timestamp.fromMillis(Date.now() + 7 * 86_400_000) });
       if (uid) {
-        tx.delete(store.collection("carts").doc(uid)); // order ban gaya → server cart khaali
+        if (!byAdmin) tx.delete(store.collection("carts").doc(uid)); // order ban gaya → server cart khaali (admin ka order grahak ka cart nahi chhedta)
         const saved = { name: customer.name, phone: customer.phone, address: customer.address };
         const old = (userSnap?.data()?.addresses ?? []).filter((x) => !sameAddress(x, saved));
         tx.set(

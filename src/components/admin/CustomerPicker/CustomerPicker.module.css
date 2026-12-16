@@ -1,0 +1,236 @@
+.wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.search {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.inputWrap {
+  position: relative;
+  display: block;
+}
+
+.icon {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--a-faint);
+  pointer-events: none;
+}
+
+.input {
+  padding-left: 40px;
+  padding-right: 40px;
+  background: var(--a-hover);
+  border-color: transparent;
+}
+
+.input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.spin {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  margin-top: -8px;
+}
+
+.hint {
+  font-size: 0.75rem;
+  color: var(--a-faint);
+  line-height: 1.4;
+}
+
+/* ---------- Suggestion list ---------- */
+.list {
+  position: absolute;
+  top: 74px;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  max-height: 340px;
+  overflow-y: auto;
+  border: 1px solid var(--a-line-strong);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 18px 40px -20px rgba(10, 26, 18, 0.4);
+}
+
+.note {
+  padding: 14px 10px;
+  font-size: 0.875rem;
+  color: var(--a-muted);
+}
+
+.hit {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--a-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hitOn {
+  background: var(--a-hover);
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--forest-900);
+  color: var(--lime-400);
+  font-weight: 700;
+  font-size: 0.875rem;
+}
+
+.hitText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.hitName {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hitMeta {
+  font-size: 0.75rem;
+  color: var(--a-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hitTags {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.hitOrders {
+  font-size: 0.6875rem;
+  color: var(--a-faint);
+  white-space: nowrap;
+}
+
+/* ---------- Chuna hua ---------- */
+.picked {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 12px 14px;
+  border-radius: 14px;
+  background: var(--a-hover);
+  border: 1px solid var(--a-line);
+}
+
+.pickedLink {
+  background: #eef7e8;
+  border-color: rgba(47, 107, 31, 0.2);
+}
+
+.pickedIcon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--forest-700);
+  flex: none;
+}
+
+.pickedText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.8125rem;
+  color: var(--a-muted);
+  line-height: 1.4;
+}
+
+.pickedText b {
+  font-size: 0.9375rem;
+  color: var(--a-ink);
+}
+
+.addrs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.addrList {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+
+.addrList::-webkit-scrollbar {
+  display: none;
+}
+
+.addr {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 180px;
+  max-width: 240px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--a-line-strong);
+  background: #fff;
+  color: var(--a-ink);
+  font: inherit;
+  font-size: 0.8125rem;
+  text-align: left;
+  line-height: 1.35;
+  cursor: pointer;
+  flex: none;
+}
+
+.addr span {
+  color: var(--a-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.addrOn {
+  border-color: var(--forest-700);
+  box-shadow: 0 0 0 2px rgba(27, 58, 40, 0.14);
+}
