@@ -5,6 +5,7 @@ import { STATES } from "@/components/checkout/checkoutData";
 import { cleanPhone, digits } from "@/components/checkout/checkoutModel";
 import { db } from "./firebaseAdmin";
 import { priceOrder } from "./pricing";
+import { loadPricing } from "./pricingDb";
 
 // =========================================================
 // Orders — banana, padhna, guest order ko account se jodna
@@ -13,8 +14,15 @@ import { priceOrder } from "./pricing";
 //   uid|null, phone, name, address{line, city, dist, state, pin}, note, lang,
 //   items[{id, name, nameEn, qty, rate, amount}], count, bulk, plantsTotal, delivery{amount, zone, pending}, total,
 //   clientTotal, priceMismatch, status, history[{status, at, by}], payment, courier, claimHash, createdAt, updatedAt
+//   payment{utr, proof:"sheet"|null, at}, sheet{ok, at, error}, pricingVersion
 // orderKeys/{key} → { orderId } — double-tap / dheema net retry pe ek hi order
+//
+// Order number browser banata hai (UPI note + WhatsApp mein pehle hi dikh chuka hota hai) → wahi id.
+// Wahi id dobara aaye: phone same → wahi order (payment jaankari jud jaati hai) · phone alag → "id_taken"
 // =========================================================
+
+export const ORDER_ID_RE = /^SNP-\d{4}-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/;
+const UTR_RE = /^\d{12}$/;
 
 const ID_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // O/0, I/1 nahi
 const KEY_RE = /^[A-Za-z0-9_-]{16,64}$/;
@@ -64,9 +72,14 @@ export function validateCustomer(body) {
 const sameAddress = (x, y) =>
   x.phone === y.phone && x.address?.pin === y.address?.pin && x.address?.line === y.address?.line;
 
-export async function createOrder({ uid, customer, items, clientTotal, key, lang }) {
-  const price = priceOrder(items, customer.address.pin);
+export async function createOrder({ uid, customer, items, clientTotal, key, lang, id: wantId, utr, hasShot }) {
+  const pricing = await loadPricing({ maxAgeMs: 10_000 }); // DB ke rate — nahi mile to order NAHI (guard 503)
+  const price = priceOrder(items, customer.address.pin, pricing);
   if (!price.count) return { error: "empty" };
+  const payment =
+    (utr && UTR_RE.test(utr)) || hasShot
+      ? { utr: UTR_RE.test(utr ?? "") ? utr : null, proof: hasShot ? "sheet" : null, at: Timestamp.now() }
+      : null;
 
   const ct = Number(clientTotal);
   const priceMismatch = Number.isFinite(ct) && ct !== price.total;
@@ -74,8 +87,9 @@ export async function createOrder({ uid, customer, items, clientTotal, key, lang
   const store = db();
   const keyRef = KEY_RE.test(key ?? "") ? store.collection("orderKeys").doc(key) : null;
 
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const id = newOrderId();
+  const fixedId = ORDER_ID_RE.test(wantId ?? "") ? wantId : null;
+  for (let attempt = 0; attempt < (fixedId ? 1 : 3); attempt++) {
+    const id = fixedId ?? newOrderId();
     const orderRef = store.collection("orders").doc(id);
     let existingId = null;
     let collision = false;
@@ -89,6 +103,13 @@ export async function createOrder({ uid, customer, items, clientTotal, key, lang
       }
       const orderSnap = await tx.get(orderRef);
       if (orderSnap.exists) {
+        const old = orderSnap.data();
+        if (fixedId && old.phone === customer.phone) {
+          // Wahi order dobara (net gaya tha / screenshot baad mein) — sirf payment ki jaankari jodo
+          existingId = id;
+          if (payment) tx.update(orderRef, { payment: { ...(old.payment ?? {}), ...payment }, updatedAt: FieldValue.serverTimestamp() });
+          return;
+        }
         collision = true;
         return;
       }
@@ -115,8 +136,10 @@ export async function createOrder({ uid, customer, items, clientTotal, key, lang
         priceMismatch,
         status: "new",
         history: [{ status: "new", at: now, by: uid ? "customer" : "guest" }],
-        payment: null,
+        payment,
         courier: null,
+        sheet: null,
+        pricingVersion: price.pricingVersion,
         claimHash: claimToken ? sha(claimToken) : null,
         source: "web",
         createdAt: FieldValue.serverTimestamp(),
@@ -146,6 +169,7 @@ export async function createOrder({ uid, customer, items, clientTotal, key, lang
       }
       return { order: o, claimToken: token, duplicate: true };
     }
+    if (collision && fixedId) return { error: "id_taken" };
     if (!collision) {
       const snap = await orderRef.get();
       return { order: snap.data(), claimToken, duplicate: false };

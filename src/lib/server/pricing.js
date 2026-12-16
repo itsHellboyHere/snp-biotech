@@ -1,35 +1,37 @@
 import "server-only";
 import { PLANTS } from "@/components/checkout/checkoutData";
-import { totals, unitRate } from "@/components/checkout/checkoutModel";
 import { cleanItems } from "@/lib/shared/cartItems";
+import { unitRateWith } from "@/lib/shared/pricing";
 import { deliveryFor } from "@/lib/shared/delivery";
 
 // =========================================================
-// Asli hisaab SERVER pe. Browser ka bheja total kabhi nahi maante — sirf milate hain.
-// Rate rule wahi jo checkout mein: 25 se kam = retail, 25+ = thok (checkoutModel.unitRate).
+// Asli hisaab SERVER pe, DB ke rate se (pricing = loadPricing()). Browser ka total kabhi nahi maante — sirf milate hain.
+// 25 (bulkFrom) se kam = retail, 25+ = thok.
 // =========================================================
 
-export function priceOrder(rawItems, pin) {
-  const items = cleanItems(rawItems);
-  const qty = PLANTS.map(() => 0);
-  for (const it of items) {
-    const i = PLANTS.findIndex((p) => p.id === it.plantId);
-    if (i >= 0) qty[i] = it.qty;
-  }
-  const t = totals(qty);
+const SELL = PLANTS.filter((p) => !p.test && !p.fixed);
+
+export function priceOrder(rawItems, pin, pricing) {
+  const qty = new Map(cleanItems(rawItems).map((x) => [x.plantId, x.qty]));
+  const count = SELL.reduce((s, p) => s + (qty.get(p.id) ?? 0), 0);
+  const bulk = count >= pricing.bulkFrom;
   const lines = [];
-  PLANTS.forEach((p, i) => {
-    if (!qty[i]) return;
-    const rate = unitRate(p, t.bulkCount);
-    lines.push({ id: p.id, name: p.hi, nameEn: p.en, qty: qty[i], rate, amount: qty[i] * rate });
-  });
-  const delivery = deliveryFor(pin, t.count);
+  let sum = 0;
+  for (const p of SELL) {
+    const q = qty.get(p.id);
+    if (!q) continue;
+    const rate = unitRateWith(pricing.rates[p.id], bulk, pricing);
+    lines.push({ id: p.id, name: p.hi, nameEn: p.en, qty: q, rate, amount: q * rate });
+    sum += q * rate;
+  }
+  const delivery = deliveryFor(pin, count);
   return {
     lines,
-    count: t.count,
-    bulk: t.bulk,
-    plantsTotal: t.sum,
+    count,
+    bulk,
+    plantsTotal: sum,
     delivery,
-    total: t.sum + delivery.amount,
+    total: sum + delivery.amount,
+    pricingVersion: pricing.version,
   };
 }

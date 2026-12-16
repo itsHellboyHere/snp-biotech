@@ -29,6 +29,10 @@ const MSG = {
     hi: ["आज सर्वर पर बहुत भीड़ है", "थोड़ी देर बाद कोशिश करें या WhatsApp पर ऑर्डर भेजें।"],
     en: ["The server is very busy today", "Try later or send your order on WhatsApp."],
   },
+  pricing_missing: {
+    hi: ["रेट अभी सेट नहीं हैं", "कृपया WhatsApp या फ़ोन से ऑर्डर करें।"],
+    en: ["Prices aren't set up yet", "Please order on WhatsApp or call us."],
+  },
   server_error: {
     hi: ["सर्वर में दिक्कत आ गई", "हमें पता चल गया है — थोड़ी देर में फिर कोशिश करें।"],
     en: ["Something went wrong on our side", "Please try again in a moment."],

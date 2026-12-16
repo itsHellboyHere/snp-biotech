@@ -35,7 +35,8 @@ import {
   totals as calcTotals,
   validateForm,
 } from "../checkoutModel";
-import { fetchStatus, postToSheet } from "../checkoutApi";
+import { api } from "@/components/auth/authClient";
+import { errorText, RETRY } from "@/components/feedback/apiErrors";
 import CheckoutHero from "../CheckoutHero/CheckoutHero";
 import StepCard from "../StepCard/StepCard";
 import BulkMeter from "../BulkMeter/BulkMeter";
@@ -129,6 +130,7 @@ export default function Checkout() {
   const doneRef = useRef(false);
   const sentKeyRef = useRef("");
   const vtokRef = useRef("");
+  const logRef = useRef(null);
   const live = useRef({});
 
   const totals = useMemo(() => calcTotals(qty), [qty]);
@@ -143,91 +145,86 @@ export default function Checkout() {
     live.current = { order, form, utr, shot, qty, lang, sentBox, sent };
   });
 
-  /* ---------- Sheet ---------- */
+  /* ---------- Order → Firestore (ASLI) · Sheet ki copy server bhejta hai ---------- */
   const bodyOf = useCallback(() => {
     const L = live.current;
     return {
-      type: "order",
-      id: L.order.id,
+      id: L.order.id, // wahi number jo UPI note / WhatsApp mein gaya
+      items: PLANTS.map((p, i) => ({ plantId: p.id, qty: L.qty[i] || 0 })).filter((x) => x.qty > 0 && !PLANTS.find((p) => p.id === x.plantId)?.test),
       name: L.form.name.trim(),
       phone: cleanPhone(L.form.phone),
-      address: L.form.addr.trim(),
-      city: L.form.city.trim(),
-      district: L.form.dist.trim(),
-      state: L.form.state,
-      pin: digits(L.form.pin),
-      items: L.order.items.join("\n"),
-      total: L.order.total,
-      rateType: L.order.rateType,
-      utr: L.utr,
+      address: {
+        line: L.form.addr.trim(),
+        city: L.form.city.trim(),
+        dist: L.form.dist.trim(),
+        state: L.form.state,
+        pin: digits(L.form.pin),
+      },
       note: L.form.note.trim(),
+      clientTotal: L.order.total,
+      lang: L.lang,
+      utr: L.utr,
       shot: L.shot?.b64 ?? "",
       fax_ref: honeyRef.current?.value ?? "",
     };
   }, []);
 
-  const logOrder = useCallback(() => {
+  const logOrder = useCallback(async () => {
     const L = live.current;
-    if (!L.order || !CHECKOUT.sheetUrl) return;
+    if (!L.order) return;
     const key = `${L.order.id}|${L.utr}|${L.shot ? 1 : 0}|${hashForm(L.form)}`;
     if (sentKeyRef.current === key) return;
     sentKeyRef.current = key;
     const id = L.order.id;
-    const post = () => postToSheet(bodyOf());
-    post();
     const tok = `${key}|${Date.now()}`;
     vtokRef.current = tok;
     setSent("wait");
 
-    const verify = (n) => {
-      if (vtokRef.current !== tok) return;
-      const again = () => {
-        if (vtokRef.current !== tok) return;
-        if (n >= 5) {
-          setSent("fail");
-          sentKeyRef.current = ""; // dobara dabaane pe phir bheje
-          const L2 = live.current.lang;
-          toast.error(pick(CT.toast.failed, L2), {
-            description: pick(CT.toast.failedSub, L2),
-            duration: 12000,
-            action: {
-              label: pick(CT.toast.whatsapp, L2),
-              onClick: () => window.open(waLink(CT.status.askText[L2](id)), "_blank"),
-            },
-          });
-          return;
-        }
-        if (n === 2) post();
-        setTimeout(() => verify(n + 1), 4000);
-      };
-      fetchStatus(id)
-        .then((d) => {
-          if (vtokRef.current !== tok) return;
-          if (d && d.ok) {
-            setSent("ok");
-            doneRef.current = true;
-            clearSession(SESSION_KEY);
-            clearOrder(); // order Sheet mein pahunch gaya — "मेरी सूची" khaali, agla order naye se
-            const L2 = live.current.lang;
-            if (d.mismatch) {
-              // Sheet ne rakam galat paayi (Code.gs v2.1) — customer ko seedha batao, dobara pay na kare
-              toast.warning(pick(CT.toast.mismatch, L2), {
-                description: CT.toast.mismatchSub[L2](money(d.expected || 0)),
-                duration: Infinity,
-                action: {
-                  label: pick(CT.toast.whatsapp, L2),
-                  onClick: () => window.open(waLink(CT.status.askText[L2](id)), "_blank"),
-                },
-              });
-            } else {
-              toast.success(pick(CT.toast.saved, L2), { description: CT.toast.savedSub[L2](id) });
-            }
-          } else again();
-        })
-        .catch(again);
+    // Screenshot ke saath bada ho sakta hai, dheema net — 45s tak
+    const r = await api("/api/orders", { method: "POST", body: bodyOf(), timeout: 45_000 });
+    if (vtokRef.current !== tok) return;
+    const L2 = live.current.lang;
+    const askWa = {
+      label: pick(CT.toast.whatsapp, L2),
+      onClick: () => window.open(waLink(CT.status.askText[L2](id)), "_blank"),
     };
-    setTimeout(() => verify(0), 3000);
+
+    if (r.ok) {
+      setSent("ok");
+      doneRef.current = true;
+      clearSession(SESSION_KEY);
+      clearOrder(); // order DB mein pahunch gaya — "मेरी सूची" (aur login wale ka DB cart) khaali, agla order naye se
+      if (r.priceChanged && r.order) {
+        // DB ka rate is page ke rate se alag nikla (rate abhi-abhi badla) — seedha batao, dobara pay na kare
+        toast.warning(pick(CT.toast.mismatch, L2), {
+          description: CT.toast.mismatchSub[L2](money(r.order.total || 0)),
+          duration: Infinity,
+          action: askWa,
+        });
+      } else {
+        toast.success(pick(CT.toast.saved, L2), { description: CT.toast.savedSub[L2](id) });
+      }
+      return;
+    }
+
+    setSent("fail");
+    sentKeyRef.current = ""; // dobara dabaane pe phir bheje
+    if (r.error === "invalid") {
+      toast.error(pick(CT.pay.fixFirst, L2));
+      return;
+    }
+    const why = errorText(r.error, L2);
+    toast.error(pick(CT.toast.failed, L2), {
+      description: why.title + " — " + pick(CT.toast.failedSub, L2),
+      duration: 15000,
+      action: { label: RETRY[L2], onClick: () => logRef.current?.() },
+      cancel: askWa,
+    });
   }, [bodyOf]);
+  // toast ka "फिर कोशिश करें" isi se (function apne andar se khud ko nahi bula sakta)
+  useEffect(() => {
+    logRef.current = logOrder;
+  }, [logOrder]);
 
   // Page chhodte hi verify ka loop band
   useEffect(

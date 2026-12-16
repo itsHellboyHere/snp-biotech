@@ -9,6 +9,9 @@ import TabBar from "@/components/shop/TabBar/TabBar";
 import CartBar from "@/components/shop/CartBar/CartBar";
 import CartSync from "@/components/auth/CartSync/CartSync";
 import AppToaster from "@/components/providers/AppToaster/AppToaster";
+import RatesProvider from "@/components/providers/RatesProvider/RatesProvider";
+import { getDisplayPricing } from "@/lib/server/displayPricing";
+import { applyPricing } from "@/lib/shared/pricing";
 import { LangProvider } from "@/i18n/LangProvider";
 import { LOCALES, hasLocale } from "@/i18n/config";
 import { pageMetadata } from "@/i18n/seo";
@@ -72,14 +75,18 @@ export async function generateMetadata({ params }) {
     robots: {
       index: true,
       follow: true,
-      googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      },
     },
     // iPhone khud numbers / pate ko link na banaye (hum khud sahi links dete hain)
     formatDetection: { telephone: false, email: false, address: false },
     // Google Search Console: Vercel → Environment Variables mein GOOGLE_SITE_VERIFICATION
-    ...(process.env.GOOGLE_SITE_VERIFICATION
-      ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } }
-      : {}),
+    ...(process.env.GOOGLE_SITE_VERIFICATION ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } } : {}),
     // Local SEO — jagah ka sanket
     other: {
       "geo.region": "IN-UP",
@@ -101,22 +108,27 @@ export const viewport = {
 export default async function RootLayout({ children, params }) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
+  // Rate DB (Firestore config/pricing) se — har minute taaza. Server ke data mein bhi, browser ke bhi.
+  const pricing = await getDisplayPricing();
+  applyPricing(pricing);
 
   return (
     <html lang={lang} id="top" className={fontVariables}>
       <body>
         <LangProvider lang={lang}>
-          <SmoothScroll />
-          {/* Loader hata diya (Dec 2026): Google ka checker / dheema net — page ka asli text turant dikhe */}
-          {/* Naya shop (Dec 2026): header (search · pincode · cart) + categories, footer mein baaki pages */}
-          <ShopHeader />
-          {children}
-          <ShopFooter />
-          <CartBar />
-          <TabBar />
-          <CartSync />
-          {/* Customer ko chhote message (order save hua, galti, internet band…) */}
-          <AppToaster />
+          <RatesProvider pricing={pricing}>
+            <SmoothScroll />
+            {/* Loader hata diya (Dec 2026): Google ka checker / dheema net — page ka asli text turant dikhe */}
+            {/* Naya shop (Dec 2026): header (search · pincode · cart) + categories, footer mein baaki pages */}
+            <ShopHeader />
+            {children}
+            <ShopFooter />
+            <CartBar />
+            <TabBar />
+            <CartSync />
+            {/* Customer ko chhote message (order save hua, galti, internet band…) */}
+            <AppToaster />
+          </RatesProvider>
         </LangProvider>
       </body>
     </html>

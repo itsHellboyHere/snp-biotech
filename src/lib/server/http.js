@@ -56,6 +56,10 @@ export function guard(handler) {
         console.error("[api]", e.message);
         return fail("not_configured", 503);
       }
+      if (e?.name === "PricingMissingError") {
+        console.error("[api]", e.message);
+        return fail("pricing_missing", 503);
+      }
       const db = dbErrorCode(e);
       if (db) {
         console.error("[api] firestore", e.code, e.message);

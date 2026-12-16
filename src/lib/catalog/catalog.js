@@ -2,21 +2,21 @@
 // SHOP CATALOG — ek hi jagah se saare paudhe, rate aur search (browser + server dono)
 //
 //   Paudhe ki jaankari  → components/plants/plantsData.js  (naam, photo, kismein, mahine…)
-//   Rate                → components/checkout/checkoutData.js (r = 25+ thok rate)
+//   Rate                → Firestore config/pricing (DB = asli). applyPricing() unhe checkoutData mein bhar deta hai,
+//                         isliye yahan ke bulkRate/retail getter hamesha abhi ke (DB wale) rate dete hain.
 //   Dono judte hain checkoutData ke `site` se.
 //
 // Rate rule (checkout jaisa hi):
 //   25 se kam paudhe → retail = ceil(r × 1.30 / 5) × 5     · 25 ya zyada → thok = r
 // Rate nahi (gulmohar, nashpati) → sellable:false → card pe "रेट पूछें" (WhatsApp)
 //
-// Aage: Firestore `products` collection (admin panel se rate/stock) — tab yahi shape server se aayegi.
 // =========================================================
 
 import { PLANTS, CATEGORIES, normalize, getVariety, monthsText } from "@/components/plants/plantsModel";
 import { PLANTS as RATES, CHECKOUT, POPULAR } from "@/components/checkout/checkoutData";
 import { totals as checkoutTotals, emptyQty } from "@/components/checkout/checkoutModel";
 
-export const BULK_FROM = CHECKOUT.bulkFrom; // 25
+export const bulkFrom = () => CHECKOUT.bulkFrom; // 25 (DB se)
 export const retailOf = (r) => Math.ceil((r * (1 + CHECKOUT.smallPct / 100)) / 5) * 5;
 
 const rateBySite = new Map(RATES.filter((p) => !p.test && p.site).map((p) => [p.site, p]));
@@ -27,8 +27,13 @@ export const PRODUCTS = Object.freeze(
     return Object.freeze({
       ...p,
       checkoutId: rate?.id ?? null,
-      bulkRate: rate?.r ?? null,
-      retail: rate ? retailOf(rate.r) : null,
+      // getter — DB ka rate badle (applyPricing) to yahan bhi turant
+      get bulkRate() {
+        return rate?.r ?? null;
+      },
+      get retail() {
+        return rate ? retailOf(rate.r) : null;
+      },
       sellable: Boolean(rate),
       href: `/plants/${p.id}`,
     });
@@ -107,7 +112,7 @@ export function cartSummary(items) {
     unpriced,
     total: t.sum,
     bulk: t.bulk,
-    toBulk: t.bulk ? 0 : Math.max(0, BULK_FROM - count),
+    toBulk: t.bulk ? 0 : Math.max(0, CHECKOUT.bulkFrom - count),
     // 25 pure hone pe kitna bachega (abhi ke paudhon pe)
     bulkSaving: t.bulk ? 0 : t.sum - bulkSum,
   };
@@ -115,6 +120,6 @@ export function cartSummary(items) {
 
 // Ek paudhe ka rate, cart ki kul ginti ke hisaab se
 export const unitFor = (product, cartCount) =>
-  !product?.sellable ? null : cartCount >= BULK_FROM ? product.bulkRate : product.retail;
+  !product?.sellable ? null : cartCount >= CHECKOUT.bulkFrom ? product.bulkRate : product.retail;
 
 export const money = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");

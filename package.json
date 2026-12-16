@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "media:upload": "node scripts/cloudinary-upload.mjs",
-    "firebase:check": "node scripts/firebase-check.mjs"
+    "firebase:check": "node scripts/firebase-check.mjs",
+    "db:seed-pricing": "node scripts/seed-pricing.mjs"
   },
   "dependencies": {
     "firebase": "^13.5.1",

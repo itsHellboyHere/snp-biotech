@@ -6,7 +6,9 @@ import ProductRail from "@/components/shop/ProductRail/ProductRail";
 import ProductSkeleton from "@/components/shop/ProductSkeleton/ProductSkeleton";
 import JsonLd from "@/components/seo/JsonLd";
 import { breadcrumbJsonLd } from "@/components/seo/schema";
-import { PRODUCTS, getProduct } from "@/lib/catalog/catalog";
+import { PRODUCTS, getProduct, bulkFrom } from "@/lib/catalog/catalog";
+import { getDisplayPricing } from "@/lib/server/displayPricing";
+import { applyPricing } from "@/lib/shared/pricing";
 import { pageMetadata } from "@/i18n/seo";
 import { localize, tr } from "@/i18n/config";
 import { site } from "@/lib/site";
@@ -22,8 +24,8 @@ function describe(p, lang) {
   const name = tr(p.name, lang);
   const price = p.sellable
     ? lang === "en"
-      ? `₹${p.retail} per plant, ₹${p.bulkRate} for 25+.`
-      : `₹${p.retail} प्रति पौधा, 25+ पर ₹${p.bulkRate}।`
+      ? `₹${p.retail} per plant, ₹${p.bulkRate} for ${bulkFrom()}+.`
+      : `₹${p.retail} प्रति पौधा, ${bulkFrom()}+ पर ₹${p.bulkRate}।`
     : "";
   const line = p.line ? tr(p.line, lang) : "";
   return lang === "en"
@@ -35,6 +37,7 @@ export async function generateMetadata({ params }) {
   const { lang, id } = await params;
   const p = getProduct(id);
   if (!p) return {};
+  applyPricing(await getDisplayPricing()); // description mein DB wala rate
   const name = tr(p.name, lang);
   const other = p.name[lang === "en" ? "hi" : "en"];
   const meta = pageMetadata(lang, p.href, {
@@ -63,6 +66,7 @@ async function ProductBody({ params }) {
   const lang = await rootLang();
   const p = getProduct(id);
   if (!p) notFound();
+  applyPricing(await getDisplayPricing()); // JSON-LD (Google) mein DB wala rate
 
   const url = `${site.url}${localize(lang, p.href)}`;
   const jsonLd = [
