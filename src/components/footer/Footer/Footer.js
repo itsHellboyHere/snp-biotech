@@ -153,6 +153,10 @@ export default function Footer() {
         <p className={styles.copy}>
           © {site.established}–{YEAR} SNP Biotech. {t(FOOTER.rights)}{" "}
           <span className={styles.credit}>
+            <LocaleLink href="/privacy">{t(FOOTER.privacy)}</LocaleLink>
+          </span>
+          {" · "}
+          <span className={styles.credit}>
             {t(FOOTER.madeBy)}{" "}
             <a href="https://creatormonk.in" target="_blank" rel="noopener" lang="en">
               CreatorMonk

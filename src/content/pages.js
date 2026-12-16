@@ -71,4 +71,14 @@ export const PAGES = {
       },
     },
   },
+  privacy: {
+    path: "/privacy",
+    meta: {
+      title: { hi: "गोपनीयता नीति — SNP Biotech", en: "Privacy Policy — SNP Biotech" },
+      description: {
+        hi: "SNP Biotech आपकी कौन-सी जानकारी लेती है, क्यों, किसे देती है, कब तक रखती है — और आप उसे कैसे देख, बदल या हटवा सकते हैं।",
+        en: "What information SNP Biotech collects, why, who it is shared with, how long it is kept — and how you can see, correct or delete it.",
+      },
+    },
+  },
 };

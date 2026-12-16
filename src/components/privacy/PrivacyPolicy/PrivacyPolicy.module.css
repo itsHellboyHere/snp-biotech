@@ -1,0 +1,103 @@
+/* Privacy policy — padhne layak: ek column, 17–18px text, achhi line-height */
+
+.doc {
+  max-width: 720px;
+  margin-inline: auto;
+  color: var(--forest-900);
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-bottom: var(--space-8);
+  border-bottom: 1px solid var(--line);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-h1);
+  line-height: 1.2;
+}
+:lang(hi) .title {
+  line-height: 1.35;
+}
+
+.updated {
+  font-size: var(--fs-small);
+  color: var(--stone-700);
+}
+
+.intro {
+  font-size: var(--fs-lead);
+  line-height: 1.65;
+  color: var(--stone-700);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-block: var(--space-8) 0;
+  scroll-margin-top: 96px;
+}
+
+.h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-h3);
+  line-height: 1.4;
+}
+
+.p,
+.list {
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+
+.strong {
+  font-weight: 600;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-left: 1.25em;
+  list-style: disc;
+}
+.list li::marker {
+  color: var(--leaf-500);
+}
+
+.contact {
+  margin-top: var(--space-8);
+  padding: var(--space-6);
+  border-radius: var(--radius-md);
+  background: var(--ivory-100);
+}
+
+.dl {
+  display: grid;
+  gap: var(--space-3);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+.dl dt {
+  font-size: var(--fs-small);
+  color: var(--stone-700);
+}
+.dl dd {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.dl a {
+  color: var(--forest-700);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.dl a:focus-visible {
+  outline: 3px solid var(--mango-400);
+  outline-offset: 2px;
+}

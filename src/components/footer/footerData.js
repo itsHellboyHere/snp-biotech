@@ -45,6 +45,7 @@ export const FOOTER = {
   },
 
   rights: { hi: "सर्वाधिकार सुरक्षित।", en: "All rights reserved." },
+  privacy: { hi: "गोपनीयता नीति", en: "Privacy Policy" },
   madeBy: { hi: "वेबसाइट:", en: "Website by" },
   toTop: { hi: "ऊपर जाएँ", en: "Back to top" },
 };
