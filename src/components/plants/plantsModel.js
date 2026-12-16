@@ -81,6 +81,8 @@ function cleanPlant(raw, index, catIds, seenIds) {
     name,
     aka,
     line: text(raw.line),
+    // paudhe ka size (rate list se) — { hi: "1.5–2 फ़ुट", en: "1.5–2 ft" } · na ho to null
+    size: isText(raw.size) ? text(raw.size) : null,
     shot: shot ?? tree,
     tree: tree ?? shot,
     realPhotos: Object.freeze((Array.isArray(raw.realPhotos) ? raw.realPhotos : []).map(path).filter(Boolean)),

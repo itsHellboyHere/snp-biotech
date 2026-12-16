@@ -68,3 +68,10 @@
   .gallery { position: sticky; top: 140px; }
   .card { padding: 20px; }
 }
+
+.varPrice {
+  font-family: var(--font-sans-en);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  color: var(--forest-700);
+}

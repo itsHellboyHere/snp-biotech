@@ -52,6 +52,7 @@ export const CATEGORY_ALIASES = { more: "fruit", fruits: "fruit", lemon: "citrus
 export const PLANTS = [
   {
     id: "mango",
+    size: { hi: "2–3 फ़ुट", en: "2–3 ft" },
     category: "fruit",
     name: { hi: "आम", en: "Mango" },
     aka: ["aam", "am", "mango", "dasheri", "dussehri", "langra", "chausa", "amrapali"],
@@ -92,13 +93,18 @@ export const PLANTS = [
         note: { hi: "छोटा पेड़, गहरा नारंगी गूदा — घर के लिए भी", en: "Compact tree, deep orange flesh — great for homes" },
         img: "/plants/mango-amrapali.webp",
       },
+      {
+        id: "miyazaki",
+        name: { hi: "मियाज़ाकी", en: "Miyazaki" },
+        // TODO(photo): public/plants/varieties/mango-miyazaki.webp aate hi → img: "/plants/varieties/mango-miyazaki.webp",
+      },
     ],
   },
   {
     id: "guava",
     category: "fruit",
     name: { hi: "अमरूद", en: "Guava" },
-    aka: ["amrud", "amrood", "amarood", "guava", "taiwan", "safeda", "lalit", "pink"],
+    aka: ["amrud", "amrood", "amarood", "guava", "taiwan", "pink", "golden", "red diamond", "red king", "black diamond", "barf khana", "hisar", "safeda"],
     line: {
       hi: "जल्दी फल देने वाला, घर और बाग़ दोनों के लिए।",
       en: "Quick to bear fruit — for homes and orchards alike.",
@@ -111,6 +117,11 @@ export const PLANTS = [
     months: [1, 2, 6, 7, 8],
     harvest: [10, 11, 0],
     spacing: [6, 6],
+    size: { hi: "1.5–2 फ़ुट", en: "1.5–2 ft" },
+    // Rate list (Dec 2026) ki 7 kismein — har kism ka apna rate (rateList.js)
+    // TODO(photo): Muse se banwa ke public/plants/varieties/ mein daalo, phir kism mein img jodo:
+    //   guava-golden-8 · guava-red-diamond · guava-red-king · guava-black-diamond · guava-barf-khana · guava-hisar-safeda (.webp, 1:1)
+    //   Tab tak amrud ki apni photo dikhti hai.
     varieties: [
       {
         id: "taiwan-pink",
@@ -118,22 +129,17 @@ export const PLANTS = [
         note: { hi: "अंदर से गुलाबी, स्वाद में मीठा", en: "Pink inside, sweet to taste" },
         img: "/plants/guava-taiwan.webp",
       },
-      {
-        id: "allahabad-safeda",
-        name: { hi: "इलाहाबादी सफ़ेदा", en: "Allahabad Safeda" },
-        note: { hi: "सफ़ेद गूदा — UP की पुरानी पहचान", en: "White flesh — a UP classic" },
-        img: "/plants/guava-safeda.webp",
-      },
-      {
-        id: "lalit",
-        name: { hi: "ललित", en: "Lalit" },
-        note: { hi: "केसरिया छिलका, गुलाबी गूदा", en: "Saffron skin, pink flesh" },
-        img: "/plants/guava-lalit.webp",
-      },
+      { id: "golden-8", name: { hi: "गोल्डन 8", en: "Golden 8" } },
+      { id: "red-diamond", name: { hi: "रेड डायमंड", en: "Red Diamond" } },
+      { id: "red-king", name: { hi: "रेड किंग", en: "Red King" } },
+      { id: "black-diamond", name: { hi: "ब्लैक डायमंड", en: "Black Diamond" } },
+      { id: "barf-khana", name: { hi: "बर्फ़ ख़ाना", en: "Barf Khana" } },
+      { id: "hisar-safeda", name: { hi: "हिसार सफ़ेदा", en: "Hisar Safeda" } },
     ],
   },
   {
     id: "litchi",
+    size: { hi: "1.5–2.5 फ़ुट", en: "1.5–2.5 ft" },
     category: "fruit",
     name: { hi: "लीची", en: "Litchi" },
     aka: ["lichi", "litchi", "lychee", "shahi"],
@@ -152,6 +158,7 @@ export const PLANTS = [
   },
   {
     id: "chikoo",
+    size: { hi: "1–2 फ़ुट", en: "1–2 ft" },
     category: "fruit",
     name: { hi: "चीकू", en: "Chikoo" },
     aka: ["chiku", "chikoo", "sapota", "sapodilla", "kalipatti"],
@@ -171,6 +178,7 @@ export const PLANTS = [
   },
   {
     id: "kinnow",
+    size: { hi: "2–3 फ़ुट", en: "2–3 ft" },
     category: "citrus",
     name: { hi: "किन्नू", en: "Kinnow" },
     aka: ["kinnu", "kinnow", "kino", "santra", "mandarin", "orange"],
@@ -186,6 +194,7 @@ export const PLANTS = [
   },
   {
     id: "mosambi",
+    size: { hi: "2–3 फ़ुट", en: "2–3 ft" },
     category: "citrus",
     name: { hi: "मौसमी", en: "Mosambi" },
     aka: ["mosambi", "mausami", "musambi", "sweet lime", "sweet lemon"],
@@ -202,8 +211,8 @@ export const PLANTS = [
   {
     id: "lemon",
     category: "citrus",
-    name: { hi: "कागज़ी नींबू", en: "Kagzi Lemon" },
-    aka: ["nimbu", "neembu", "nimboo", "lemon", "lime", "kagzi", "kagji"],
+    name: { hi: "नींबू", en: "Lemon" },
+    aka: ["nimbu", "neembu", "nimboo", "lemon", "lime", "kagzi", "kagji", "sharbati", "balaji", "kumbhkar", "pant"],
     line: { hi: "पतला छिलका, ख़ूब रस — साल भर काम का।", en: "Thin skin, lots of juice — useful all year." },
     // Client ki asli nursery photos (scripts/build-real-photos.py)
     shot: "/plants/real/lemon-1.webp",
@@ -213,6 +222,15 @@ export const PLANTS = [
     months: [1, 2, 6, 7, 8],
     harvest: [6, 7, 8, 9],
     spacing: [6, 6],
+    // Rate list: 5 kismein, sab ek rate
+    // TODO(photo): public/plants/varieties/lemon-sahi-sarbati · lemon-balaji · lemon-kumbhkar · lemon-pant-1 (.webp, 1:1) → img jodo
+    varieties: [
+      { id: "kagzi", name: { hi: "कागज़ी नींबू", en: "Kagzi Nimbu" }, img: "/plants/real/lemon-1.webp" },
+      { id: "sahi-sarbati", name: { hi: "साही शरबती", en: "Sahi Sarbati" } },
+      { id: "balaji", name: { hi: "बालाजी नींबू", en: "Balaji Nimbu" } },
+      { id: "kumbhkar", name: { hi: "कुंभकार नींबू", en: "Kumbhkar Nimbu" } },
+      { id: "pant-lemon-1", name: { hi: "पंत लेमन 1", en: "Pant Lemon 1" } },
+    ],
   },
   {
     id: "pear",
@@ -229,6 +247,7 @@ export const PLANTS = [
   },
   {
     id: "amla",
+    size: { hi: "2–2.5 फ़ुट", en: "2–2.5 ft" },
     category: "fruit",
     name: { hi: "आँवला", en: "Amla" },
     aka: ["amla", "aonla", "anwla", "awla", "gooseberry", "indian gooseberry"],
@@ -246,6 +265,7 @@ export const PLANTS = [
   },
   {
     id: "teak",
+    size: { hi: "1–2 फ़ुट", en: "1–2 ft" },
     category: "timber",
     name: { hi: "सागवान", en: "Teak" },
     aka: ["sagwan", "sagon", "sagaun", "teak", "timber"],
@@ -259,6 +279,7 @@ export const PLANTS = [
   },
   {
     id: "neem",
+    size: { hi: "2–3 फ़ुट", en: "2–3 ft" },
     category: "shade",
     name: { hi: "नीम", en: "Neem" },
     aka: ["neem", "nim", "margosa"],
@@ -304,6 +325,7 @@ export const PLANTS = [
   },
   {
     id: "pomegranate",
+    size: { hi: "2–2.5 फ़ुट", en: "2–2.5 ft" },
     category: "fruit",
     name: { hi: "अनार", en: "Pomegranate" },
     aka: ["anar", "anaar", "pomegranate"],
@@ -312,6 +334,7 @@ export const PLANTS = [
   },
   {
     id: "fig",
+    size: { hi: "1–2 फ़ुट", en: "1–2 ft" },
     category: "fruit",
     name: { hi: "अंजीर", en: "Fig" },
     aka: ["anjeer", "anjir", "fig"],
@@ -320,6 +343,7 @@ export const PLANTS = [
   },
   {
     id: "avocado",
+    size: { hi: "2–4 फ़ुट", en: "2–4 ft" },
     category: "fruit",
     name: { hi: "एवोकाडो", en: "Avocado" },
     aka: ["avocado", "makhanphal"],
@@ -328,6 +352,7 @@ export const PLANTS = [
   },
   {
     id: "eucalyptus",
+    size: { hi: "1 फ़ुट", en: "1 ft" },
     category: "timber",
     name: { hi: "यूकेलिप्टस", en: "Eucalyptus" },
     aka: ["eucalyptus", "safeda", "safeda ped", "nilgiri"],
@@ -336,6 +361,7 @@ export const PLANTS = [
   },
   {
     id: "poplar",
+    size: { hi: "12 फ़ुट", en: "12 ft" },
     category: "timber",
     name: { hi: "पॉपलर", en: "Poplar" },
     aka: ["poplar", "popular"],
@@ -344,6 +370,7 @@ export const PLANTS = [
   },
   {
     id: "mahogany",
+    size: { hi: "2–4 फ़ुट", en: "2–4 ft" },
     category: "timber",
     name: { hi: "महोगनी", en: "Mahogany" },
     aka: ["mahogany", "mahogni"],
@@ -352,6 +379,7 @@ export const PLANTS = [
   },
   {
     id: "sandalwood",
+    size: { hi: "1 फ़ुट", en: "1 ft" },
     category: "timber",
     name: { hi: "चंदन", en: "Sandalwood" },
     aka: ["chandan", "sandalwood", "sandal"],
@@ -360,6 +388,7 @@ export const PLANTS = [
   },
   {
     id: "toon",
+    size: { hi: "2–3 फ़ुट", en: "2–3 ft" },
     category: "timber",
     name: { hi: "तून", en: "Toon" },
     aka: ["toon", "tun", "toona"],
@@ -368,10 +397,23 @@ export const PLANTS = [
   },
   {
     id: "shisham",
+    size: { hi: "2–3 फ़ुट", en: "2–3 ft" },
     category: "timber",
     name: { hi: "शीशम", en: "Shisham" },
     aka: ["shisham", "sheesham", "sisu", "sissoo"],
     shot: "/plants/checkout/shisham.webp",
     grafted: false,
+  },
+  // Rate list (Dec 2026) ki size table mein — rate abhi nahi (site pe "रेट पूछें")
+  {
+    id: "rudraksh",
+    category: "shade",
+    size: { hi: "1–3 फ़ुट", en: "1–3 ft" },
+    name: { hi: "रुद्राक्ष", en: "Rudraksh" },
+    aka: ["rudraksh", "rudraksha", "rudrax", "rudraaksh"],
+    shot: "/plants/checkout/rudraksh.webp",
+    grafted: false,
+    // TODO(photo): public/plants/checkout/rudraksh.webp (Muse, 1:1) aate hi ye line hatao — tab tak site pe chhupa
+    show: false,
   },
 ];

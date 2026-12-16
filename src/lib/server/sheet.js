@@ -9,6 +9,17 @@ import { CHECKOUT } from "@/components/checkout/checkoutData";
 
 const money = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
 
+function deliveryLines(d) {
+  if (!d) return [];
+  const out = [];
+  if (d.fruit?.n) out.push(`डिलीवरी — फल वाले ${d.fruit.n} पौधे = ${money(d.fruit.amount)}`);
+  if (d.other?.n)
+    out.push(
+      `डिलीवरी — अन्य ${d.other.n} पौधे = ${d.other.amount == null ? "क्रेट से, पैकिंग के बाद" : money(d.other.amount)}`,
+    );
+  return out;
+}
+
 export function sheetBody(order, { utr = "", shot = "" } = {}) {
   return {
     type: "order",
@@ -20,7 +31,10 @@ export function sheetBody(order, { utr = "", shot = "" } = {}) {
     district: order.address.dist,
     state: order.address.state,
     pin: order.address.pin,
-    items: order.items.map((l) => `${l.name} (${l.nameEn}) × ${l.qty} = ${money(l.amount)}`).join("\n"),
+    items: [
+      ...order.items.map((l) => `${l.name} (${l.nameEn}) × ${l.qty} = ${money(l.amount)}`),
+      ...deliveryLines(order.delivery),
+    ].join("\n"),
     total: order.total,
     rateType: order.bulk ? "बल्क" : "छोटा",
     utr,

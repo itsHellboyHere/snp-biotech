@@ -8,7 +8,8 @@ import { toast } from "sonner";
 import { useLang } from "@/i18n/LangProvider";
 import { localize } from "@/i18n/config";
 import LocaleLink from "@/i18n/LocaleLink";
-import { getProduct, money, monthsText, cartSummary } from "@/lib/catalog/catalog";
+import { getProduct, money, monthsText, cartSummary, priceOf, bulkFrom } from "@/lib/catalog/catalog";
+import { pricingNow, isFruitDelivery } from "@/lib/shared/pricing";
 import { useOrder, setQty, qtyOf } from "@/components/plants/orderStore";
 import { copyText } from "@/components/checkout/checkoutModel";
 import AddToCart from "../AddToCart/AddToCart";
@@ -31,6 +32,21 @@ export default function ProductView({ id }) {
   const shown = photos[Math.min(photo, photos.length - 1)];
 
   const inCart = qtyOf(items, p.id, variety);
+  // Is kism ka rate (amrud: har kism alag · aam: Miyazaki alag) — { w, r } | null
+  const rt = p.sellable ? priceOf(p, variety) : null;
+  const per = p.unit === "crate" ? t(ST.perCrate)(p.per) : t(ST.perPlant);
+  const n25 = bulkFrom();
+  const dl = pricingNow().delivery;
+  const delLine = isFruitDelivery(p.id)
+    ? t(ST.delFruitLine)(dl.fruit.perPlant)
+    : t(ST.delOtherLine)(
+        Object.entries(dl.other.slab)
+          .filter(([k]) => ["2", "3", "5", "10", "25", "50"].includes(k))
+          .map(([k, a]) => `${k === "2" ? "1–2" : k}: ₹${a}`)
+          .join(" · "),
+        dl.other.perPlant,
+        dl.other.autoMax,
+      );
   const sum = cartSummary(items);
   const otherName = lang === "en" ? p.name.hi : p.name.en;
 
@@ -63,6 +79,7 @@ export default function ProductView({ id }) {
     p.spacing ? [ST.facts.spacing, `${p.spacing[0]} × ${p.spacing[1]} ${lang === "en" ? "m" : "मीटर"}`] : null,
     p.perAcre ? [ST.facts.perAcre, t(ST.approx)(p.perAcre)] : null,
     p.grafted ? [ST.facts.type, t(ST.graftedYes)] : null,
+    p.size ? [ST.size, t(p.size)] : null,
   ].filter(Boolean);
 
   return (
@@ -129,29 +146,37 @@ export default function ProductView({ id }) {
               <span lang={lang === "en" ? "hi" : "en"}>{v ? `${lang === "en" ? v.name.hi : v.name.en} ` : ""}{otherName}</span>
             </p>
 
-            {p.sellable ? (
+            {rt ? (
               <>
                 <p className={s.price}>
-                  {money(p.retail)} <span className={s.per}>{t(ST.perPlant)}</span>
+                  {money(rt.r)} <span className={s.per}>{per}</span>
                 </p>
+                {p.size ? (
+                  <p className={s.mix}>
+                    {t(ST.size)}: {t(p.size)}
+                    {p.unit === "crate" ? ` · ${t(ST.crateOnly)(p.per)}` : ""}
+                  </p>
+                ) : null}
                 <div className={s.rates}>
                   <div className={s.rate}>
-                    <span>{t(ST.rateTable)[0]}</span>
+                    <span>{t(ST.rateTable)(n25)[0]}</span>
                     <strong>
-                      {money(p.retail)} {t(ST.perPlant)}
+                      {money(rt.r)} {per}
                     </strong>
                   </div>
                   <div className={`${s.rate} ${s.rateBulk}`}>
-                    <span>{t(ST.rateTable)[1]}</span>
+                    <span>{t(ST.rateTable)(n25)[1]}</span>
                     <strong>
-                      {money(p.bulkRate)} {t(ST.perPlant)}
+                      {money(rt.w)} {per}
                     </strong>
                   </div>
                 </div>
-                <p className={s.mix}>{t(ST.mixNote)}</p>
+                <p className={s.mix}>{p.unit === "crate" ? t(ST.crateOnly)(p.per) : t(ST.mixNote)(n25)}</p>
               </>
             ) : (
-              <p className={s.askLine}>{t(ST.askRateLine)}</p>
+              <p className={s.askLine}>
+                {t(p.special ? ST.specialLine : p.off ? ST.offlineLine : p.varietyOnly ? ST.chooseVarietyLine : ST.askRateLine)}
+              </p>
             )}
           </div>
 
@@ -170,6 +195,11 @@ export default function ProductView({ id }) {
                   >
                     <Image src={x.img || p.shot} alt="" width={88} height={88} className={s.varImg} />
                     <span className={s.varName}>{t(x.name)}</span>
+                    {p.priceFrom && priceOf(p, x.id) ? (
+                      <span className={s.varPrice} lang="en">
+                        {money(priceOf(p, x.id).r)}
+                      </span>
+                    ) : null}
                     {x.id === variety ? <Check size={16} strokeWidth={3} aria-hidden="true" className={s.tick} /> : null}
                   </button>
                 ))}
@@ -187,7 +217,7 @@ export default function ProductView({ id }) {
                 <div className={s.qtyTools}>
                   <AddToCart product={p} variety={variety} size="lg" className={s.addBig} />
                   <div className={s.quick}>
-                    {[10, 25, 50].map((n) => (
+                    {(p.unit === "crate" ? [1, 2, 5] : [10, 25, 50]).map((n) => (
                       <button key={n} type="button" className={s.q} onClick={() => quick(n)}>
                         {n}
                       </button>
@@ -219,7 +249,7 @@ export default function ProductView({ id }) {
                 <PincodeButton compact align="right" />
               </span>
             </div>
-            <p className={s.mix}>{t(ST.deliveryNote)}</p>
+            <p className={s.mix}>{delLine}</p>
           </div>
 
           {facts.length ? (

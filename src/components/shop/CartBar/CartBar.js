@@ -28,7 +28,7 @@ export default function CartBar() {
       <LocaleLink href="/cart" className={s.bar}>
         <span className={s.left}>
           <span className={s.count}>{t(ST.cartBar)(sum.count + sum.unpriced)}</span>
-          <span className={s.total}>{money(sum.total)}</span>
+          <span className={s.total}>{money(sum.grand)}</span>
         </span>
         <span className={s.cta}>
           <span className={s.lbl}>{t(ST.viewCart)}</span>

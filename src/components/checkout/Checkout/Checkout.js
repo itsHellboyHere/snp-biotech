@@ -10,7 +10,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import LocaleLink from "@/i18n/LocaleLink";
 import { getPlant } from "@/components/plants/plantsModel";
-import { CHECKOUT, PLANTS, SESSION_KEY, TEST_KEY } from "../checkoutData";
+import { CHECKOUT, PLANTS, SESSION_KEY, TEST_KEY, RATE_LIST_PLANTS, skuFor } from "../checkoutData";
 import { CT } from "../checkoutText";
 import {
   EMPTY_FORM,
@@ -344,12 +344,16 @@ export default function Checkout() {
     touchedRef.current = true;
     const q = emptyQty();
     const missing = [];
+    const needVar = [];
     for (const it of listItems) {
-      const i = PLANTS.findIndex((p) => p.site === it.id);
+      // (paudha, kism) → SKU · amrud bina kism / band / special → "WhatsApp पर पूछें" wali list
+      const sku = skuFor(it.id, it.variety);
+      const i = sku ? PLANTS.indexOf(sku) : -1;
       if (i >= 0) q[i] = clampQty(q[i] + it.qty);
       else {
         const p = getPlant(it.id);
-        if (p) missing.push(p.name[lang] ?? p.name.hi);
+        // amrud bina kism → "किस्म चुनें" (online milta hai) · baaki (kela, poplar…) → WhatsApp
+        if (p) (RATE_LIST_PLANTS[it.id]?.varietyOnly && !it.variety ? needVar : missing).push(p.name[lang] ?? p.name.hi);
       }
     }
     if (countOf(q) > 0) {
@@ -372,7 +376,7 @@ export default function Checkout() {
       }
     }
     if (listNote?.trim()) setForm((f) => (f.note ? f : { ...f, note: listNote.trim().slice(0, 300) }));
-    setNote({ kind: "list", ok: countOf(q) > 0, missing: [...new Set(missing)] });
+    setNote({ kind: "list", ok: countOf(q) > 0, missing: [...new Set(missing)], needVar: [...new Set(needVar)] });
   }, [ready, listItems, listNote, lang]);
 
   /* ---------- Save: 400ms baad, order banate hi turant, aur page chhodte/refresh karte waqt ---------- */
@@ -537,7 +541,7 @@ export default function Checkout() {
     }
     if (CHECKOUT.minOrder && totals.sum < CHECKOUT.minOrder)
       return setMakeMsg(CT.pay.min[lang](money(CHECKOUT.minOrder)));
-    if (totals.sum > CHECKOUT.maxTotal) return setMakeMsg(CT.pay.tooBig[lang](CHECKOUT.phoneDisplay));
+    if (totals.grand > CHECKOUT.maxTotal) return setMakeMsg(CT.pay.tooBig[lang](CHECKOUT.phoneDisplay));
     const errs = validateForm(form);
     setErrors(errs);
     const first = FIELD_ORDER.find((k) => errs[k]);
@@ -660,13 +664,14 @@ export default function Checkout() {
               <span>{t(CT.noticeShort)}</span>
             </div>
 
-            {note?.kind === "list" && (note.ok || note.missing.length) ? (
+            {note?.kind === "list" && (note.ok || note.missing.length || note.needVar?.length) ? (
               <div className={`${ui.callout} ${ui.calloutGreen}`} role="status">
                 <Info size={18} strokeWidth={2} aria-hidden="true" />
                 <span>
                   {note.ok ? t(CT.plants.fromList) : null}
                   {note.ok && note.missing.length ? " " : null}
                   {note.missing.length ? CT.plants.notInList[lang](note.missing.join(", ")) : null}
+                  {note.needVar?.length ? ` ${CT.plants.needVariety[lang](note.needVar.join(", "))}` : null}
                 </span>
               </div>
             ) : null}
@@ -770,7 +775,7 @@ export default function Checkout() {
 
       <MobileBar
         count={totals.count}
-        total={totals.sum}
+        total={totals.grand}
         onBack={wizBack}
         onNext={wizNext}
         msg={barMsg}

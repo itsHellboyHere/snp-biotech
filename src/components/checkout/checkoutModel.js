@@ -3,6 +3,7 @@
 // =========================================================
 
 import { CHECKOUT, PLANTS, STATES } from "./checkoutData";
+import { rateFor, deliveryFor, isFruitDelivery, pricingNow } from "@/lib/shared/pricing";
 import { CT } from "./checkoutText";
 
 export const ID_RE = /^SNP-\d{4}-[A-Z0-9]{6}$/;
@@ -29,21 +30,44 @@ export function cleanPhone(v) {
 }
 
 /* ---------- Rate ---------- */
+// Rate list (Dec 2026): har SKU ka apna thok (w) aur retail (r). Poore order mein bulkFrom (25)+ paudhe → sab pe thok.
+// p = pricing (server DB wala bhejta hai) · na do to abhi ka (browser: DB se aaya hua)
 export const emptyQty = () => PLANTS.map(() => 0);
 export const countOf = (qty) => qty.reduce((s, q) => s + q, 0);
-export const isBulk = (count) => count >= CHECKOUT.bulkFrom;
-export function unitRate(plant, bulkCount) {
-  if (plant.fixed) return plant.r; // test paudha: hamesha ₹1
-  return isBulk(bulkCount) ? plant.r : Math.ceil((plant.r * (1 + CHECKOUT.smallPct / 100)) / 5) * 5;
+export const isBulk = (count, p = pricingNow()) => count >= p.bulkFrom;
+
+const skuRate = (plant, p) => (plant.fixed ? { w: plant.r, r: plant.r } : rateFor(plant.plant, plant.variety, p));
+
+export function unitRate(plant, bulkCount, p = pricingNow()) {
+  const rt = skuRate(plant, p);
+  if (!rt) return 0;
+  return isBulk(bulkCount, p) ? rt.w : rt.r;
 }
-export function totals(qty) {
-  const count = countOf(qty);
-  const bulkCount = PLANTS.reduce((s, p, i) => s + (p.test ? 0 : qty[i] || 0), 0); // test paudha bulk mein nahi gina
-  let sum = 0;
-  PLANTS.forEach((p, i) => {
-    sum += (qty[i] || 0) * unitRate(p, bulkCount);
+
+// { count (kul paudhe), units (+/- ki ginti), bulkCount, bulk, sum (paudhe), delivery{…}, grand (paudhe + delivery) }
+export function totals(qty, p = pricingNow()) {
+  let count = 0;
+  let units = 0;
+  let bulkCount = 0;
+  let fruitN = 0;
+  let otherN = 0;
+  PLANTS.forEach((pl, i) => {
+    const q = qty[i] || 0;
+    if (!q) return;
+    const plants = q * (pl.per || 1);
+    units += q;
+    count += plants;
+    if (pl.test) return; // test paudha: na thok mein, na delivery mein
+    if (pl.countsForBulk !== false) bulkCount += plants;
+    if (isFruitDelivery(pl.plant, p)) fruitN += plants;
+    else otherN += plants;
   });
-  return { count, bulkCount, sum, bulk: isBulk(bulkCount) };
+  let sum = 0;
+  PLANTS.forEach((pl, i) => {
+    sum += (qty[i] || 0) * unitRate(pl, bulkCount, p);
+  });
+  const delivery = deliveryFor(fruitN, otherN, p);
+  return { count, units, bulkCount, sum, bulk: isBulk(bulkCount, p), delivery, grand: sum + delivery.amount };
 }
 
 /* ---------- Order ---------- */
@@ -78,9 +102,22 @@ export function buildOrder(qty, lang, id) {
     linesTxt.push(`- ${name} × ${q} × ${money(u)} = ${money(q * u)}`);
     items.push(`${p.hi} (${p.en}) × ${q} = ${money(q * u)}`);
   });
+  // Delivery bhi Sheet / WhatsApp mein (paudhon se alag line)
+  const d = t.delivery;
+  if (d.fruit.n) {
+    linesTxt.push(`- ${pick(CT.wa.delFruit, lang)(d.fruit.n)} = ${money(d.fruit.amount)}`);
+    items.push(`डिलीवरी — फल वाले ${d.fruit.n} पौधे = ${money(d.fruit.amount)}`);
+  }
+  if (d.other.n) {
+    const amt = d.other.amount == null ? pick(CT.summary.deliveryCrate, lang) : money(d.other.amount);
+    linesTxt.push(`- ${pick(CT.wa.delOther, lang)(d.other.n)} = ${amt}`);
+    items.push(`डिलीवरी — अन्य ${d.other.n} पौधे = ${d.other.amount == null ? "क्रेट से, पैकिंग के बाद" : money(d.other.amount)}`);
+  }
   return {
     id,
-    total: t.sum,
+    total: t.grand, // paudhe + delivery = ek hi payment
+    plantsTotal: t.sum,
+    delivery: t.delivery,
     count: t.count,
     bulk: t.bulk,
     rateType: t.bulk ? "बल्क" : "छोटा",
@@ -125,7 +162,7 @@ export function composeMessage({ order, form, utr, lang, statusUrl }) {
       `${form.addr.trim()}, ${form.city.trim()}, ${form.dist.trim()}, ${stateName(form.state, lang)} - ${digits(form.pin)}`,
     L("plants") + rateLabel + "):",
     ...order.linesTxt,
-    L("total") + money(order.total) + L("extra"),
+    L("total") + money(order.total) + (order.delivery?.pending ? L("extraCrate") : L("extra")),
   ];
   const note = form.note.trim();
   if (note) lines.push(L("note") + note);

@@ -1,14 +1,18 @@
 "use client";
 
-import { Minus, Plus, MessageCircle } from "lucide-react";
+import { Minus, Plus, MessageCircle, ListChecks } from "lucide-react";
+import LocaleLink from "@/i18n/LocaleLink";
+import { priceOf } from "@/lib/catalog/catalog";
 import { useLang } from "@/i18n/LangProvider";
 import { useOrder, setQty, qtyOf } from "@/components/plants/orderStore";
 import { whatsappLink } from "@/lib/site";
 import { ST } from "../shopText";
 import s from "./AddToCart.module.css";
 
-// "+ जोड़ें" ↔ [− 5 +] — "मेरी सूची" (orderStore) mein seedha. Rate nahi → "रेट पूछें" WhatsApp.
-// size: "sm" (card) | "lg" (product page)
+// "+ जोड़ें" ↔ [− 5 +] — "मेरी सूची" (orderStore) mein seedha. size: "sm" (card) | "lg" (product page)
+// Rate list (Dec 2026):
+//   amrud (har kism ka rate alag) bina kism → "किस्म चुनें" (product page) · poplar → "स्पेशल ऑर्डर" WhatsApp
+//   kela/papita → "WhatsApp पर पूछें" · rate nahi → "रेट पूछें" · eucalyptus → ginti = crate
 export default function AddToCart({ product, variety = null, size = "sm", className = "" }) {
   const { lang, t } = useLang();
   const { items } = useOrder();
@@ -16,17 +20,28 @@ export default function AddToCart({ product, variety = null, size = "sm", classN
   const n = qtyOf(items, product.id, variety);
   const name = t(product.name);
 
-  if (!product.sellable) {
+  if (product.varietyOnly && !variety) {
+    return (
+      <LocaleLink href={product.href} className={`${s.add} ${className}`} data-size={size} aria-label={`${name} — ${t(ST.chooseVariety)}`}>
+        <ListChecks size={size === "lg" ? 20 : 17} strokeWidth={2.4} aria-hidden="true" />
+        <span className={s.lbl}>{t(ST.chooseVariety)}</span>
+      </LocaleLink>
+    );
+  }
+
+  if (!product.sellable || (variety && !priceOf(product, variety))) {
+    const msg = product.special ? t(ST.specialMsg)(name) : t(ST.askMsg)(name);
+    const label = product.special ? ST.special : product.off ? ST.askWa : ST.askRate;
     return (
       <a
         className={`${s.ask} ${className}`}
         data-size={size}
-        href={whatsappLink(t(ST.askMsg)(name))}
+        href={whatsappLink(msg)}
         target="_blank"
         rel="noopener noreferrer"
       >
         <MessageCircle size={size === "lg" ? 20 : 17} strokeWidth={2.2} aria-hidden="true" />
-        <span className={s.lbl}>{t(ST.askRate)}</span>
+        <span className={s.lbl}>{t(label)}</span>
       </a>
     );
   }

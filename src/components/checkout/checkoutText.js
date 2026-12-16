@@ -9,8 +9,8 @@ export const CT = {
     order: {
       title: { hi: "ऑर्डर करें और UPI से पेमेंट करें", en: "Order and pay by UPI" },
       description: {
-        hi: "SNP Biotech नर्सरी, मुरादाबाद — पौधे चुनें, पता भरें, UPI QR से पेमेंट करें और ऑर्डर नंबर से अपना स्टेटस देखें। डिलीवरी चार्ज पैकिंग के बाद।",
-        en: "SNP Biotech nursery, Moradabad — pick plants, add your address, pay by UPI QR and track your order with its number. Delivery charge after packing.",
+        hi: "SNP Biotech नर्सरी, मुरादाबाद — पौधे चुनें, पता भरें, पौधे + डिलीवरी का एक ही UPI पेमेंट करें और ऑर्डर नंबर से अपना स्टेटस देखें।",
+        en: "SNP Biotech nursery, Moradabad — pick plants, add your address, pay once by UPI for plants + delivery and track your order with its number.",
       },
     },
     status: {
@@ -38,21 +38,21 @@ export const CT = {
     how: { hi: "ऑर्डर कैसे करें", en: "How to order" },
     steps: [
       { hi: "पौधे चुनें और पता भरें", en: "Pick plants and add your address" },
-      { hi: "QR से पौधों का पेमेंट करें", en: "Pay for the plants by QR" },
+      { hi: "QR से पौधे + डिलीवरी का पेमेंट करें", en: "Pay for plants + delivery by QR" },
       { hi: "पेमेंट का स्क्रीनशॉट भेजें", en: "Send the payment screenshot" },
-      { hi: "पैक होने पर डिलीवरी चार्ज दें", en: "Pay delivery once packed" },
+      { hi: "पौधे पैक होकर आपके पते पर", en: "Plants packed and sent to you" },
     ],
   },
 
   notice: {
-    hi: "ध्यान दें: डिलीवरी (कुरियर) चार्ज अलग से लगेगा। ऑर्डर पैक होने के बाद पैकेट के कुल वज़न के हिसाब से बनता है, इसलिए पहले नहीं लिया जाता। वह आपको स्टेटस पेज पर दिखेगा और आप उसका पेमेंट अलग से करेंगे।",
-    en: "Please note: the delivery (courier) charge is extra. It is worked out after your order is packed, based on the total weight of the parcel, so it cannot be taken in advance. It will show on your status page and you will pay it separately.",
+    hi: "ध्यान दें: डिलीवरी चार्ज पौधों की कीमत से अलग है, पर बिल में साथ जुड़ता है — एक ही पेमेंट। फल वाले पौधे (आम, लीची, चीकू, किन्नू, मौसमी, आंवला, अंजीर, एवोकाडो, अनार) ₹60 हर पौधा। बाकी पौधे गिनती के हिसाब से। 50 से ज़्यादा बाकी पौधों की डिलीवरी क्रेट से होती है — वह पैकिंग के बाद स्टेटस पेज पर दिखेगी।",
+    en: "Please note: delivery is separate from the plant price but added to the same bill — one payment. Fruit plants (mango, litchi, chikoo, kinnow, mosambi, amla, fig, avocado, pomegranate) ₹60 per plant. Other plants by quantity. More than 50 other plants go by crate — that charge shows on your status page after packing.",
   },
 
   // Chhota notice (lamba wala "ज़रूरी बातें" aur bill mein hai)
   noticeShort: {
-    hi: "पौधों का पेमेंट अभी। डिलीवरी (कुरियर) चार्ज पैक होने के बाद, वज़न देखकर अलग से लगेगा।",
-    en: "Pay for the plants now. The delivery (courier) charge is extra, worked out from the weight after packing.",
+    hi: "पौधे + डिलीवरी — एक ही पेमेंट। फल वाले पौधे ₹60 हर पौधा, बाकी गिनती से।",
+    en: "Plants + delivery — one payment. Fruit plants ₹60 each, others by quantity.",
   },
 
   // Phone pe bade hero ki jagah chhota sa upar ka hissa
@@ -73,24 +73,28 @@ export const CT = {
   plants: {
     step: { hi: "पौधे चुनें", en: "Pick plants" },
     hint: {
-      hi: "पौधा जोड़ें और संख्या बढ़ाएँ। कुल 25 या ज़्यादा पौधों पर सस्ता (बल्क) रेट लगता है।",
-      en: "Add a plant and set the number. A total of 25 or more plants gets the cheaper bulk rate.",
+      hi: "पौधा जोड़ें और संख्या बढ़ाएँ। कुल 25 या ज़्यादा पौधों पर होलसेल रेट लगता है।",
+      en: "Add a plant and set the number. A total of 25 or more plants gets the wholesale rate.",
     },
     per: { hi: "प्रति पौधा", en: "per plant" },
-    bulkOn: { hi: (n) => `बल्क रेट लागू: ${n} पौधे चुने हैं।`, en: (n) => `Bulk rate applied: ${n} plants selected.` },
+    bulkOn: { hi: (n) => `होलसेल रेट लागू: ${n} पौधे चुने हैं।`, en: (n) => `Wholesale rate applied: ${n} plants selected.` },
     bulkOff: {
-      hi: (from, n) => `अभी छोटे ऑर्डर का रेट लग रहा है। ${from} या ज़्यादा पौधे (कुल) लेने पर बल्क रेट मिलेगा${n ? ` (अभी ${n} चुने हैं)` : ""}।`,
-      en: (from, n) => `The small-order rate applies right now. ${from} or more plants (total) get the bulk rate${n ? ` (now ${n} selected)` : ""}.`,
+      hi: (from, n) => `अभी रिटेल रेट लग रहा है। ${from} या ज़्यादा पौधे (कुल) लेने पर होलसेल रेट मिलेगा${n ? ` (अभी ${n} चुने हैं)` : ""}।`,
+      en: (from, n) => `The retail rate applies right now. ${from} or more plants (total) get the wholesale rate${n ? ` (now ${n} selected)` : ""}.`,
     },
     moreFor: {
-      hi: (k) => `बस ${k} और पौधे जोड़ें — बल्क रेट लग जाएगा`,
-      en: (k) => `Add just ${k} more plants for the bulk rate`,
+      hi: (k) => `बस ${k} और पौधे जोड़ें — होलसेल रेट लग जाएगा`,
+      en: (k) => `Add just ${k} more plants for the wholesale rate`,
     },
-    bulkLabel: { hi: "बल्क रेट", en: "Bulk rate" },
-    smallLabel: { hi: "छोटे ऑर्डर का रेट", en: "Small-order rate" },
+    bulkLabel: { hi: "होलसेल रेट", en: "Wholesale rate" },
+    smallLabel: { hi: "रिटेल रेट", en: "Retail rate" },
     fromList: {
       hi: "आपकी \"मेरी सूची\" के पौधे यहाँ भर दिए गए हैं।",
       en: "Plants from your list have been filled in here.",
+    },
+    needVariety: {
+      hi: (names) => `${names} — हर किस्म का रेट अलग है, कार्ट में किस्म चुनकर जोड़ें।`,
+      en: (names) => `${names} — each variety has its own price; pick a variety in your cart.`,
     },
     notInList: {
       hi: (names) => `${names} के लिए WhatsApp पर पूछें — ये यहाँ से ऑनलाइन नहीं मिलते।`,
@@ -245,8 +249,8 @@ export const CT = {
       en: "When WhatsApp opens, press Send. You will get a confirmation with your order number once the money shows in our account.",
     },
     statusInfo: {
-      hi: "भेजने के बाद आपको ऑर्डर का स्टेटस लिंक WhatsApp के मैसेज में दिखेगा। उसे अपने फ़ोन में संभालकर रखें। वहीं आपको हर अपडेट और कुरियर चार्ज मिलेगा।",
-      en: "After sending, you will see your order status link inside the WhatsApp message. Keep it safe on your phone. You will get every update and the courier charge there.",
+      hi: "भेजने के बाद आपको ऑर्डर का स्टेटस लिंक WhatsApp के मैसेज में दिखेगा। उसे अपने फ़ोन में संभालकर रखें। वहीं आपको हर अपडेट और ट्रैकिंग मिलेगी।",
+      en: "After sending, you will see your order status link inside the WhatsApp message. Keep it safe on your phone. You will get every update and tracking there.",
     },
     textLabel: { hi: "ऑर्डर का टेक्स्ट", en: "Order text" },
     showText: { hi: "WhatsApp मैसेज देखें", en: "View WhatsApp message" },
@@ -279,10 +283,18 @@ export const CT = {
     count: { hi: (n) => `${n} पौधे`, en: (n) => `${n} plants` },
     delivery: { hi: "डिलीवरी चार्ज", en: "Delivery charge" },
     deliveryLater: { hi: "पैकिंग के बाद", en: "After packing" },
+    deliveryFruit: { hi: (n) => `फल वाले ${n} पौधे × ₹60`, en: (n) => `${n} fruit plants × ₹60` },
+    deliveryOther: { hi: (n) => `बाकी ${n} पौधे`, en: (n) => `${n} other plants` },
+    deliveryCrate: { hi: "क्रेट से, पैकिंग के बाद", en: "By crate, after packing" },
+    deliveryTotal: { hi: "डिलीवरी", en: "Delivery" },
     payNow: { hi: "अभी देना है", en: "To pay now" },
     deliveryNote: {
-      hi: "इसमें कुरियर या डिलीवरी का चार्ज शामिल नहीं है। ऑर्डर पैक होने के बाद पैकेट के वज़न के हिसाब से चार्ज बनेगा और आपके स्टेटस पेज पर दिखेगा। वह रकम आपको अलग से देनी होगी।",
-      en: "This does not include the courier or delivery charge. After your order is packed, the charge is worked out from the parcel weight and shows on your status page. You pay it separately.",
+      hi: "इसमें पौधे और डिलीवरी दोनों शामिल हैं — यही एक पेमेंट करना है।",
+      en: "This includes both plants and delivery — this is the one payment to make.",
+    },
+    deliveryNotePending: {
+      hi: "50 से ज़्यादा बाकी पौधों की डिलीवरी क्रेट से (₹900 प्रति क्रेट, 80–120 पौधे) — पैकिंग के बाद स्टेटस पेज पर दिखेगी, वह अलग से देनी होगी।",
+      en: "Delivery for more than 50 other plants goes by crate (₹900 per crate, 80–120 plants) — it shows on your status page after packing and is paid separately.",
     },
     secure: { hi: "पेमेंट सीधे SNP Biotech के UPI पर", en: "Payment goes straight to SNP Biotech's UPI" },
   },
@@ -402,22 +414,26 @@ export const CT = {
   },
 
   bar: {
-    picked: { hi: (n) => `${n} पौधे चुने, कुरियर अलग`, en: (n) => `${n} plants picked, courier extra` },
+    picked: { hi: (n) => `${n} पौधे चुने, डिलीवरी साथ`, en: (n) => `${n} plants picked, delivery included` },
   },
 
   terms: {
     title: { hi: "ज़रूरी बातें", en: "Important points" },
     list: (c) => ({
       hi: [
-        `कुल ${c.bulkFrom} या ज़्यादा पौधों पर बल्क रेट लगता है। उससे कम पौधों पर छोटे ऑर्डर का रेट लगता है।`,
-        "पौधों का पेमेंट ऑर्डर के समय होता है। कुरियर या डिलीवरी का चार्ज ऑर्डर पैक होने के बाद आपके स्टेटस पेज पर दिखता है और वह अलग से देना होता है।",
+        `कुल ${c.bulkFrom} या ज़्यादा पौधों पर सब पौधों पर होलसेल (थोक) रेट लगता है। उससे कम पर रिटेल रेट। यूकेलिप्टस की क्रेट इस गिनती में नहीं।`,
+        "डिलीवरी चार्ज पौधों की कीमत से अलग है, पर ऑर्डर के समय एक ही पेमेंट में जुड़ता है: फल वाले पौधे ₹60 हर पौधा, बाकी पौधे गिनती के हिसाब से (बीच की गिनती ₹20 हर पौधा)। 50 से ज़्यादा बाकी पौधों की डिलीवरी क्रेट से — पैकिंग के बाद, अलग से।",
+        "यूकेलिप्टस सिर्फ़ 40 पौधों की क्रेट में मिलता है। पॉपलर सिर्फ़ स्पेशल ऑर्डर पर (WhatsApp)। केला और पपीता ऑनलाइन नहीं बिकते।",
+        "पौधों की उपलब्धता के हिसाब से साइज़ में थोड़ा फ़र्क हो सकता है।",
         "पेमेंट सिर्फ़ इस पेज, स्टेटस पेज या WhatsApp पर हमारे बताए QR या UPI ID पर करें।",
         "पेमेंट हमारे खाते में दिखने के बाद ही ऑर्डर कन्फर्म होता है, और ऑर्डर नंबर के साथ कन्फर्मेशन भेजा जाता है।",
         "आपकी जानकारी सिर्फ़ ऑर्डर पहुँचाने के लिए इस्तेमाल होती है।",
       ],
       en: [
-        `A total of ${c.bulkFrom} or more plants gets the bulk rate. Fewer plants get the small-order rate.`,
-        "Plants are paid for when you order. The courier or delivery charge shows on your status page after your order is packed, and you pay it separately.",
+        `${c.bulkFrom} or more plants in total gets the wholesale rate on all plants. Fewer gets the retail rate. Eucalyptus crates don't count here.`,
+        "Delivery is separate from plant prices but paid together in one payment when you order: fruit plants ₹60 each, other plants by quantity (in-between quantities ₹20 per plant). More than 50 other plants go by crate — charged after packing, separately.",
+        "Eucalyptus comes only in crates of 40. Poplar is special order only (WhatsApp). Banana and papaya are not sold online.",
+        "Plant size can vary a little with availability.",
         "Pay only on this page, the status page or WhatsApp, using the QR or UPI ID we gave.",
         "An order is confirmed only after the payment shows in our account, and a confirmation is sent with the order number.",
         "Your details are used only to deliver your order.",
@@ -428,13 +444,16 @@ export const CT = {
   // WhatsApp message — partner ke page jaisa, line by line
   wa: {
     hello: { hi: "नमस्ते SNP Biotech, मैं ऑर्डर देना चाहता हूँ।", en: "Hello SNP Biotech, I would like to place an order." },
-    statusLink: { hi: "ऑर्डर स्टेटस और कुरियर चार्ज देखने का लिंक: ", en: "Link to see order status and courier charge: " },
+    statusLink: { hi: "ऑर्डर स्टेटस देखने का लिंक: ", en: "Link to see order status: " },
     orderNo: { hi: "ऑर्डर नंबर: ", en: "Order number: " },
     name: { hi: "नाम: ", en: "Name: " },
     address: { hi: "पता: ", en: "Address: " },
     plants: { hi: "पौधे (", en: "Plants (" },
-    total: { hi: "पौधों का कुल: ", en: "Plants total: " },
-    extra: { hi: " (कुरियर या डिलीवरी चार्ज अलग)", en: " (courier or delivery charge extra)" },
+    total: { hi: "कुल (पौधे + डिलीवरी): ", en: "Total (plants + delivery): " },
+    extra: { hi: "", en: "" },
+    extraCrate: { hi: " (बाकी पौधों की क्रेट डिलीवरी पैकिंग के बाद अलग)", en: " (crate delivery for other plants extra, after packing)" },
+    delFruit: { hi: (n) => `डिलीवरी: फल वाले ${n} पौधे × ₹60`, en: (n) => `Delivery: ${n} fruit plants × ₹60` },
+    delOther: { hi: (n) => `डिलीवरी: बाकी ${n} पौधे`, en: (n) => `Delivery: ${n} other plants` },
     note: { hi: "अन्य बात: ", en: "Other note: " },
     paid: { hi: "पेमेंट किया: ", en: "Payment made: " },
     utr: { hi: "UTR नंबर: ", en: "UTR number: " },

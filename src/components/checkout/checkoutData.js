@@ -1,12 +1,15 @@
 // =========================================================
-// Checkout ka saara business data — partner ke order.html / status.html (CONFIG) se, bina badle.
-// Google Sheet backend (Code.gs) isi format ko samajhta hai — yahan kuch badlo to dono
-// jagah (Sheet + ye file) saath badlo.
+// Checkout ka saara business data — partner ke order.html / status.html (CONFIG) se.
 //
-// Rate kaise lagta hai:
-//   kul paudhe >= bulkFrom (25)  → bulk rate (r)
-//   kul paudhe <  bulkFrom       → r + 30%, agle 5 rupaye tak upar (ceil(r * 1.30 / 5) * 5)
+// RATE ab yahan NAHI: Firestore config/pricing (beej: rateList.js) → lib/shared/pricing.js
+// Yahan PLANTS = bechne layak "SKU" (paudha + kism), har ek ka rate getter se, abhi ke (DB) rate se:
+//   r  = thok (w) · rr = retail · unit "crate" = per paudhe ek crate (eucalyptus 40)
+// Thok: poore order mein bulkFrom (25)+ paudhe → sab pe r, warna rr.
 // =========================================================
+
+import { PLANTS as CATALOG } from "@/components/plants/plantsModel";
+import { RATE_LIST } from "./rateList";
+import { pricingNow, rateFor } from "@/lib/shared/pricing";
 
 export const CHECKOUT = {
   whatsapp: "919568555404", // WhatsApp, bina "+" ke
@@ -20,8 +23,10 @@ export const CHECKOUT = {
   payeeName: "NETR PAL SO RAM KUMAR",
   udyam: "UDYAM-UP-59-0127324",
   minOrder: 0, // 0 = koi minimum nahi
-  bulkFrom: 25,
-  smallPct: 30,
+  // thok kitne paudhon se — DB (config/pricing) se, abhi ka
+  get bulkFrom() {
+    return pricingNow().bulkFrom;
+  },
   bigNote: 100000, // isse upar: "UPI ki roz ki limit" wala note
   maxTotal: 1000000, // isse upar: order block, call karne ko kaho
   // Google Apps Script Web app (Deploy → Manage deployments → New version; "New deployment" se URL badal jaata hai)
@@ -35,39 +40,74 @@ export const GROUPS = [
   { id: "timber", name: { hi: "लकड़ी के पौधे", en: "Timber plants" } },
 ];
 
-// r = bulk rate (25+ paudhe) · img = photo (/plants/real = nursery ki asli, /plants/checkout = Muse se bani) · site = "मेरी सूची" wala id
-export const PLANTS = [
-  { id: "guava", g: "fruit", hi: "अमरूद", en: "Guava", r: 120, img: "/plants/guava-taiwan.webp", site: "guava" },
-  { id: "lemon", g: "fruit", hi: "नींबू", en: "Lemon", r: 160, img: "/plants/real/lemon-1.webp", site: "lemon" },
-  { id: "kinnow", g: "fruit", hi: "किन्नू", en: "Kinnow", r: 130, img: "/plants/real/kinnow-1.webp", site: "kinnow" },
-  { id: "chikoo", g: "fruit", hi: "चीकू", en: "Chikoo", r: 320, img: "/plants/real/chikoo-1.webp", site: "chikoo" },
-  { id: "litchi", g: "fruit", hi: "लीची", en: "Litchi", r: 320, img: "/plants/real/litchi-1.webp", site: "litchi" },
-  { id: "mosambi", g: "fruit", hi: "मौसमी", en: "Mosambi", r: 130, img: "/plants/real/mosambi-1.webp", site: "mosambi" },
-  { id: "mango", g: "fruit", hi: "आम", en: "Mango", r: 350, img: "/plants/real/mango-1.webp", site: "mango" },
-  { id: "papaya", g: "fruit", hi: "पपीता", en: "Papaya", r: 35, img: "/plants/checkout/papaya.webp", site: "papaya" },
-  { id: "banana", g: "fruit", hi: "केला", en: "Banana", r: 35, img: "/plants/checkout/banana.webp", site: "banana" },
-  { id: "pomegranate", g: "fruit", hi: "अनार", en: "Pomegranate", r: 220, img: "/plants/checkout/pomegranate.webp", site: "pomegranate" },
-  { id: "amla", g: "fruit", hi: "आंवला", en: "Amla", r: 210, img: "/plants/amla.webp", site: "amla" },
-  { id: "fig", g: "fruit", hi: "अंजीर", en: "Fig", r: 180, img: "/plants/checkout/fig.webp", site: "fig" },
-  { id: "avocado", g: "fruit", hi: "एवोकाडो", en: "Avocado", r: 700, img: "/plants/checkout/avocado.webp", site: "avocado" },
-  { id: "eucalyptus", g: "timber", hi: "यूकेलिप्टस", en: "Eucalyptus", r: 18, img: "/plants/checkout/eucalyptus.webp", site: "eucalyptus" },
-  { id: "poplar", g: "timber", hi: "पॉपलर", en: "Poplar", r: 52, img: "/plants/checkout/poplar.webp", site: "poplar" },
-  { id: "mahogany", g: "timber", hi: "महोगनी", en: "Mahogany", r: 110, img: "/plants/checkout/mahogany.webp", site: "mahogany" },
-  { id: "sandalwood", g: "timber", hi: "चंदन", en: "Sandalwood", r: 190, img: "/plants/checkout/sandalwood.webp", site: "sandalwood" },
-  { id: "neem", g: "timber", hi: "नीम", en: "Neem", r: 120, img: "/plants/neem.webp", site: "neem" },
-  { id: "toon", g: "timber", hi: "तून", en: "Toon", r: 110, img: "/plants/checkout/toon.webp", site: "toon" },
-  { id: "teak", g: "timber", hi: "सागवान", en: "Teak", r: 80, img: "/plants/teak.webp", site: "teak" },
-  { id: "shisham", g: "timber", hi: "शीशम", en: "Shisham", r: 120, img: "/plants/checkout/shisham.webp", site: "shisham" },
-  // ⚠️ SIRF LIVE TEST KE LIYE (₹1) — tabhi dikhta hai jab link mein ?test=1 ho (phone/desktop dono):
-  //    snpbiotech.in/order?test=1  · band karna: ?test=0  · test ke baad ye line + Code.gs ka 'Test plant' hata do
-  // { id: "test", g: "test", hi: "टेस्ट पौधा", en: "Test plant", r: 1, fixed: true, test: true },
-];
+// ---------- SKU: har bechne layak (paudha, kism) ek line ----------
+// Kism wale paudhe: har kism alag line (order mein "आम दशहरी" likha jaaye, "आम" nahi).
+// Jis paudhe ka rate kism pe nahi tikta (aam, nimbu…) uski "bina kism" line bhi (card se seedha jodna).
+// Amrud (varietyOnly): sirf kism wali lines — kism chune bina nahi bikta.
+// Band (kela, papita) / Special order (poplar) — yahan nahi (site pe WhatsApp).
+const GROUP_OF = { fruit: "fruit", citrus: "fruit", timber: "timber", shade: "timber", flower: "timber" };
+const joinName = (plant, v) => (v.includes(plant) ? v : `${plant} ${v}`);
+
+function makeSku(p, v, rl) {
+  const variety = v?.id ?? null;
+  const unit = rl.unit ?? null;
+  const crate = unit === "crate";
+  return {
+    id: variety ? `${p.id}-${variety}` : p.id,
+    plant: p.id,
+    variety,
+    site: p.id, // "मेरी सूची" ka paudha id
+    g: GROUP_OF[p.category] ?? "fruit",
+    hi: (v ? joinName(p.name.hi, v.name.hi) : p.name.hi) + (crate ? ` (क्रेट · ${rl.per} पौधे)` : ""),
+    en: (v ? joinName(p.name.en, v.name.en) : p.name.en) + (crate ? ` (crate · ${rl.per} plants)` : ""),
+    img: v?.img ?? p.shot,
+    unit,
+    per: rl.per ?? 1, // ek unit mein kitne paudhe (crate = 40)
+    countsForBulk: rl.countsForBulk !== false,
+    // abhi ka (DB) rate
+    get r() {
+      return rateFor(p.id, variety)?.w ?? null;
+    },
+    get rr() {
+      return rateFor(p.id, variety)?.r ?? null;
+    },
+  };
+}
+
+function buildSkus() {
+  const out = [];
+  for (const p of CATALOG) {
+    const rl = RATE_LIST.plants[p.id];
+    if (!rl || rl.off || rl.special) continue;
+    if (!rl.varietyOnly) out.push(makeSku(p, null, rl));
+    for (const v of p.varieties) {
+      if (rl.varietyOnly && !rl.varieties?.[v.id]) continue; // list mein nahi wali kism nahi bikti
+      out.push(makeSku(p, v, rl));
+    }
+  }
+  return out;
+}
+
+export const PLANTS = buildSkus();
+export const RATE_LIST_PLANTS = RATE_LIST.plants; // dhaancha (off / special / crate) catalog ke liye
+// ⚠️ SIRF LIVE TEST KE LIYE (₹1) — tabhi dikhta hai jab link mein ?test=1 ho:
+//    PLANTS.push({ id: "test", g: "test", hi: "टेस्ट पौधा", en: "Test plant", r: 1, rr: 1, fixed: true, test: true, per: 1, countsForBulk: false });
+
+const SKU_BY_ID = new Map(PLANTS.map((s) => [s.id, s]));
+export const getSku = (id) => SKU_BY_ID.get(id) ?? null;
+
+// "मेरी सूची" ki line (paudha, kism) → checkout SKU · null = abhi nahi bik sakta (amrud bina kism / band / special)
+export function skuFor(plantId, variety = null) {
+  if (variety && SKU_BY_ID.has(`${plantId}-${variety}`)) return SKU_BY_ID.get(`${plantId}-${variety}`);
+  return SKU_BY_ID.get(plantId) ?? null;
+}
 
 export const TEST_KEY = "snp:test"; // sessionStorage — ?test=1 ek baar khola to us tab mein yaad (adhoore order mein test paudha ho to bhi on)
 
-// "आपके लिए सुझाव" — sabse zyada bikne wale pehle (photo wale paudhe upar)
-export const POPULAR = ["guava", "lemon", "mango", "amla", "kinnow", "litchi", "mosambi", "chikoo", "teak", "neem",
-  "papaya", "banana", "pomegranate", "mahogany", "eucalyptus", "poplar", "sandalwood", "fig", "toon", "shisham", "avocado"];
+// "आपके लिए सुझाव" — sabse zyada bikne wale pehle (SKU id)
+export const POPULAR = ["guava-taiwan-pink", "lemon", "mango", "amla", "kinnow", "litchi", "mosambi", "chikoo", "teak",
+  "neem", "pomegranate", "mahogany", "eucalyptus", "sandalwood", "fig", "toon", "shisham", "avocado", "mango-miyazaki",
+  "guava-red-king"];
 
 
 // Sheet mein Hindi naam hi jaata hai (partner ke page jaisa) — dropdown mein dono
@@ -98,4 +138,5 @@ export const STATES = [
   { hi: "अन्य राज्य या केंद्र शासित प्रदेश", en: "Other state or union territory" },
 ];
 
-export const SESSION_KEY = "snp_order_state"; // partner ke page wala hi naam
+// v2 (Dec 2026): PLANTS ab SKU list hai — purana save (paudhon ke kram se) galat jagah na bhare
+export const SESSION_KEY = "snp_order_state_v2";

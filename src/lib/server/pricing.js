@@ -1,37 +1,47 @@
 import "server-only";
 import { PLANTS } from "@/components/checkout/checkoutData";
+import { totals, unitRate, emptyQty } from "@/components/checkout/checkoutModel";
 import { cleanItems } from "@/lib/shared/cartItems";
-import { unitRateWith } from "@/lib/shared/pricing";
-import { deliveryFor } from "@/lib/shared/delivery";
 
 // =========================================================
 // Asli hisaab SERVER pe, DB ke rate se (pricing = loadPricing()). Browser ka total kabhi nahi maante — sirf milate hain.
-// 25 (bulkFrom) se kam = retail, 25+ = thok.
+// Wahi functions jo checkout mein (checkoutModel.totals) — bas pricing DB wala, saaf-saaf bheja hua.
+//   items = [{ plantId: SKU id, qty }]  (crate wale SKU mein qty = crate)
 // =========================================================
 
-const SELL = PLANTS.filter((p) => !p.test && !p.fixed);
-
-export function priceOrder(rawItems, pin, pricing) {
-  const qty = new Map(cleanItems(rawItems).map((x) => [x.plantId, x.qty]));
-  const count = SELL.reduce((s, p) => s + (qty.get(p.id) ?? 0), 0);
-  const bulk = count >= pricing.bulkFrom;
+export function priceOrder(rawItems, _pin, pricing) {
+  const want = new Map(cleanItems(rawItems).map((x) => [x.plantId, x.qty]));
+  const qty = emptyQty();
+  PLANTS.forEach((p, i) => {
+    if (!p.test) qty[i] = want.get(p.id) ?? 0;
+  });
+  const t = totals(qty, pricing);
   const lines = [];
-  let sum = 0;
-  for (const p of SELL) {
-    const q = qty.get(p.id);
-    if (!q) continue;
-    const rate = unitRateWith(pricing.rates[p.id], bulk, pricing);
-    lines.push({ id: p.id, name: p.hi, nameEn: p.en, qty: q, rate, amount: q * rate });
-    sum += q * rate;
-  }
-  const delivery = deliveryFor(pin, count);
+  PLANTS.forEach((p, i) => {
+    const q = qty[i];
+    if (!q) return;
+    const rate = unitRate(p, t.bulkCount, pricing);
+    if (!rate) return; // rate hi nahi (DB mein band) — line nahi
+    lines.push({
+      id: p.id,
+      plant: p.plant,
+      variety: p.variety,
+      name: p.hi,
+      nameEn: p.en,
+      qty: q,
+      unit: p.unit ?? "plant",
+      rate,
+      amount: q * rate,
+    });
+  });
+  const plantsTotal = lines.reduce((s, l) => s + l.amount, 0);
   return {
     lines,
-    count,
-    bulk,
-    plantsTotal: sum,
-    delivery,
-    total: sum + delivery.amount,
+    count: t.count,
+    bulk: t.bulk,
+    plantsTotal,
+    delivery: t.delivery,
+    total: plantsTotal + t.delivery.amount,
     pricingVersion: pricing.version,
   };
 }

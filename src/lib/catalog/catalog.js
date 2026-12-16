@@ -1,53 +1,61 @@
 // =========================================================
 // SHOP CATALOG — ek hi jagah se saare paudhe, rate aur search (browser + server dono)
 //
-//   Paudhe ki jaankari  → components/plants/plantsData.js  (naam, photo, kismein, mahine…)
-//   Rate                → Firestore config/pricing (DB = asli). applyPricing() unhe checkoutData mein bhar deta hai,
-//                         isliye yahan ke bulkRate/retail getter hamesha abhi ke (DB wale) rate dete hain.
-//   Dono judte hain checkoutData ke `site` se.
+//   Paudhe ki jaankari  → components/plants/plantsData.js  (naam, photo, kismein, size…)
+//   Rate                → Firestore config/pricing (beej: checkout/rateList.js) → lib/shared/pricing.js
+//                         Har (paudha, kism) ka thok (w) + retail (r). Getter = hamesha abhi ka (DB) rate.
 //
-// Rate rule (checkout jaisa hi):
-//   25 se kam paudhe → retail = ceil(r × 1.30 / 5) × 5     · 25 ya zyada → thok = r
-// Rate nahi (gulmohar, nashpati) → sellable:false → card pe "रेट पूछें" (WhatsApp)
-//
+// Card pe: kism se rate badalta hai (amrud) → "₹199 से" · crate (eucalyptus) → "₹820 / क्रेट"
+//          special (poplar) → "स्पेशल ऑर्डर" · band (kela, papita) / rate nahi → WhatsApp
 // =========================================================
 
 import { PLANTS, CATEGORIES, normalize, getVariety, monthsText } from "@/components/plants/plantsModel";
-import { PLANTS as RATES, CHECKOUT, POPULAR } from "@/components/checkout/checkoutData";
+import { PLANTS as SKUS, CHECKOUT, POPULAR, RATE_LIST_PLANTS, skuFor } from "@/components/checkout/checkoutData";
 import { totals as checkoutTotals, emptyQty } from "@/components/checkout/checkoutModel";
+import { rateFor, fromRate } from "@/lib/shared/pricing";
 
 export const bulkFrom = () => CHECKOUT.bulkFrom; // 25 (DB se)
-export const retailOf = (r) => Math.ceil((r * (1 + CHECKOUT.smallPct / 100)) / 5) * 5;
-
-const rateBySite = new Map(RATES.filter((p) => !p.test && p.site).map((p) => [p.site, p]));
 
 export const PRODUCTS = Object.freeze(
   PLANTS.map((p) => {
-    const rate = rateBySite.get(p.id);
+    const rl = RATE_LIST_PLANTS[p.id] ?? null;
+    const varietyPriced = Boolean(rl?.varietyOnly || Object.keys(rl?.varieties ?? {}).length);
     return Object.freeze({
       ...p,
-      checkoutId: rate?.id ?? null,
-      // getter — DB ka rate badle (applyPricing) to yahan bhi turant
+      off: rl?.off === true, // online nahi bikta (kela, papita)
+      special: rl?.special === true, // sirf Special Order (poplar)
+      varietyOnly: rl?.varietyOnly === true, // kism chune bina cart mein nahi (amrud)
+      priceFrom: varietyPriced, // kism se rate badalta hai → "₹… से"
+      unit: rl?.unit ?? null, // "crate"
+      per: rl?.per ?? 1,
+      // getter — DB ka rate badle (applyPricing) to yahan bhi turant. Kism wale paudhe pe sabse sasta.
       get bulkRate() {
-        return rate?.r ?? null;
+        return fromRate(p.id)?.w ?? null;
       },
       get retail() {
-        return rate ? retailOf(rate.r) : null;
+        return fromRate(p.id)?.r ?? null;
       },
-      sellable: Boolean(rate),
+      get sellable() {
+        return fromRate(p.id) != null;
+      },
       href: `/plants/${p.id}`,
     });
   }),
 );
 
+// Ek kism ka rate { w, r } | null
+export const priceOf = (product, variety = null) => (product ? rateFor(product.id, variety) : null);
+
 const BY_ID = new Map(PRODUCTS.map((p) => [p.id, p]));
 export const getProduct = (id) => (typeof id === "string" ? BY_ID.get(id) ?? null : null);
 export { getVariety, monthsText };
 
-// Sabse zyada bikne wale — checkoutData.POPULAR ka kram (checkout id → site id)
-const siteOfCheckout = new Map(RATES.filter((p) => p.site).map((p) => [p.id, p.site]));
+// Sabse zyada bikne wale — checkoutData.POPULAR ka kram (SKU → paudha, ek paudha ek baar)
+const siteOfSku = new Map(SKUS.map((x) => [x.id, x.site]));
 export const BESTSELLERS = Object.freeze(
-  POPULAR.map((cid) => getProduct(siteOfCheckout.get(cid))).filter((p) => p && p.sellable),
+  [...new Set(POPULAR.map((cid) => siteOfSku.get(cid)).filter(Boolean))]
+    .map((id) => getProduct(id))
+    .filter((p) => p && p.sellable),
 );
 
 export const CATEGORY_LIST = CATEGORIES; // [{ id, label{hi,en}, count }]
@@ -92,34 +100,40 @@ export function matchedVariety(product, query) {
 }
 
 /* ---------- Cart ka hisaab ----------
-   items = "मेरी सूची" (orderStore) [{ id: siteId, variety, qty }] — checkout ke hi rule se */
+   items = "मेरी सूची" (orderStore) [{ id: siteId, variety, qty }] — checkout ke hi rule se (SKU + DB rate) */
 export function cartSummary(items) {
   const qty = emptyQty();
-  const idx = new Map(RATES.map((p, i) => [p.site, i]));
+  const idx = new Map(SKUS.map((x, i) => [x.id, i]));
   let unpriced = 0;
   for (const it of items) {
-    const i = idx.get(it.id);
-    if (i == null || RATES[i].test) unpriced += it.qty;
+    const sku = skuFor(it.id, it.variety);
+    const i = sku ? idx.get(sku.id) : null;
+    if (i == null) unpriced += it.qty;
     else qty[i] += it.qty;
   }
   const t = checkoutTotals(qty);
-  // thok rate pe kitna lagta (bachat dikhane ke liye)
-  const bulkSum = RATES.reduce((s, p, i) => s + qty[i] * p.r, 0);
-  const count = t.count;
+  // sab thok rate pe kitna lagta (bachat dikhane ke liye)
+  const bulkSum = SKUS.reduce((s, x, i) => s + qty[i] * (x.r ?? 0), 0);
   return {
-    count, // rate wale paudhe
+    count: t.count, // rate wale paudhe (crate × 40 bhi)
+    units: t.units,
+    bulkCount: t.bulkCount, // 25 ki ginti mein aane wale
     lines: items.length,
     unpriced,
-    total: t.sum,
+    total: t.sum, // sirf paudhe
+    delivery: t.delivery,
+    grand: t.grand, // paudhe + delivery
     bulk: t.bulk,
-    toBulk: t.bulk ? 0 : Math.max(0, CHECKOUT.bulkFrom - count),
+    toBulk: t.bulk ? 0 : Math.max(0, CHECKOUT.bulkFrom - t.bulkCount),
     // 25 pure hone pe kitna bachega (abhi ke paudhon pe)
     bulkSaving: t.bulk ? 0 : t.sum - bulkSum,
   };
 }
 
-// Ek paudhe ka rate, cart ki kul ginti ke hisaab se
-export const unitFor = (product, cartCount) =>
-  !product?.sellable ? null : cartCount >= CHECKOUT.bulkFrom ? product.bulkRate : product.retail;
+// Ek paudhe (kism) ka rate, cart ki thok-ginti ke hisaab se · null = rate nahi
+export function unitFor(product, variety, bulkCount) {
+  const rt = priceOf(product, variety);
+  return rt ? (bulkCount >= CHECKOUT.bulkFrom ? rt.w : rt.r) : null;
+}
 
 export const money = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");

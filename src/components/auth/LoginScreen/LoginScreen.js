@@ -61,7 +61,7 @@ export default function LoginScreen() {
       <div className={s.card}>
         <LoginGate
           cart={items}
-          summary={toCheckout && items.length ? `${t(ST.cartBar)(sum.count)} · ${money(sum.total)}` : undefined}
+          summary={toCheckout && items.length ? `${t(ST.cartBar)(sum.count)} · ${money(sum.grand)}` : undefined}
           title={
             toCheckout ? undefined : next.startsWith("/account") ? tr(AT.accountTitle, lang) : tr(AT.loginTitle, lang)
           }

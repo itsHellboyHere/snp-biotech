@@ -88,7 +88,7 @@ export default function SearchBox({ initial = "", autoFocus = false, className =
                   {t(p.name)}
                   <span className={s.sub}>{lang === "en" ? p.name.hi : p.name.en}</span>
                 </span>
-                <span className={s.price}>{p.sellable ? money(p.retail) : t(ST.askRate)}</span>
+                <span className={s.price}>{p.sellable ? `${money(p.retail)}${p.priceFrom ? ` ${t(ST.priceFrom)}` : ""}` : t(p.special ? ST.special : p.off ? ST.offline : ST.askRate)}</span>
               </LocaleLink>
             </li>
           ))}

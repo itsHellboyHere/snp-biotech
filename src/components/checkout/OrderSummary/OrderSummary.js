@@ -8,7 +8,8 @@ import { money, unitRate } from "../checkoutModel";
 import ui from "../ui.module.css";
 import styles from "./OrderSummary.module.css";
 
-/* Bill: chune hue paudhe, kul, delivery "पैकिंग के बाद", aur ek bada button.
+/* Bill: chune hue paudhe, paudhon ka kul, delivery (fal ₹60/paudha + baaki ginti se), kul = ek payment, aur ek bada button.
+   50+ baaki paudhe → unki delivery "क्रेट से, पैकिंग के बाद" (kul mein nahi).
    Desktop pe daayein chipka rehta hai; phone pe step 3 ke andar. */
 export default function OrderSummary({ qty, totals, orderId, onPrimary, primaryLabel, stage, compact = false }) {
   const { lang, t } = useLang();
@@ -31,6 +32,7 @@ export default function OrderSummary({ qty, totals, orderId, onPrimary, primaryL
         <ul className={styles.lines}>
           {picked.map(({ p, q }) => {
             const u = unitRate(p, totals.bulkCount);
+            // crate wale (eucalyptus) — "× 2 क्रेट"
             return (
               <li key={p.id}>
                 <span className={styles.lname}>
@@ -59,16 +61,31 @@ export default function OrderSummary({ qty, totals, orderId, onPrimary, primaryL
           </dt>
           <dd lang="en">{money(totals.sum)}</dd>
         </div>
-        <div className={styles.muted}>
-          <dt>
-            <Truck size={15} strokeWidth={2} aria-hidden="true" />
-            {t(CT.summary.delivery)}
-          </dt>
-          <dd>{t(CT.summary.deliveryLater)}</dd>
-        </div>
+        {totals.delivery.fruit.n ? (
+          <div className={styles.muted}>
+            <dt>
+              <Truck size={15} strokeWidth={2} aria-hidden="true" />
+              {CT.summary.deliveryFruit[lang](totals.delivery.fruit.n)}
+            </dt>
+            <dd lang="en">{money(totals.delivery.fruit.amount)}</dd>
+          </div>
+        ) : null}
+        {totals.delivery.other.n ? (
+          <div className={styles.muted}>
+            <dt>
+              <Truck size={15} strokeWidth={2} aria-hidden="true" />
+              {CT.summary.deliveryOther[lang](totals.delivery.other.n)}
+            </dt>
+            {totals.delivery.other.amount == null ? (
+              <dd>{t(CT.summary.deliveryCrate)}</dd>
+            ) : (
+              <dd lang="en">{money(totals.delivery.other.amount)}</dd>
+            )}
+          </div>
+        ) : null}
         <div className={styles.grand}>
           <dt>{t(CT.summary.payNow)}</dt>
-          <dd lang="en">{money(totals.sum)}</dd>
+          <dd lang="en">{money(totals.grand)}</dd>
         </div>
       </dl>
 
@@ -87,7 +104,11 @@ export default function OrderSummary({ qty, totals, orderId, onPrimary, primaryL
       ) : null}
 
       {/* Phone (compact) pe ye baat step 1 ke notice + "डिलीवरी चार्ज: पैकिंग के बाद" mein aa chuki */}
-      {!compact ? <p className={styles.note}>{t(CT.summary.deliveryNote)}</p> : null}
+      {!compact ? (
+        <p className={styles.note}>
+          {t(totals.delivery.pending ? CT.summary.deliveryNotePending : CT.summary.deliveryNote)}
+        </p>
+      ) : null}
       <p className={styles.secure}>
         <ShieldCheck size={16} strokeWidth={2} aria-hidden="true" />
         {t(CT.summary.secure)}

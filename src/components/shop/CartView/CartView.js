@@ -7,7 +7,7 @@ import { useLang } from "@/i18n/LangProvider";
 import { localize } from "@/i18n/config";
 import LocaleLink from "@/i18n/LocaleLink";
 import { useOrder, removeItem } from "@/components/plants/orderStore";
-import { getProduct, getVariety, cartSummary, unitFor, money } from "@/lib/catalog/catalog";
+import { getProduct, getVariety, cartSummary, unitFor, priceOf, money } from "@/lib/catalog/catalog";
 import { useSession, refreshSession } from "@/components/auth/sessionStore";
 import { useCartSync, loadServerCart } from "@/components/auth/cartSync";
 import ErrorState from "@/components/feedback/ErrorState/ErrorState";
@@ -26,7 +26,8 @@ export default function CartView() {
   const sync = useCartSync();
   const sum = cartSummary(items);
   const lines = items.map((it) => ({ ...it, p: getProduct(it.id) })).filter((l) => l.p);
-  const retailSum = lines.reduce((a, l) => a + (l.p.sellable ? l.p.retail * l.qty : 0), 0);
+  // sab retail pe kitna (bachat dikhane ke liye) — har kism ka apna rate
+  const retailSum = lines.reduce((a, l) => a + (priceOf(l.p, l.variety)?.r ?? 0) * l.qty, 0);
   const saving = sum.bulk ? retailSum - sum.total : 0;
 
   const proceed = () => {
@@ -100,7 +101,9 @@ export default function CartView() {
         <ul className={s.lines}>
           {lines.map(({ p, variety, qty }) => {
             const v = getVariety(p, variety);
-            const unit = unitFor(p, sum.count);
+            const unit = unitFor(p, variety, sum.bulkCount);
+            const rt = priceOf(p, variety);
+            const per = p.unit === "crate" ? t(ST.perCrate)(p.per) : t(ST.perPlant);
             return (
               <li key={`${p.id}|${variety ?? ""}`} className={s.line}>
                 <LocaleLink href={p.href} className={s.thumb}>
@@ -114,11 +117,17 @@ export default function CartView() {
                   <span className={s.sub}>{lang === "en" ? p.name.hi : p.name.en}</span>
                   {unit ? (
                     <span className={s.unit}>
-                      {money(unit)} {t(ST.perPlant)}
-                      {sum.bulk && p.retail > unit ? <del className={s.strike}>{money(p.retail)}</del> : null}
+                      {money(unit)} {per}
+                      {sum.bulk && rt && rt.r > unit ? <del className={s.strike}>{money(rt.r)}</del> : null}
                     </span>
                   ) : (
-                    <span className={s.ask}>{t(ST.askRate)}</span>
+                    <span className={s.ask}>
+                      {p.varietyOnly && !variety ? (
+                        <LocaleLink href={p.href}>{t(ST.chooseVariety)} →</LocaleLink>
+                      ) : (
+                        t(p.special ? ST.special : p.off ? ST.offline : ST.askRate)
+                      )}
+                    </span>
                   )}
                   <div className={s.tools}>
                     <div className={s.stepper}>
@@ -156,13 +165,25 @@ export default function CartView() {
                 <dd>− {money(saving)}</dd>
               </div>
             ) : null}
-            <div>
-              <dt>{t(ST.delivery)}</dt>
-              <dd className={s.muted}>{t(ST.deliveryAtCheckout)}</dd>
-            </div>
+            {sum.delivery.fruit.n ? (
+              <div>
+                <dt>{t(ST.deliveryFruit)(sum.delivery.fruit.n)}</dt>
+                <dd>{money(sum.delivery.fruit.amount)}</dd>
+              </div>
+            ) : null}
+            {sum.delivery.other.n ? (
+              <div>
+                <dt>{t(ST.deliveryOther)(sum.delivery.other.n)}</dt>
+                {sum.delivery.other.amount == null ? (
+                  <dd className={s.muted}>{t(ST.deliveryCrate)}</dd>
+                ) : (
+                  <dd>{money(sum.delivery.other.amount)}</dd>
+                )}
+              </div>
+            ) : null}
             <div className={s.total}>
               <dt>{t(ST.totalNow)}</dt>
-              <dd>{money(sum.total)}</dd>
+              <dd>{money(sum.grand)}</dd>
             </div>
           </dl>
           {sum.unpriced ? <p className={s.note}>{t(ST.unpricedNote)}</p> : null}
@@ -181,7 +202,7 @@ export default function CartView() {
       <div className={s.mobileBar}>
         <span className={s.mbLeft}>
           <span className={s.mbSmall}>{t(ST.totalNow)}</span>
-          <strong>{money(sum.total)}</strong>
+          <strong>{money(sum.grand)}</strong>
         </span>
         <button type="button" className={s.mbBtn} onClick={proceed}>
           <span className={s.lbl}>{t(ST.placeOrder)}</span>
