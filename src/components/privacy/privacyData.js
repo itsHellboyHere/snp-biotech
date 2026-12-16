@@ -40,8 +40,46 @@ export const SECTIONS = [
     ],
   },
   {
+    id: "google",
+    title: { hi: "2. Google से लॉगिन (Google user data)", en: "2. Sign in with Google (Google user data)" },
+    p: [
+      {
+        hi: "“Google से जारी रखें” चुनने पर Google हमें सिर्फ़ ये जानकारी देता है: आपका नाम, ईमेल पता और प्रोफ़ाइल फ़ोटो (Google के “openid”, “email” और “profile” स्कोप)। हम Google से इसके अलावा कुछ नहीं माँगते — न पासवर्ड, न संपर्क, न Gmail, न Drive, न कोई और फ़ाइल।",
+        en: "When you choose “Continue with Google”, Google shares only this with us: your name, email address and profile photo (Google’s “openid”, “email” and “profile” scopes). We request nothing else from Google — no password, contacts, Gmail, Drive or any other files.",
+      },
+    ],
+    li: [
+      {
+        hi: "इस्तेमाल: सिर्फ़ आपको लॉगिन कराने, आपका खाता पहचानने, आपके ऑर्डर और सेव पते आपके खाते में दिखाने, और ऑर्डर के बारे में आपसे संपर्क करने के लिए।",
+        en: "Use: only to sign you in, identify your account, show your orders and saved addresses in your account, and contact you about your orders.",
+      },
+      {
+        hi: "रखना: Google Firebase (हमारा लॉगिन और डेटाबेस) पर, सुरक्षित रूप से; जब तक आपका खाता है।",
+        en: "Storage: securely on Google Firebase (our login and database service), for as long as your account exists.",
+      },
+      {
+        hi: "साझा करना: यह Google डेटा हम किसी को बेचते नहीं, विज्ञापन के लिए इस्तेमाल नहीं करते, और किसी को नहीं देते — सिवाय उन सेवाओं के जो वेबसाइट चलाती हैं (सेक्शन 4 में लिखी), या जब कानून माँगे।",
+        en: "Sharing: we do not sell this Google data, do not use it for advertising, and do not share it with anyone — except the services that run the website (listed in section 4), or when required by law.",
+      },
+      {
+        hi: "AI: Google से मिला डेटा किसी AI / मशीन-लर्निंग मॉडल को बनाने या सिखाने में इस्तेमाल नहीं होता।",
+        en: "AI: data received from Google is not used to develop, improve or train any AI / machine-learning model.",
+      },
+      {
+        hi: "हटाना: “मेरा खाता हटाएँ” से या हमें लिखकर आप यह डेटा कभी भी हटवा सकते हैं। आप myaccount.google.com/permissions पर जाकर SNP Biotech की पहुँच भी हटा सकते हैं।",
+        en: "Deletion: you can have this data deleted at any time via “Delete my account” or by writing to us. You can also remove SNP Biotech’s access at myaccount.google.com/permissions.",
+      },
+    ],
+    after: [
+      {
+        hi: "Google APIs से मिली जानकारी का इस्तेमाल और किसी दूसरे ऐप को भेजना Google API Services User Data Policy के अनुसार होगा, जिसमें Limited Use की शर्तें भी शामिल हैं।",
+        en: "SNP Biotech’s use and transfer to any other app of information received from Google APIs will adhere to the Google API Services User Data Policy, including the Limited Use requirements.",
+      },
+    ],
+  },
+  {
     id: "use",
-    title: { hi: "2. यह जानकारी किस काम आती है", en: "2. How we use it" },
+    title: { hi: "3. यह जानकारी किस काम आती है", en: "3. How we use it" },
     li: [
       { hi: "आपका ऑर्डर बनाना, पेमेंट जाँचना, पौधे पैक करके सही पते पर भेजना।", en: "To create your order, verify payment, pack the plants and deliver them to the right address." },
       {
@@ -62,7 +100,7 @@ export const SECTIONS = [
   },
   {
     id: "share",
-    title: { hi: "3. जानकारी किसे दी जाती है", en: "3. Who we share it with" },
+    title: { hi: "4. जानकारी किसे दी जाती है", en: "4. Who we share it with" },
     p: [
       {
         hi: "सिर्फ़ उतनी, जितनी काम के लिए ज़रूरी हो:",
@@ -90,7 +128,7 @@ export const SECTIONS = [
   },
   {
     id: "keep",
-    title: { hi: "4. कितने समय तक रखते हैं", en: "4. How long we keep it" },
+    title: { hi: "5. कितने समय तक रखते हैं", en: "5. How long we keep it" },
     li: [
       {
         hi: "ऑर्डर और पेमेंट का रिकॉर्ड: जितने समय तक हिसाब-किताब और टैक्स कानून के लिए ज़रूरी हो।",
@@ -106,7 +144,7 @@ export const SECTIONS = [
   },
   {
     id: "rights",
-    title: { hi: "5. आपके अधिकार", en: "5. Your rights" },
+    title: { hi: "6. आपके अधिकार", en: "6. Your rights" },
     p: [
       {
         hi: "डिजिटल व्यक्तिगत डेटा संरक्षण अधिनियम, 2023 (DPDP Act) के तहत आप:",
@@ -129,7 +167,7 @@ export const SECTIONS = [
   },
   {
     id: "safety",
-    title: { hi: "6. सुरक्षा", en: "6. Security" },
+    title: { hi: "7. सुरक्षा", en: "7. Security" },
     p: [
       {
         hi: "वेबसाइट पूरी तरह HTTPS (ताले वाली सुरक्षित कड़ी) पर चलती है। ऑर्डर का डेटा सीधे ब्राउज़र से नहीं खुलता — सिर्फ़ हमारे सर्वर से, और सिर्फ़ उसी व्यक्ति को जिसका ऑर्डर है। ऑर्डर देखने-बदलने वाला एडमिन पैनल सिर्फ़ SNP Biotech के चुने हुए लोगों के लिए है।",
@@ -139,7 +177,7 @@ export const SECTIONS = [
   },
   {
     id: "children",
-    title: { hi: "7. बच्चे", en: "7. Children" },
+    title: { hi: "8. बच्चे", en: "8. Children" },
     p: [
       {
         hi: "ऑर्डर और खाता 18 साल से ज़्यादा उम्र वालों के लिए है। बच्चे किसी बड़े की मदद से ही ऑर्डर करें।",
@@ -149,7 +187,7 @@ export const SECTIONS = [
   },
   {
     id: "changes",
-    title: { hi: "8. इस नीति में बदलाव", en: "8. Changes to this policy" },
+    title: { hi: "9. इस नीति में बदलाव", en: "9. Changes to this policy" },
     p: [
       {
         hi: "जब हम कुछ नया जोड़ेंगे, यह पेज बदलेगा और ऊपर की तारीख़ भी। बड़े बदलाव पर हम वेबसाइट पर साफ़ बताएँगे।",
@@ -160,7 +198,7 @@ export const SECTIONS = [
 ];
 
 export const CONTACT = {
-  title: { hi: "9. संपर्क / शिकायत", en: "9. Contact / grievances" },
+  title: { hi: "10. संपर्क / शिकायत", en: "10. Contact / grievances" },
   line: {
     hi: "अपनी जानकारी से जुड़े किसी भी सवाल, सुधार, हटाने या शिकायत के लिए:",
     en: "For any question, correction, deletion or complaint about your information:",

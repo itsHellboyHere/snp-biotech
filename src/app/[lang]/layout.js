@@ -5,8 +5,6 @@ import "../globals.css";
 import SmoothScroll from "@/components/providers/SmoothScroll";
 import Navbar from "@/components/nav/Navbar/Navbar";
 import Footer from "@/components/footer/Footer/Footer";
-import Loader from "@/components/loader/Loader";
-import LoaderBoot from "@/components/loader/LoaderBoot";
 import AppToaster from "@/components/providers/AppToaster/AppToaster";
 import { LangProvider } from "@/i18n/LangProvider";
 import { LOCALES, hasLocale } from "@/i18n/config";
@@ -102,15 +100,11 @@ export default async function RootLayout({ children, params }) {
   if (!hasLocale(lang)) notFound();
 
   return (
-    // suppressHydrationWarning: LoaderBoot script <html> pe data-loader lagata hai (React se pehle)
-    <html lang={lang} id="top" className={fontVariables} suppressHydrationWarning>
+    <html lang={lang} id="top" className={fontVariables}>
       <body>
-        {/* Sabse pehle: dobara aane pe loader ki jhalak bhi na dikhe */}
-        <LoaderBoot />
         <LangProvider lang={lang}>
           <SmoothScroll />
-          {/* Site khulne wala loader — kaunsa: components/loader/loaderConfig.js (ACTIVE) */}
-          <Loader />
+          {/* Loader hata diya (Dec 2026): Google ka checker / dheema net — page ka asli text turant dikhe */}
           <Navbar />
           {children}
           <Footer />

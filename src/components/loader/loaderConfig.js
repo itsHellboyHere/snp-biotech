@@ -6,7 +6,7 @@
 // =========================================================
 
 export const LOADER = {
-  ACTIVE: "seed",
+  ACTIVE: "off", // layout se bhi hata hai — wapas lana ho to dono jagah
   // false = har baar site khulne / refresh pe loader (normal websites jaisa)
   // true  = ek tab mein sirf pehli baar
   ONCE_PER_TAB: false,
