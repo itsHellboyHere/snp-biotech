@@ -1,0 +1,46 @@
+// =========================================================
+// Login / account ka saara text (hi / en)
+// =========================================================
+
+export const AT = {
+  title: { hi: "ऑर्डर पक्का करें", en: "Confirm your order" },
+  lead: {
+    hi: "एक टैप में, बिना पासवर्ड। आपके सारे ऑर्डर और पता सेव रहेंगे।",
+    en: "One tap, no password. Your orders and address stay saved.",
+  },
+  google: { hi: "Google से जारी रखें", en: "Continue with Google" },
+  googleBusy: { hi: "Google खुल रहा है…", en: "Opening Google…" },
+  or: { hi: "या", en: "or" },
+  guest: { hi: "बिना लॉगिन ऑर्डर करें", en: "Order without login" },
+  guestNote: {
+    hi: "बिना लॉगिन भी पूरा ऑर्डर होता है। बाद में ऑर्डर नंबर और फ़ोन से स्टेटस देखें।",
+    en: "You can order fully without login. Check status later with order number and phone.",
+  },
+  inAppTitle: { hi: (app) => `आप ${app ?? "इस ऐप"} के अंदर हैं`, en: (app) => `You're inside ${app ?? "an app"}` },
+  inAppBody: {
+    hi: "यहाँ Google लॉगिन नहीं चलता। Chrome में खोलें, आपकी सूची साथ जाएगी।",
+    en: "Google login doesn't work here. Open in Chrome — your list comes along.",
+  },
+  inAppBodyIos: {
+    hi: "यहाँ Google लॉगिन नहीं चलता। ऊपर ••• दबाकर “Safari में खोलें” चुनें — लिंक कॉपी हो गया है।",
+    en: "Google login doesn't work here. Tap ••• at the top and choose “Open in Safari” — link copied.",
+  },
+  openChrome: { hi: "Chrome में खोलें", en: "Open in Chrome" },
+  copyLink: { hi: "लिंक कॉपी करें", en: "Copy link" },
+  copied: { hi: "लिंक कॉपी हो गया", en: "Link copied" },
+  privacy: {
+    hi: ["आगे बढ़कर आप हमारी ", "गोपनीयता नीति", " से सहमत हैं।"],
+    en: ["By continuing you agree to our ", "privacy policy", "."],
+  },
+  err: {
+    cancelled: { hi: "लॉगिन बीच में रुक गया। फिर से कोशिश करें।", en: "Login was cancelled. Try again." },
+    network: { hi: "इंटरनेट धीमा है। फिर से कोशिश करें।", en: "Network is slow. Please try again." },
+    not_configured: {
+      hi: "Google लॉगिन अभी चालू नहीं है। बिना लॉगिन ऑर्डर करें।",
+      en: "Google login isn't set up yet. Please order without login.",
+    },
+    generic: { hi: "लॉगिन नहीं हो पाया। बिना लॉगिन ऑर्डर कर सकते हैं।", en: "Couldn't log in. You can order without login." },
+  },
+};
+
+export const t = (v, lang) => (v && typeof v === "object" && "hi" in v ? v[lang] ?? v.hi : v);

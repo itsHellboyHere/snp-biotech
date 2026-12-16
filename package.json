@@ -7,9 +7,12 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "media:upload": "node scripts/cloudinary-upload.mjs"
+    "media:upload": "node scripts/cloudinary-upload.mjs",
+    "firebase:check": "node scripts/firebase-check.mjs"
   },
   "dependencies": {
+    "firebase": "^13.5.1",
+    "firebase-admin": "^14.7.0",
     "gsap": "^3.15.0",
     "lenis": "^1.3.27",
     "lucide-react": "^1.59.0",
@@ -18,6 +21,7 @@
     "qrcode-generator": "^2.0.4",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "server-only": "^0.0.1",
     "sonner": "^2.0.8"
   },
   "devDependencies": {

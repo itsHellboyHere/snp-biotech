@@ -42,3 +42,7 @@ next-env.d.ts
 
 # raw Grok clips (heavy) — frames in public/hero are generated from these
 /media-src
+
+# Firebase service account key (secret) — galti se folder mein rakh di to bhi git mein na jaaye
+*firebase-adminsdk*.json
+service-account*.json
