@@ -12,6 +12,7 @@ import ErrorState from "@/components/feedback/ErrorState/ErrorState";
 import { toastError } from "@/components/feedback/apiErrors";
 import { fetchAdminOrders, setAdminDemo } from "../adminApi";
 import { AD } from "../adminText";
+import { RANGE_KEYS, rangeOf } from "../adminFormat";
 import AdminNav from "../AdminNav/AdminNav";
 import StatsGrid from "../StatsGrid/StatsGrid";
 import OrdersBoard from "../OrdersBoard/OrdersBoard";
@@ -39,6 +40,10 @@ export default function AdminApp() {
   const tab = TABS.includes(params.get("tab")) ? params.get("tab") : "orders";
   const openId = params.get("o");
   const demoParam = params.get("demo") === "1";
+  // Tareekh URL mein: ?r=7d · ?r=custom&df=2026-12-01&dt=2026-12-15 (default 30 din)
+  const rangeKey = RANGE_KEYS.includes(params.get("r")) ? params.get("r") : "30d";
+  const custom = { from: params.get("df") ?? "", to: params.get("dt") ?? "" };
+  const rangeSig = `${rangeKey}|${custom.from}|${custom.to}`;
   setAdminDemo(demoParam); // har API call ke saath ?demo=1 (server nakli data deta hai)
 
   const [data, setData] = useState(null); // { orders, stats, now }
@@ -48,16 +53,31 @@ export default function AdminApp() {
 
   const isAdmin = session.status === "in" && session.isAdmin;
 
+  // Abhi ki tareekh (load ke andar padhne ke liye) — render ke baad, load wale effect se pehle
+  const sigRef = useRef(rangeSig);
+  useEffect(() => {
+    sigRef.current = rangeSig;
+  }, [rangeSig]);
+
   const load = useCallback(
     async ({ quiet = false } = {}) => {
-      if (loadingRef.current) return;
-      loadingRef.current = true;
+      const sig = sigRef.current;
+      const [k, df, dt] = sig.split("|");
+      loadingRef.current = sig;
       setLoading(true);
-      const r = await fetchAdminOrders();
+      const r = await fetchAdminOrders(rangeOf(k, { from: df, to: dt }));
+      if (loadingRef.current !== sig) return; // beech mein tareekh badal gayi — purana jawab chhodo
       loadingRef.current = false;
       setLoading(false);
       if (r.ok) {
-        setData({ orders: r.orders ?? [], total: r.total ?? null, stats: r.stats, now: r.now ?? Date.now(), demo: Boolean(r.demo) });
+        setData({
+          orders: r.orders ?? [],
+          capped: Boolean(r.capped),
+          cap: r.cap ?? 0,
+          stats: r.stats,
+          now: r.now ?? Date.now(),
+          demo: Boolean(r.demo),
+        });
         setErr(null);
       } else if (quiet) {
         if (r.error !== "offline") toastError(r, { id: "admin-refresh" });
@@ -82,7 +102,7 @@ export default function AdminApp() {
       clearInterval(tm);
       document.removeEventListener("visibilitychange", onVis);
     };
-  }, [isAdmin, load, demoParam]);
+  }, [isAdmin, load, demoParam, rangeSig]);
 
   const setQuery = useCallback(
     (patch, { push = false } = {}) => {
@@ -201,7 +221,11 @@ export default function AdminApp() {
             ) : (
               <OrdersBoard
                 orders={data?.orders}
-                total={data?.total}
+                capped={data?.capped}
+                cap={data?.cap}
+                range={rangeKey}
+                custom={custom}
+                onRange={(k, c) => setQuery({ r: k === "30d" ? null : k, df: k === "custom" ? c?.from : null, dt: k === "custom" ? c?.to : null })}
                 now={data?.now}
                 loading={loading}
                 onRefresh={() => load()}

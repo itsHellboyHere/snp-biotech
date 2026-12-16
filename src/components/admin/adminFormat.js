@@ -61,3 +61,72 @@ export const backStage = { paid: "received", packed: "paid", courierpaid: "packe
 
 export const digitsOnly = (s) => String(s ?? "").replace(/\D/g, "");
 export const waUrl = (phone) => `https://wa.me/91${digitsOnly(phone).slice(-10)}`;
+
+/* ---------- Date range (India ka din — browser kahin bhi ho) ---------- */
+const DAY = 86_400_000;
+const IST = 5.5 * 3_600_000;
+export const istDayStart = (t = Date.now()) => {
+  const x = t + IST;
+  return x - (x % DAY) - IST;
+};
+// "2026-12-16" (IST) ↔ ms
+export const ymd = (t) => new Date(t + IST).toISOString().slice(0, 10);
+export const fromYmd = (s) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s ?? ""));
+  return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) - IST : null;
+};
+const monthStart = (t) => {
+  const d = new Date(t + IST);
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) - IST;
+};
+
+export const RANGE_KEYS = ["today", "yesterday", "7d", "30d", "month", "lastmonth", "all", "custom"];
+
+// { from, to } ms (to shaamil nahi; null = khula)
+export function rangeOf(key, custom = {}, now = Date.now()) {
+  const today = istDayStart(now);
+  switch (key) {
+    case "today":
+      return { from: today, to: null };
+    case "yesterday":
+      return { from: today - DAY, to: today };
+    case "7d":
+      return { from: today - 6 * DAY, to: null };
+    case "month":
+      return { from: monthStart(now), to: null };
+    case "lastmonth": {
+      const m = monthStart(now);
+      return { from: monthStart(m - DAY), to: m };
+    }
+    case "all":
+      return { from: null, to: null };
+    case "custom": {
+      const f = fromYmd(custom.from);
+      const t = fromYmd(custom.to);
+      return { from: f, to: t != null ? t + DAY : null };
+    }
+    default: // 30d
+      return { from: today - 29 * DAY, to: null };
+  }
+}
+
+// Din ki patti ke liye: "आज" / "कल" / "शनिवार, 12 दिसंबर"
+export function dayHead(ms, lang, now = Date.now()) {
+  const d = istDayStart(ms);
+  const today = istDayStart(now);
+  const full = new Date(ms).toLocaleDateString(lang === "en" ? "en-IN" : "hi-IN", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: "Asia/Kolkata",
+  });
+  if (d === today) return `${lang === "en" ? "Today" : "आज"} · ${full}`;
+  if (d === today - DAY) return `${lang === "en" ? "Yesterday" : "कल"} · ${full}`;
+  return full;
+}
+
+export const timeOnly = (ms, lang) =>
+  ms ? new Date(ms).toLocaleTimeString(lang === "en" ? "en-IN" : "hi-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }) : "—";
+
+export const dateShort = (ms, lang) =>
+  ms ? new Date(ms).toLocaleDateString(lang === "en" ? "en-IN" : "hi-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }) : "—";

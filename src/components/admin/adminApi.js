@@ -10,7 +10,13 @@ export const setAdminDemo = (on) => {
 const d = (path) => (demo ? `${path}${path.includes("?") ? "&" : "?"}demo=1` : path);
 
 // Admin ke API — sab { ok, ... } | { ok:false, error } (throw nahi)
-export const fetchAdminOrders = () => api(d("/api/admin/orders"), { timeout: 20_000 });
+export const fetchAdminOrders = ({ from, to } = {}) => {
+  const q = new URLSearchParams();
+  if (from) q.set("from", String(from));
+  if (to) q.set("to", String(to));
+  const qs = q.toString();
+  return api(d(`/api/admin/orders${qs ? `?${qs}` : ""}`), { timeout: 25_000 });
+};
 export const fetchAdminOrder = (id) => api(d(`/api/admin/orders/${encodeURIComponent(id)}`));
 export const patchAdminOrder = (id, body) =>
   api(d(`/api/admin/orders/${encodeURIComponent(id)}`), { method: "PATCH", body });

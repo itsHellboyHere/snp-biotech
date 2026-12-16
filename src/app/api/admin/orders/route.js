@@ -1,5 +1,5 @@
 // =========================================================
-// GET  /api/admin/orders        — naye 400 order (chhota roop) + hisaab  → { ok, orders, stats }
+// GET  /api/admin/orders?from=&to= — us range ke order (chhota roop, 2000 tak) + hisaab → { ok, orders, capped, stats }
 // POST /api/admin/orders        — admin kisi ke liye order banaye (phone / dukaan pe aaya order)
 //   body: { name, phone, address{line, city, dist, state, pin}, note, items[{plantId, qty}], paid, utr, uid? }
 //   uid = purana login wala grahak (CustomerPicker se) — order uske account mein
@@ -10,25 +10,43 @@ import { after } from "next/server";
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { db } from "@/lib/server/firebaseAdmin";
 import { requireAdmin } from "@/lib/server/adminAuth";
-import { listOrders, adminRow, adminDetail, statsOf, totalsAllTime } from "@/lib/server/adminOrders";
+import { listOrdersRange, inRange, statsFrom, adminRow, adminDetail, statsOf, totalsAllTime, RANGE_CAP } from "@/lib/server/adminOrders";
 import { isDemo, demoStore, demoTotals } from "@/lib/server/adminDemo";
 import { createOrder, validateCustomer } from "@/lib/server/orders";
 import { postOrderToSheet } from "@/lib/server/sheet";
 import { json, fail, sameOrigin, readJson, guard } from "@/lib/server/http";
 
-const LIST = 400; // browser ko itne naye order (khoj/filter inhi mein)
+// ?from=<ms>&to=<ms> — us date range ke saare order (RANGE_CAP tak). Filter / khoj / page browser mein.
+// Hisaab (aaj / 7 / 30 din) hamesha pichhle 30 din se — range 30 din wali ho to wahi list dobara.
+const num = (v) => {
+  const n = Number(v);
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : null;
+};
 
 export const GET = guard(async (request) => {
   const { admin, res } = await requireAdmin();
   if (!admin) return res;
+  const sp = new URL(request.url).searchParams;
+  const from = num(sp.get("from"));
+  const to = num(sp.get("to"));
+  const sFrom = statsFrom();
+  const sameAsStats = from === sFrom && !to;
+
   if (isDemo(request)) {
     // DEMO: memory ka data (DB nahi) — ADMIN_DEMO=1 ya ?demo=1
     const { orders } = demoStore();
-    const stats = { ...statsOf(orders), ...demoTotals() };
-    return json({ ok: true, demo: true, orders: orders.slice(0, LIST).map(adminRow), total: orders.length, stats, now: Date.now() });
+    const range = inRange(orders, from, to);
+    const stats = { ...statsOf(inRange(orders, sFrom, null).list), ...demoTotals() };
+    return json({ ok: true, demo: true, orders: range.list.map(adminRow), capped: range.capped, cap: RANGE_CAP, stats, now: Date.now() });
   }
-  const [orders, totals] = await Promise.all([listOrders(LIST), totalsAllTime()]);
-  return json({ ok: true, orders: orders.map(adminRow), total: null, stats: { ...statsOf(orders), ...totals }, now: Date.now() });
+
+  const [range, last30, totals] = await Promise.all([
+    listOrdersRange(from, to),
+    sameAsStats ? null : listOrdersRange(sFrom, null),
+    totalsAllTime(),
+  ]);
+  const stats = { ...statsOf((last30 ?? range).list), ...totals };
+  return json({ ok: true, orders: range.list.map(adminRow), capped: range.capped, cap: RANGE_CAP, stats, now: Date.now() });
 });
 
 export const POST = guard(async (request) => {

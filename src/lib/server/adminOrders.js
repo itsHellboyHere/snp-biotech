@@ -90,6 +90,30 @@ export async function listOrders(limit = 400) {
   return snap.docs.map((d) => d.data());
 }
 
+/* ---------- Date ki range ke order (naye pehle) — createdAt pe hi range + sort → koi naya index nahi
+   from/to = ms (to shaamil nahi). cap se zyada → { capped: true } (browser kehta hai: range chhoti karo) */
+export const RANGE_CAP = 2000;
+export async function listOrdersRange(from, to, cap = RANGE_CAP) {
+  let q = db().collection("orders");
+  if (from) q = q.where("createdAt", ">=", Timestamp.fromMillis(from));
+  if (to) q = q.where("createdAt", "<", Timestamp.fromMillis(to));
+  const snap = await q.orderBy("createdAt", "desc").limit(cap + 1).get();
+  const list = snap.docs.map((d) => d.data());
+  return { list: list.slice(0, cap), capped: list.length > cap };
+}
+
+// Wahi range memory ki list pe (demo)
+export function inRange(list, from, to, cap = RANGE_CAP) {
+  const out = list.filter((o) => {
+    const t = ms(o.createdAt) ?? 0;
+    return (!from || t >= from) && (!to || t < to);
+  });
+  return { list: out.slice(0, cap), capped: out.length > cap };
+}
+
+// Hisaab ke liye pichhle 30 din (IST) ki shuruaat
+export const statsFrom = (now = Date.now()) => istDayStart(now) - 29 * 86_400_000;
+
 /* ---------- Ab tak ka kul (sab order) + grahak — Firestore count/sum (sasta: ~1 read / 1000 doc) ----------
    Galti ho (purana SDK / index) → null, dashboard us hisse ko chhupa deta hai */
 export async function totalsAllTime() {
