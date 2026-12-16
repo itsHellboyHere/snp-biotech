@@ -12,6 +12,7 @@ import { useSession, setSignedIn } from "../sessionStore";
 import { adoptServerCart } from "../cartSync";
 import Skeleton, { SkeletonGroup } from "@/components/feedback/Skeleton/Skeleton";
 import { safeNext } from "../safeNext";
+import Spinner from "@/components/feedback/Spinner/Spinner";
 import { AT, t as tr } from "../authText";
 import { ST } from "@/components/shop/shopText";
 import s from "./LoginScreen.module.css";
@@ -40,8 +41,20 @@ export default function LoginScreen() {
     router.replace(localize(lang, next));
   };
 
-  // Pata nahi login hai ya nahi / login hai aur aage ja rahe → grey dhaancha (button jhapakna nahi)
-  if (session.status === "loading" || session.status === "in") {
+  // Login ho gaya, agla page khul raha → saaf loader (grey dhaancha nahi — user ko pata chale kaam ho gaya)
+  if (session.status === "in") {
+    return (
+      <div className={s.screen}>
+        <div className={`${s.card} ${s.going}`} role="status" aria-live="polite">
+          <Spinner size={30} />
+          <p className={s.goingText}>{tr(AT.redirecting, lang)}</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Pata nahi login hai ya nahi → grey dhaancha (button jhapakna nahi)
+  if (session.status === "loading") {
     return (
       <div className={s.screen}>
         <SkeletonGroup label={tr(AT.checking, lang)} className={`${s.card} ${s.skel}`}>

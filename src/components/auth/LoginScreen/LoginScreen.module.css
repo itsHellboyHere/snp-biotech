@@ -32,3 +32,22 @@
     padding: 44px 44px;
   }
 }
+
+/* Login ho gaya → agla page aa raha */
+.going {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 360px;
+  text-align: center;
+}
+
+.goingText {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--forest-900);
+}

@@ -6,7 +6,12 @@ import { toast } from "sonner";
 import { useLang } from "@/i18n/LangProvider";
 import LocaleLink from "@/i18n/LocaleLink";
 import { inAppBrowser, chromeIntentUrl } from "@/lib/browser/inAppBrowser";
-import { loginWithGoogle, completeRedirectLogin, linkWithCart } from "../authClient";
+import {
+  loginWithGoogle,
+  completeRedirectLogin,
+  linkWithCart,
+  hasPendingRedirect,
+} from "../authClient";
 import { copyText } from "@/components/checkout/checkoutModel";
 import { AT, t } from "../authText";
 import Spinner from "@/components/feedback/Spinner/Spinner";
@@ -25,7 +30,8 @@ import s from "./LoginGate.module.css";
 // UA sirf browser mein — server pe null (hydration same rahe), subscribe ki zaroorat nahi
 const noSubscribe = () => () => {};
 let cachedInApp;
-const readInApp = () => (cachedInApp === undefined ? (cachedInApp = inAppBrowser()) : cachedInApp);
+const readInApp = () =>
+  cachedInApp === undefined ? (cachedInApp = inAppBrowser()) : cachedInApp;
 const serverInApp = () => null;
 
 function GoogleMark() {
@@ -51,20 +57,33 @@ function GoogleMark() {
   );
 }
 
-export default function LoginGate({ cart = [], summary, onLoggedIn, onGuest, allowGuest = true, title }) {
+export default function LoginGate({
+  cart = [],
+  summary,
+  onLoggedIn,
+  onGuest,
+  allowGuest = true,
+  title,
+}) {
   const { lang } = useLang();
   const inApp = useSyncExternalStore(noSubscribe, readInApp, serverInApp);
   const [busy, setBusy] = useState(false);
+  // null · "popup" (Google ki khidki khuli) · "verify" (Google ne haan bola, server pe session ban raha / aage ja rahe)
+  const [phase, setPhase] = useState(null);
   const [error, setError] = useState(null);
   const [iosHint, setIosHint] = useState(false);
 
   // Redirect wale login se wapas aaye (popup block tha)? To yahin poora karo
   useEffect(() => {
     let alive = true;
+    // Google se laut ke aaye → turant "लॉगिन हो रहा है…" (khaali login card nahi)
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sessionStorage sirf browser mein
+    if (hasPendingRedirect()) setPhase("verify");
     completeRedirectLogin(cart).then((r) => {
-      if (!alive || !r) return;
-      if (r.ok) onLoggedIn?.(r);
-      else setError(r.error);
+      if (!alive) return;
+      if (r?.ok) return onLoggedIn?.(r); // phase "verify" hi rahe — page aage ja raha hai
+      setPhase(null);
+      if (r) setError(r.error);
     });
     return () => {
       alive = false;
@@ -74,14 +93,16 @@ export default function LoginGate({ cart = [], summary, onLoggedIn, onGuest, all
   }, []);
 
   async function google() {
-    if (busy) return;
-    setBusy(true);
+    if (busy || phase) return;
+    setPhase("popup");
     setError(null);
-    const r = await loginWithGoogle(cart);
+    const r = await loginWithGoogle(cart, {
+      onToken: () => setPhase("verify"),
+    });
     if (r.redirecting) return; // page Google pe ja raha hai
-    setBusy(false);
-    if (r.ok) onLoggedIn?.(r);
-    else setError(r.error === "cancelled" ? "cancelled" : r.error);
+    if (r.ok) return onLoggedIn?.(r); // loader bana rahe jab tak agla page na khule (button wapas na jhapke)
+    setPhase(null);
+    setError(r.error === "cancelled" ? "cancelled" : r.error);
   }
 
   async function openOutside() {
@@ -109,10 +130,17 @@ export default function LoginGate({ cart = [], summary, onLoggedIn, onGuest, all
       <div className={s.body}>
         {inApp ? (
           <div className={s.warn} role="note">
-            <Info size={24} strokeWidth={2} aria-hidden="true" className={s.warnIcon} />
+            <Info
+              size={24}
+              strokeWidth={2}
+              aria-hidden="true"
+              className={s.warnIcon}
+            />
             <div>
               <p className={s.warnTitle}>{t(AT.inAppTitle, lang)(inApp.app)}</p>
-              <p className={s.warnText}>{t(inApp.ios && iosHint ? AT.inAppBodyIos : AT.inAppBody, lang)}</p>
+              <p className={s.warnText}>
+                {t(inApp.ios && iosHint ? AT.inAppBodyIos : AT.inAppBody, lang)}
+              </p>
             </div>
           </div>
         ) : (
@@ -128,56 +156,93 @@ export default function LoginGate({ cart = [], summary, onLoggedIn, onGuest, all
           {inApp ? null : <p className={s.lead}>{t(AT.lead, lang)}</p>}
         </div>
 
-        <div className={s.actions}>
-          {inApp ? (
-            <>
-              <button type="button" className={s.primary} onClick={openOutside} disabled={busy}>
-                <span className={s.label}>{t(inApp.android ? AT.openChrome : AT.copyLink, lang)}</span>
-                {busy ? (
-                  <Spinner size={18} className={s.accentIcon} />
-                ) : (
-                  <ArrowUpRight size={20} strokeWidth={2.4} aria-hidden="true" className={s.accentIcon} />
-                )}
-              </button>
-              {allowGuest ? (
-                <>
-                  <button type="button" className={s.secondary} onClick={onGuest}>
-                    <span className={s.label}>{t(AT.guest, lang)}</span>
-                  </button>
-                  <p className={s.note}>{t(AT.guestNote, lang)}</p>
-                </>
-              ) : (
-                <LocaleLink href="/order/status" className={s.secondary}>
-                  <span className={s.label}>{t(AT.guestStatus, lang)}</span>
-                </LocaleLink>
-              )}
-            </>
-          ) : (
-            <>
-              <button type="button" className={s.google} onClick={google} disabled={busy} aria-busy={busy}>
-                {busy ? <Spinner size={20} /> : <GoogleMark />}
-                <span className={s.label}>{t(busy ? AT.googleBusy : AT.google, lang)}</span>
-              </button>
-              {errKey ? (
-                <p className={s.error} role="alert">
-                  {t(AT.err[errKey], lang)}
-                </p>
-              ) : null}
-              <div className={s.or} aria-hidden="true">
-                <span>{t(AT.or, lang)}</span>
-              </div>
-              {allowGuest ? (
-                <button type="button" className={s.link} onClick={onGuest}>
-                  {t(AT.guest, lang)}
+        {phase === "verify" ? (
+          <div className={s.verify} role="status" aria-live="polite">
+            <Spinner size={30} />
+            <p className={s.verifyTitle}>{t(AT.verifying, lang)}</p>
+            <p className={s.verifySub}>{t(AT.verifyingSub, lang)}</p>
+          </div>
+        ) : (
+          <div className={s.actions}>
+            {inApp ? (
+              <>
+                <button
+                  type="button"
+                  className={s.primary}
+                  onClick={openOutside}
+                  disabled={busy}
+                >
+                  <span className={s.label}>
+                    {t(inApp.android ? AT.openChrome : AT.copyLink, lang)}
+                  </span>
+                  {busy ? (
+                    <Spinner size={18} className={s.accentIcon} />
+                  ) : (
+                    <ArrowUpRight
+                      size={20}
+                      strokeWidth={2.4}
+                      aria-hidden="true"
+                      className={s.accentIcon}
+                    />
+                  )}
                 </button>
-              ) : (
-                <LocaleLink href="/order/status" className={s.link}>
-                  {t(AT.guestStatus, lang)}
-                </LocaleLink>
-              )}
-            </>
-          )}
-        </div>
+                {allowGuest ? (
+                  <>
+                    <button
+                      type="button"
+                      className={s.secondary}
+                      onClick={onGuest}
+                    >
+                      <span className={s.label}>{t(AT.guest, lang)}</span>
+                    </button>
+                    <p className={s.note}>{t(AT.guestNote, lang)}</p>
+                  </>
+                ) : (
+                  <LocaleLink href="/order/status" className={s.secondary}>
+                    <span className={s.label}>{t(AT.guestStatus, lang)}</span>
+                  </LocaleLink>
+                )}
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className={s.google}
+                  onClick={google}
+                  disabled={!!phase}
+                  aria-busy={!!phase}
+                >
+                  {phase ? <Spinner size={20} /> : <GoogleMark />}
+                  <span className={s.label}>
+                    {t(phase ? AT.googleBusy : AT.google, lang)}
+                  </span>
+                </button>
+                {phase === "popup" ? (
+                  <p className={s.hint} role="status">
+                    {t(AT.googleWait, lang)}
+                  </p>
+                ) : null}
+                {errKey ? (
+                  <p className={s.error} role="alert">
+                    {t(AT.err[errKey], lang)}
+                  </p>
+                ) : null}
+                <div className={s.or} aria-hidden="true">
+                  <span>{t(AT.or, lang)}</span>
+                </div>
+                {allowGuest ? (
+                  <button type="button" className={s.link} onClick={onGuest}>
+                    {t(AT.guest, lang)}
+                  </button>
+                ) : (
+                  <LocaleLink href="/order/status" className={s.link}>
+                    {t(AT.guestStatus, lang)}
+                  </LocaleLink>
+                )}
+              </>
+            )}
+          </div>
+        )}
       </div>
 
       <p className={s.privacy}>

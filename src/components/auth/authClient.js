@@ -68,11 +68,13 @@ const firebaseError = (e) => {
 };
 
 // { ok, user, isAdmin, cart } | { ok:false, error } | { redirecting:true }
-export async function loginWithGoogle(localCart = []) {
+// onToken: Google ne "haan" bol diya (popup band) — ab server pe session ban raha hai → UI "लॉगिन हो रहा है…"
+export async function loginWithGoogle(localCart = [], { onToken } = {}) {
   if (!firebaseReady()) return { ok: false, error: "not_configured" };
   try {
     const token = await (await firebase()).googleIdToken();
     if (!token) return { redirecting: true };
+    onToken?.();
     return await exchange(token, localCart);
   } catch (e) {
     return { ok: false, error: firebaseError(e) };
@@ -91,7 +93,7 @@ export async function completeRedirectLogin(localCart = []) {
   }
 }
 
-function hasPendingRedirect() {
+export function hasPendingRedirect() {
   try {
     for (let i = 0; i < sessionStorage.length; i++) {
       if (sessionStorage.key(i)?.startsWith("firebase:pendingRedirect")) return true;

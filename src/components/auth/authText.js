@@ -10,6 +10,10 @@ export const AT = {
   },
   google: { hi: "Google से जारी रखें", en: "Continue with Google" },
   googleBusy: { hi: "Google खुल रहा है…", en: "Opening Google…" },
+  googleWait: { hi: "Google वाली खिड़की में अपना खाता चुनें", en: "Pick your account in the Google window" },
+  verifying: { hi: "लॉगिन हो रहा है…", en: "Signing you in…" },
+  verifyingSub: { hi: "बस एक पल — आपका कार्ट और ऑर्डर जोड़ रहे हैं", en: "Just a moment — bringing in your cart and orders" },
+  redirecting: { hi: "लॉगिन हो गया, आगे ले जा रहे हैं…", en: "Signed in, taking you ahead…" },
   or: { hi: "या", en: "or" },
   guestStatus: {
     hi: "बिना लॉगिन वाला ऑर्डर? नंबर + फ़ोन से देखें",
