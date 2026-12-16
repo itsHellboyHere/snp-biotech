@@ -7,6 +7,7 @@ import ShopHeader from "@/components/shop/ShopHeader/ShopHeader";
 import ShopFooter from "@/components/shop/ShopFooter/ShopFooter";
 import TabBar from "@/components/shop/TabBar/TabBar";
 import CartBar from "@/components/shop/CartBar/CartBar";
+import CartSync from "@/components/auth/CartSync/CartSync";
 import AppToaster from "@/components/providers/AppToaster/AppToaster";
 import { LangProvider } from "@/i18n/LangProvider";
 import { LOCALES, hasLocale } from "@/i18n/config";
@@ -113,6 +114,7 @@ export default async function RootLayout({ children, params }) {
           <ShopFooter />
           <CartBar />
           <TabBar />
+          <CartSync />
           {/* Customer ko chhote message (order save hua, galti, internet band…) */}
           <AppToaster />
         </LangProvider>

@@ -153,6 +153,7 @@
 }
 
 .link {
+  text-align: center;
   align-self: center;
   min-height: 44px;
   padding: 10px;

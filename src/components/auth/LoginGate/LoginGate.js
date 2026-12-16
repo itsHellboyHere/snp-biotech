@@ -38,7 +38,7 @@ function GoogleMark() {
   );
 }
 
-export default function LoginGate({ cart = [], summary, onLoggedIn, onGuest }) {
+export default function LoginGate({ cart = [], summary, onLoggedIn, onGuest, allowGuest = true, title }) {
   const { lang } = useLang();
   const inApp = useSyncExternalStore(noSubscribe, readInApp, serverInApp);
   const [busy, setBusy] = useState(false);
@@ -110,7 +110,7 @@ export default function LoginGate({ cart = [], summary, onLoggedIn, onGuest }) {
 
         <div className={s.head}>
           <h2 id="login-title" className={s.title}>
-            {t(AT.title, lang)}
+            {title ?? t(AT.title, lang)}
           </h2>
           {inApp ? null : <p className={s.lead}>{t(AT.lead, lang)}</p>}
         </div>
@@ -122,10 +122,18 @@ export default function LoginGate({ cart = [], summary, onLoggedIn, onGuest }) {
                 <span className={s.label}>{t(inApp.android ? AT.openChrome : AT.copyLink, lang)}</span>
                 <ArrowUpRight size={20} strokeWidth={2.4} aria-hidden="true" className={s.accentIcon} />
               </button>
-              <button type="button" className={s.secondary} onClick={onGuest}>
-                <span className={s.label}>{t(AT.guest, lang)}</span>
-              </button>
-              <p className={s.note}>{t(AT.guestNote, lang)}</p>
+              {allowGuest ? (
+                <>
+                  <button type="button" className={s.secondary} onClick={onGuest}>
+                    <span className={s.label}>{t(AT.guest, lang)}</span>
+                  </button>
+                  <p className={s.note}>{t(AT.guestNote, lang)}</p>
+                </>
+              ) : (
+                <LocaleLink href="/order/status" className={s.secondary}>
+                  <span className={s.label}>{t(AT.guestStatus, lang)}</span>
+                </LocaleLink>
+              )}
             </>
           ) : (
             <>
@@ -141,9 +149,15 @@ export default function LoginGate({ cart = [], summary, onLoggedIn, onGuest }) {
               <div className={s.or} aria-hidden="true">
                 <span>{t(AT.or, lang)}</span>
               </div>
-              <button type="button" className={s.link} onClick={onGuest}>
-                {t(AT.guest, lang)}
-              </button>
+              {allowGuest ? (
+                <button type="button" className={s.link} onClick={onGuest}>
+                  {t(AT.guest, lang)}
+                </button>
+              ) : (
+                <LocaleLink href="/order/status" className={s.link}>
+                  {t(AT.guestStatus, lang)}
+                </LocaleLink>
+              )}
             </>
           )}
         </div>

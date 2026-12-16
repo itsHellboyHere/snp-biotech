@@ -36,6 +36,7 @@
   flex-direction: column;
   gap: 8px;
 }
+.pop[data-align="right"] { left: auto; right: 0; }
 .label { font-size: 0.9375rem; font-weight: 700; color: var(--forest-900); }
 .row { display: flex; gap: 8px; }
 .input {
@@ -67,3 +68,14 @@
 .lbl { display: block; }
 :lang(hi) .lbl { padding-top: 0.12em; }
 .err { font-size: 0.875rem; color: #9b2c1a; }
+/* Phone: box poori chaudai mein (kisi bhi taraf se screen ke bahar na jaaye) */
+@media (max-width: 767px) {
+  .pop,
+  .pop[data-align="right"] {
+    position: fixed;
+    top: 72px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
+}

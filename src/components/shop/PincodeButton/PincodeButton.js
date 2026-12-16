@@ -9,7 +9,7 @@ import { ST } from "../shopText";
 import s from "./PincodeButton.module.css";
 
 // "डिलीवरी 244001 ▾" — dabao to chhota sa box: pincode likho → yaad rahe
-export default function PincodeButton({ compact = false }) {
+export default function PincodeButton({ compact = false, align = "left" }) {
   const { t } = useLang();
   const pin = usePincode();
   const [open, setOpen] = useState(false);
@@ -63,7 +63,7 @@ export default function PincodeButton({ compact = false }) {
         </span>
       </button>
       {open ? (
-        <form id={id} className={s.pop} onSubmit={save}>
+        <form id={id} className={s.pop} data-align={align} onSubmit={save}>
           <label className={s.label} htmlFor={`${id}-in`}>
             {t(ST.pinTitle)}
           </label>

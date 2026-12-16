@@ -1,7 +1,9 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { lang as rootLang } from "next/root-params";
 import ProductView from "@/components/shop/ProductView/ProductView";
 import ProductRail from "@/components/shop/ProductRail/ProductRail";
+import ProductSkeleton from "@/components/shop/ProductSkeleton/ProductSkeleton";
 import JsonLd from "@/components/seo/JsonLd";
 import { breadcrumbJsonLd } from "@/components/seo/schema";
 import { PRODUCTS, getProduct } from "@/lib/catalog/catalog";
@@ -42,7 +44,21 @@ export async function generateMetadata({ params }) {
   return { ...meta, openGraph: { ...meta.openGraph, images: [{ url: p.shot, alt: name }] } };
 }
 
-export default async function ProductPage({ params }) {
+// params ko yahan await NAHI karte — Next.js "instant navigation": page ka dhaancha har paudhe ke
+// link ke liye ek hi (pehle se prefetch), aur paudhe wala hissa <Suspense> ke andar aata hai.
+export default function ProductPage({ params }) {
+  return (
+    <main id="main" className={s.page}>
+      <div className={s.container}>
+        <Suspense fallback={<ProductSkeleton />}>
+          <ProductBody params={params} />
+        </Suspense>
+      </div>
+    </main>
+  );
+}
+
+async function ProductBody({ params }) {
   const { id } = await params;
   const lang = await rootLang();
   const p = getProduct(id);
@@ -75,12 +91,10 @@ export default async function ProductPage({ params }) {
   const related = PRODUCTS.filter((x) => x.category === p.category && x.id !== p.id);
 
   return (
-    <main id="main" className={s.page}>
+    <>
       <JsonLd data={jsonLd} />
-      <div className={s.container}>
-        <ProductView id={p.id} />
-        <ProductRail title={tr(ST.related, lang)} products={related} href={`/plants?cat=${p.category}`} />
-      </div>
-    </main>
+      <ProductView id={p.id} />
+      <ProductRail title={tr(ST.related, lang)} products={related} href={`/plants?cat=${p.category}`} />
+    </>
   );
 }

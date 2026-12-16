@@ -13,7 +13,7 @@ export default function CartButton({ withLabel = false }) {
   const { items } = useOrder();
   const n = totalOf(items);
   return (
-    <LocaleLink href="/order" className={s.btn} data-label={withLabel ? "true" : "false"} aria-label={t(ST.cartLabel)(n)}>
+    <LocaleLink href="/cart" className={s.btn} data-label={withLabel ? "true" : "false"} aria-label={t(ST.cartLabel)(n)}>
       <span className={s.iconWrap}>
         <ShoppingCart size={22} strokeWidth={2} aria-hidden="true" />
         {n > 0 ? <span className={s.badge}>{n > 999 ? "999+" : n}</span> : null}

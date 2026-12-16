@@ -1,0 +1,25 @@
+.wrap { display: flex; flex-direction: column; gap: 12px; }
+.crumbs { width: 220px; height: 36px; border-radius: 999px; }
+.layout { display: grid; gap: 12px; }
+.photo { aspect-ratio: 1 / 1; border-radius: 20px; }
+.side { display: flex; flex-direction: column; gap: 10px; }
+.card { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 18px; background: #fff; }
+.line { display: block; height: 14px; border-radius: 8px; }
+.w30 { width: 30%; }
+.w60 { width: 60%; }
+.title { width: 70%; height: 30px; }
+.price { width: 35%; height: 34px; }
+.box { height: 92px; border-radius: 12px; }
+.btn { height: 52px; border-radius: 12px; }
+.crumbs, .photo, .line, .box, .btn {
+  background: linear-gradient(90deg, #ebe6da 0%, #f6f2ea 50%, #ebe6da 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s linear infinite;
+}
+.photo { background-color: #ebe6da; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .crumbs, .photo, .line, .box, .btn { animation: none; } }
+@media (min-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+  .card { padding: 20px; }
+}

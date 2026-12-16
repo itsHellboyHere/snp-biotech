@@ -11,6 +11,9 @@ export const ST = {
   pinSave: { hi: "सेव करें", en: "Save" },
   pinBad: { hi: "6 अंक का सही पिनकोड डालें", en: "Enter a valid 6-digit pincode" },
   account: { hi: "मेरे ऑर्डर", en: "My orders" },
+  login: { hi: "लॉगिन", en: "Log in" },
+  logout: { hi: "लॉगआउट", en: "Log out" },
+  logoutAll: { hi: "सभी फ़ोन से लॉगआउट", en: "Log out of all devices" },
   cart: { hi: "कार्ट", en: "Cart" },
   cartLabel: { hi: (n) => `कार्ट, ${n} पौधे`, en: (n) => `Cart, ${n} plants` },
   menuCats: { hi: "श्रेणियाँ", en: "Categories" },
@@ -126,6 +129,22 @@ export const ST = {
   noResults: { hi: (q) => `“${q}” नहीं मिला। दूसरा नाम लिखें या WhatsApp पर पूछें।`, en: (q) => `Nothing for “${q}”. Try another name or ask on WhatsApp.` },
   englishToo: { hi: "English और Hinglish में भी खोज सकते हैं: mango, amrud, sagwan", en: "Hindi and Hinglish work too: आम, amrud, sagwan" },
   clear: { hi: "मिटाएँ", en: "Clear" },
+
+  // Cart
+  cartEmpty: { hi: "कार्ट ख़ाली है", en: "Your cart is empty" },
+  cartEmptyLine: { hi: "आम, अमरूद, नींबू… पसंद के पौधे जोड़िए।", en: "Add mango, guava, lemon… whatever you like." },
+  youSave: { hi: (m) => `आप ${m} बचा रहे हैं`, en: (m) => `you save ${m}` },
+  addMore: { hi: "पौधे जोड़ें →", en: "Add plants →" },
+  remove: { hi: "हटाएँ", en: "Remove" },
+  priceDetails: { hi: "क़ीमत का हिसाब", en: "Price details" },
+  plantsPrice: { hi: (n) => `पौधे (${n})`, en: (n) => `Plants (${n})` },
+  bulkDiscount: { hi: "थोक रेट की बचत", en: "Bulk rate saving" },
+  deliveryAtCheckout: { hi: "पिनकोड से, अगले कदम में", en: "From pincode, next step" },
+  totalNow: { hi: "कुल (पौधे)", en: "Total (plants)" },
+  unpricedNote: { hi: "जिन पौधों का रेट नहीं है, उनका रेट हम फ़ोन/WhatsApp पर बताएँगे।", en: "Plants without a price — we'll confirm their price on call/WhatsApp." },
+  placeOrder: { hi: "आगे बढ़ें", en: "Proceed" },
+  loggedInAs: { hi: (n) => `${n} के रूप में लॉगिन`, en: (n) => `Logged in as ${n}` },
+  loginNext: { hi: "अगले कदम में Google से लॉगिन (या बिना लॉगिन)", en: "Next: log in with Google (or continue as guest)" },
 
   // Footer
   fShop: { hi: "ख़रीदें", en: "Shop" },

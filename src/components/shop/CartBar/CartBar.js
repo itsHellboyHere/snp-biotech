@@ -17,7 +17,7 @@ export default function CartBar() {
   const path = stripLocale(usePathname() || "/").path;
   const { items } = useOrder();
   const sum = cartSummary(items);
-  if (!items.length || path.startsWith("/order")) return null;
+  if (!items.length || path.startsWith("/order") || path === "/cart" || path === "/login") return null;
   return (
     <div className={s.wrap}>
       {sum.toBulk > 0 && sum.bulkSaving > 0 ? (
@@ -25,7 +25,7 @@ export default function CartBar() {
       ) : sum.bulk ? (
         <p className={`${s.nudge} ${s.on}`}>{t(ST.bulkOn)}</p>
       ) : null}
-      <LocaleLink href="/order" className={s.bar}>
+      <LocaleLink href="/cart" className={s.bar}>
         <span className={s.left}>
           <span className={s.count}>{t(ST.cartBar)(sum.count + sum.unpriced)}</span>
           <span className={s.total}>{money(sum.total)}</span>

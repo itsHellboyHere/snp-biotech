@@ -216,7 +216,7 @@ export default function ProductView({ id }) {
               <MapPin size={20} strokeWidth={2.2} aria-hidden="true" className={s.delIcon} />
               <h2 className={s.h2}>{t(ST.delivery)}</h2>
               <span className={s.delPin}>
-                <PincodeButton compact />
+                <PincodeButton compact align="right" />
               </span>
             </div>
             <p className={s.mix}>{t(ST.deliveryNote)}</p>

@@ -1,6 +1,5 @@
 "use client";
 
-import { PackageSearch } from "lucide-react";
 import { useLang } from "@/i18n/LangProvider";
 import LocaleLink from "@/i18n/LocaleLink";
 import Logo from "@/components/nav/Logo";
@@ -10,6 +9,7 @@ import PincodeButton from "../PincodeButton/PincodeButton";
 import SearchBox from "../SearchBox/SearchBox";
 import CartButton from "../CartButton/CartButton";
 import CategoryNav from "../CategoryNav/CategoryNav";
+import AccountMenu from "../AccountMenu/AccountMenu";
 import { ST } from "../shopText";
 import s from "./ShopHeader.module.css";
 
@@ -47,10 +47,7 @@ export default function ShopHeader() {
             <SearchBox />
           </div>
           <div className={s.actions}>
-            <LocaleLink href="/order/status" className={s.account} aria-label={t(ST.account)}>
-              <PackageSearch size={22} strokeWidth={2} aria-hidden="true" />
-              <span className={s.accountTxt}>{t(ST.account)}</span>
-            </LocaleLink>
+            <AccountMenu />
             <span className={s.cartPhone}>
               <CartButton />
             </span>
