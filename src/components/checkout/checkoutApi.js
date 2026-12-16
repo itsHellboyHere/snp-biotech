@@ -18,9 +18,18 @@ export function postToSheet(body) {
   } catch {}
 }
 
+// 15s ke baad chhod do (dheema net pe anant "loading" nahi) — bulane wale catch karke toast dikhate hain
 export async function fetchStatus(id) {
-  const r = await fetch(`${CHECKOUT.sheetUrl}?action=status&o=${encodeURIComponent(id)}&_=${Date.now()}`, {
-    cache: "no-store",
-  });
-  return r.json();
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 15_000);
+  try {
+    const r = await fetch(`${CHECKOUT.sheetUrl}?action=status&o=${encodeURIComponent(id)}&_=${Date.now()}`, {
+      cache: "no-store",
+      signal: ctrl.signal,
+    });
+    if (!r.ok) throw new Error(`http_${r.status}`);
+    return await r.json();
+  } finally {
+    clearTimeout(timer);
+  }
 }

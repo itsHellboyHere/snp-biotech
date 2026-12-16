@@ -3,7 +3,8 @@
 .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .title { font-family: var(--font-body); font-size: clamp(1.375rem, 1.15rem + 1vw, 2rem); font-weight: 800; line-height: 1.2; color: var(--forest-900); }
 .count { font-size: 0.6em; font-weight: 600; color: #5f5e56; }
-.pin { flex: none; }
+.sync { display: inline-flex; align-items: center; gap: 6px; flex: none; font-size: 0.8125rem; font-weight: 600; color: #4f6b45; }
+.syncBad { color: #8f2d1f; }
 
 .band { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 12px; background: #fdf1d6; color: #6b4a00; font-size: 0.9375rem; font-weight: 700; line-height: 1.4; }
 .band svg { flex: none; }

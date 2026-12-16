@@ -37,6 +37,14 @@ export async function readJson(request, maxBytes = 20_000) {
 export const clientIp = (request) =>
   (request.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "local";
 
+// Firestore (gRPC) ke error: 14 UNAVAILABLE / 4 DEADLINE_EXCEEDED → db_unavailable · 8 RESOURCE_EXHAUSTED (Spark ka din ka quota) → db_busy
+function dbErrorCode(e) {
+  const c = e?.code;
+  if (c === 14 || c === 4 || c === "unavailable" || c === "deadline-exceeded") return "db_unavailable";
+  if (c === 8 || c === "resource-exhausted") return "db_busy";
+  return null;
+}
+
 // Har route isi se lipta hai: Firebase set nahi → 503 (crash nahi), baaki error → 500 + log
 export function guard(handler) {
   return async (request, ctx) => {
@@ -47,6 +55,11 @@ export function guard(handler) {
       if (e instanceof NotConfiguredError) {
         console.error("[api]", e.message);
         return fail("not_configured", 503);
+      }
+      const db = dbErrorCode(e);
+      if (db) {
+        console.error("[api] firestore", e.code, e.message);
+        return fail(db, 503, { retry: true });
       }
       console.error("[api]", e);
       return fail("server_error", 500);

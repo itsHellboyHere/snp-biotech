@@ -1,6 +1,6 @@
 // =========================================================
 // POST /api/auth/session — Google sign-in ke baad: Firebase ID token → hamara httpOnly session cookie
-// body: { idToken, cart?: [{plantId, qty}] }  → { ok, user, isAdmin, cart }
+// body: { idToken, cart?: [{id, variety, qty}] }  → { ok, user, isAdmin, cart }  (cart = server pe mila hua asli cart)
 // =========================================================
 
 import { FieldValue } from "firebase-admin/firestore";

@@ -9,7 +9,8 @@ import { useOrder } from "@/components/plants/orderStore";
 import { cartSummary, money } from "@/lib/catalog/catalog";
 import LoginGate from "../LoginGate/LoginGate";
 import { useSession, setSignedIn } from "../sessionStore";
-import { toServerItems, mergeServerItems } from "../cartBridge";
+import { adoptServerCart } from "../cartSync";
+import Skeleton, { SkeletonGroup } from "@/components/feedback/Skeleton/Skeleton";
 import { safeNext } from "../safeNext";
 import { AT, t as tr } from "../authText";
 import { ST } from "@/components/shop/shopText";
@@ -33,19 +34,37 @@ export default function LoginScreen() {
   }, [session.status, lang, next, router]);
 
   const onLoggedIn = (r) => {
+    adoptServerCart(r.cart); // server ne is phone + DB wala cart mila diya — wahi asli
     setSignedIn(r);
-    mergeServerItems(r.cart, items);
     toast.success(tr(AT.welcome, lang)((r.user?.name || "").split(" ")[0]));
     router.replace(localize(lang, next));
   };
+
+  // Pata nahi login hai ya nahi / login hai aur aage ja rahe → grey dhaancha (button jhapakna nahi)
+  if (session.status === "loading" || session.status === "in") {
+    return (
+      <div className={s.screen}>
+        <SkeletonGroup label={tr(AT.checking, lang)} className={`${s.card} ${s.skel}`}>
+          <Skeleton w={72} h={72} r={20} />
+          <Skeleton w="70%" h={30} />
+          <Skeleton w="90%" h={14} />
+          <Skeleton w="60%" h={14} />
+          <Skeleton h={58} r={14} style={{ marginTop: 10 }} />
+          <Skeleton w="50%" h={16} style={{ margin: "14px auto 0" }} />
+        </SkeletonGroup>
+      </div>
+    );
+  }
 
   return (
     <div className={s.screen}>
       <div className={s.card}>
         <LoginGate
-          cart={toServerItems(items)}
+          cart={items}
           summary={toCheckout && items.length ? `${t(ST.cartBar)(sum.count)} · ${money(sum.total)}` : undefined}
-          title={toCheckout ? undefined : next.startsWith("/account") ? tr(AT.accountTitle, lang) : tr(AT.loginTitle, lang)}
+          title={
+            toCheckout ? undefined : next.startsWith("/account") ? tr(AT.accountTitle, lang) : tr(AT.loginTitle, lang)
+          }
           allowGuest={toCheckout}
           onLoggedIn={onLoggedIn}
           onGuest={() => router.push(localize(lang, next))}

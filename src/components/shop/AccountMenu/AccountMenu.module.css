@@ -16,7 +16,9 @@
 }
 .login:hover, .me:hover { background: var(--ivory-50); }
 .login:focus-visible, .me:focus-visible, .item:focus-visible { outline: 3px solid var(--mango-400); outline-offset: 2px; }
-.login[aria-busy="true"] { opacity: 0.6; }
+.loading { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 8px; }
+.loading .txt { display: none; }
+.item:disabled { opacity: 0.7; cursor: progress; }
 .txt { display: none; line-height: 1; color: var(--forest-900); }
 :lang(hi) span.txt { padding-top: 0.12em; }
 .avatar { width: 30px; height: 30px; border-radius: 999px; object-fit: cover; }
@@ -40,4 +42,4 @@
 .item:hover { background: var(--ivory-50); }
 .lbl { display: block; }
 :lang(hi) .lbl { padding-top: 0.12em; }
-@media (min-width: 1024px) { .txt { display: inline; } .login, .me { padding: 0 12px; } }
+@media (min-width: 1024px) { .txt { display: inline; } .loading .txt { display: block; } .login, .me { padding: 0 12px; } }

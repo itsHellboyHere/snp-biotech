@@ -2,13 +2,17 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Trash2, ShoppingBasket, ShieldCheck, Tag, ArrowRight } from "lucide-react";
+import { Trash2, ShoppingBasket, ShieldCheck, Tag, ArrowRight, CloudCheck, CloudOff } from "lucide-react";
 import { useLang } from "@/i18n/LangProvider";
 import { localize } from "@/i18n/config";
 import LocaleLink from "@/i18n/LocaleLink";
 import { useOrder, removeItem } from "@/components/plants/orderStore";
 import { getProduct, getVariety, cartSummary, unitFor, money } from "@/lib/catalog/catalog";
-import { useSession } from "@/components/auth/sessionStore";
+import { useSession, refreshSession } from "@/components/auth/sessionStore";
+import { useCartSync, loadServerCart } from "@/components/auth/cartSync";
+import ErrorState from "@/components/feedback/ErrorState/ErrorState";
+import Spinner from "@/components/feedback/Spinner/Spinner";
+import CartSkeleton from "../CartSkeleton/CartSkeleton";
 import AddToCart from "../AddToCart/AddToCart";
 import { ST } from "../shopText";
 import s from "./CartView.module.css";
@@ -19,6 +23,7 @@ export default function CartView() {
   const router = useRouter();
   const { items } = useOrder();
   const session = useSession();
+  const sync = useCartSync();
   const sum = cartSummary(items);
   const lines = items.map((it) => ({ ...it, p: getProduct(it.id) })).filter((l) => l.p);
   const retailSum = lines.reduce((a, l) => a + (l.p.sellable ? l.p.retail * l.qty : 0), 0);
@@ -28,6 +33,12 @@ export default function CartView() {
     const to = session.status === "in" ? "/order" : `/login?next=${encodeURIComponent("/order")}`;
     router.push(localize(lang, to));
   };
+
+  // Pata nahi login hai ya nahi / DB se cart aa raha → grey dhaancha (purana cart dikha ke phir badalna nahi)
+  if (session.status === "loading" || sync.status === "loading") return <CartSkeleton label={t(ST.cartLoading)} />;
+
+  // DB se cart nahi aaya aur phone pe bhi kuch nahi → saaf error + retry
+  if (sync.status === "error" && !lines.length) return <ErrorState error={sync.error} onRetry={() => loadServerCart()} />;
 
   if (!lines.length) {
     return (
@@ -51,7 +62,23 @@ export default function CartView() {
           <h1 className={s.title}>
             {t(ST.cart)} <span className={s.count}>({t(ST.cartBar)(sum.count + sum.unpriced)})</span>
           </h1>
+          {sync.status === "ready" ? (
+            <span className={`${s.sync} ${sync.error && !sync.saving ? s.syncBad : ""}`} aria-live="polite">
+              {sync.saving ? (
+                <Spinner size={14} />
+              ) : sync.error ? (
+                <CloudOff size={16} strokeWidth={2.2} aria-hidden="true" />
+              ) : (
+                <CloudCheck size={16} strokeWidth={2.2} aria-hidden="true" />
+              )}
+              {sync.saving ? t(ST.cartSaving) : sync.error ? t(ST.cartNotSaved) : t(ST.cartSaved)}
+            </span>
+          ) : null}
         </header>
+
+        {/* DB se taaza cart nahi aaya — phone wali list dikha rahe hain, saaf batao */}
+        {sync.status === "error" ? <ErrorState compact error={sync.error} onRetry={() => loadServerCart()} /> : null}
+        {session.status === "error" ? <ErrorState compact error={session.error} onRetry={() => refreshSession()} /> : null}
 
         {sum.bulk ? (
           <p className={`${s.band} ${s.bandOn}`}>

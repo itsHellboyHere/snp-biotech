@@ -131,6 +131,10 @@ export const ST = {
   clear: { hi: "मिटाएँ", en: "Clear" },
 
   // Cart
+  cartLoading: { hi: "कार्ट आ रहा है…", en: "Loading your cart…" },
+  cartSaving: { hi: "सेव हो रहा…", en: "Saving…" },
+  cartSaved: { hi: "खाते में सेव", en: "Saved to account" },
+  cartNotSaved: { hi: "सेव नहीं हुआ", en: "Not saved" },
   cartEmpty: { hi: "कार्ट ख़ाली है", en: "Your cart is empty" },
   cartEmptyLine: { hi: "आम, अमरूद, नींबू… पसंद के पौधे जोड़िए।", en: "Add mango, guava, lemon… whatever you like." },
   youSave: { hi: (m) => `आप ${m} बचा रहे हैं`, en: (m) => `you save ${m}` },

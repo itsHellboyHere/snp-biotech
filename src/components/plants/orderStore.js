@@ -114,6 +114,18 @@ export function setNote(note) {
   commit({ ...state, note });
 }
 
+// Server (DB) se aaya poora cart — list ko waisa hi bana do (note wahi rahe)
+export function replaceItems(items) {
+  ensureLoaded();
+  commit({ ...state, items: Array.isArray(items) ? items : [] });
+}
+
+// React ke bahar se abhi ki list (sync engine ke liye)
+export function getOrderItems() {
+  ensureLoaded();
+  return state.items;
+}
+
 export function clearOrder() {
   ensureLoaded();
   commit(EMPTY);

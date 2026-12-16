@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import SearchView from "@/components/shop/SearchView/SearchView";
+import PageSkeleton from "@/components/feedback/PageSkeleton/PageSkeleton";
 import { pageMetadata } from "@/i18n/seo";
 import s from "@/components/shop/page/shopPage.module.css";
 
@@ -16,7 +17,7 @@ export default function SearchPage() {
   return (
     <main id="main" className={s.page}>
       <div className={s.container}>
-        <Suspense fallback={null}>
+        <Suspense fallback={<PageSkeleton />}>
           <SearchView />
         </Suspense>
       </div>

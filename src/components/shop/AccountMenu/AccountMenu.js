@@ -9,6 +9,9 @@ import { localize, stripLocale } from "@/i18n/config";
 import LocaleLink from "@/i18n/LocaleLink";
 import { useSession, signOut } from "@/components/auth/sessionStore";
 import { AT } from "@/components/auth/authText";
+import { toastError } from "@/components/feedback/apiErrors";
+import Skeleton from "@/components/feedback/Skeleton/Skeleton";
+import Spinner from "@/components/feedback/Spinner/Spinner";
 import { ST } from "../shopText";
 import s from "./AccountMenu.module.css";
 
@@ -19,6 +22,7 @@ export default function AccountMenu() {
   const path = stripLocale(usePathname() || "/").path;
   const session = useSession();
   const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
   const ref = useRef(null);
   const id = useId();
 
@@ -35,13 +39,22 @@ export default function AccountMenu() {
     };
   }, [open]);
 
+  // Pata nahi abhi — grey gola (login button jhapak ke naam mein na badle)
+  if (session.status === "loading") {
+    return (
+      <span className={s.loading} role="status" aria-label={t(AT.checking)}>
+        <Skeleton round w={30} h={30} />
+        <Skeleton w={56} h={14} className={s.txt} />
+      </span>
+    );
+  }
+
   if (session.status !== "in") {
     const next = path === "/login" ? "/account" : path;
     return (
       <LocaleLink
         href={`/login?next=${encodeURIComponent(next)}`}
         className={s.login}
-        aria-busy={session.status === "loading"}
         aria-label={t(ST.login)}
       >
         <UserRound size={22} strokeWidth={2} aria-hidden="true" />
@@ -53,8 +66,12 @@ export default function AccountMenu() {
   const u = session.user;
   const first = (u.name || u.email || "").split(/[\s@]/)[0];
   const logout = async () => {
+    if (busy) return;
+    setBusy(true);
+    const r = await signOut();
+    setBusy(false);
+    if (!r.ok) return toastError(r, { retry: logout }); // logout nahi hua — menu khula rahe, saaf batao
     setOpen(false);
-    await signOut();
     toast.success(t(AT.loggedOut));
     if (path.startsWith("/account")) router.replace(localize(lang, "/"));
   };
@@ -81,8 +98,8 @@ export default function AccountMenu() {
             <PackageSearch size={18} strokeWidth={2} aria-hidden="true" />
             <span className={s.lbl}>{t(ST.account)}</span>
           </LocaleLink>
-          <button type="button" className={s.item} onClick={logout}>
-            <LogOut size={18} strokeWidth={2} aria-hidden="true" />
+          <button type="button" className={s.item} onClick={logout} disabled={busy} aria-busy={busy}>
+            {busy ? <Spinner size={18} /> : <LogOut size={18} strokeWidth={2} aria-hidden="true" />}
             <span className={s.lbl}>{t(ST.logout)}</span>
           </button>
         </div>
