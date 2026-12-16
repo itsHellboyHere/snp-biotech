@@ -1,0 +1,45 @@
+.footer {
+  background: var(--forest-900);
+  color: rgba(245, 241, 232, 0.78);
+  /* phone: tab bar + cart patti ke neeche content na chhupe */
+  padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px));
+}
+.inner {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 20px;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 40px var(--shop-gutter) 28px;
+}
+.brand { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 12px; max-width: 420px; }
+.logo { height: 64px; width: auto; color: var(--ivory-50); }
+.line { font-size: 0.9375rem; line-height: 1.6; }
+.col { display: flex; flex-direction: column; gap: 10px; font-size: 0.9375rem; line-height: 1.35; }
+.col a { color: var(--ivory-50); width: fit-content; max-width: 100%; overflow-wrap: anywhere; }
+.col a:hover { color: var(--lime-400); }
+.col a:focus-visible, .bottom a:focus-visible { outline: 3px solid var(--mango-400); outline-offset: 2px; border-radius: 4px; }
+.head { font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.04em; color: rgba(245, 241, 232, 0.55); }
+.strong { font-weight: 700; font-family: var(--font-sans-en); }
+.muted { color: rgba(245, 241, 232, 0.7); }
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 18px var(--shop-gutter);
+  border-top: 1px solid rgba(245, 241, 232, 0.1);
+  font-size: 0.8125rem;
+}
+.bottom p a { color: var(--ivory-50); text-decoration: underline; text-underline-offset: 3px; }
+@media (min-width: 768px) {
+  .footer { padding-bottom: 0; }
+  .inner { grid-template-columns: repeat(4, minmax(0, 1fr)); padding-top: 56px; }
+}
+@media (min-width: 1024px) {
+  .inner { grid-template-columns: 1.4fr repeat(4, minmax(0, 1fr)); }
+  .brand { grid-column: auto; }
+}

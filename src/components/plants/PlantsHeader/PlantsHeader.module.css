@@ -1,7 +1,7 @@
 .head {
   position: relative;
   overflow: hidden;
-  padding-top: calc(64px + clamp(2.5rem, 2rem + 4vw, 5.5rem));
+  padding-top: calc(clamp(2.5rem, 2rem + 4vw, 5.5rem));
   padding-bottom: clamp(2rem, 1.5rem + 2.5vw, 3.5rem);
 }
 

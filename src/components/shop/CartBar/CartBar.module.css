@@ -1,0 +1,54 @@
+/* Phone: tab bar ke theek upar poori chaudai · Desktop: neeche-daayein chhota card */
+.wrap {
+  position: fixed;
+  left: 10px;
+  right: 10px;
+  bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+  z-index: 54;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  animation: up var(--dur-base) var(--ease-out);
+}
+@keyframes up { from { transform: translateY(16px); opacity: 0; } }
+.nudge {
+  pointer-events: auto;
+  padding: 7px 14px 5px;
+  border-radius: 999px;
+  background: #fdf1d6;
+  color: #6b4a00;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  box-shadow: 0 4px 14px rgba(10, 26, 18, 0.12);
+}
+.on { background: #e8f3df; color: var(--forest-700); }
+.bar {
+  pointer-events: auto;
+  width: 100%;
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 18px;
+  border-radius: 16px;
+  background: var(--forest-700);
+  color: var(--ivory-50);
+  box-shadow: 0 10px 28px rgba(10, 26, 18, 0.28);
+}
+.bar:focus-visible { outline: 3px solid var(--mango-400); outline-offset: 2px; }
+.left { display: flex; flex-direction: column; line-height: 1.15; }
+.count { font-size: 0.8125rem; opacity: 0.8; }
+.total { font-size: 1.1875rem; font-weight: 800; font-family: var(--font-sans-en); }
+.cta { display: flex; align-items: center; gap: 6px; font-size: 1.0625rem; font-weight: 700; }
+.lbl { display: block; line-height: 1; }
+:lang(hi) .lbl { padding-top: 0.12em; }
+.arrow { color: var(--lime-400); }
+@media (min-width: 768px) {
+  .wrap { left: auto; right: 24px; bottom: 24px; width: 360px; }
+}
+@media (prefers-reduced-motion: reduce) { .wrap { animation: none; } }

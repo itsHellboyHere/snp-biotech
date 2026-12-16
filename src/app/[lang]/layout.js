@@ -3,8 +3,10 @@ import { Sora, Plus_Jakarta_Sans, Tiro_Devanagari_Hindi, Mukta } from "next/font
 import "lenis/dist/lenis.css";
 import "../globals.css";
 import SmoothScroll from "@/components/providers/SmoothScroll";
-import Navbar from "@/components/nav/Navbar/Navbar";
-import Footer from "@/components/footer/Footer/Footer";
+import ShopHeader from "@/components/shop/ShopHeader/ShopHeader";
+import ShopFooter from "@/components/shop/ShopFooter/ShopFooter";
+import TabBar from "@/components/shop/TabBar/TabBar";
+import CartBar from "@/components/shop/CartBar/CartBar";
 import AppToaster from "@/components/providers/AppToaster/AppToaster";
 import { LangProvider } from "@/i18n/LangProvider";
 import { LOCALES, hasLocale } from "@/i18n/config";
@@ -38,7 +40,7 @@ const tiroHindi = Tiro_Devanagari_Hindi({
 
 const mukta = Mukta({
   subsets: ["devanagari", "latin"],
-  weight: ["300", "400", "500", "600"],
+  weight: ["300", "400", "500", "600", "700", "800"],
   variable: "--font-mukta",
   display: "swap",
 });
@@ -92,7 +94,7 @@ export const viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#0a1a12",
+  themeColor: "#ffffff",
 };
 
 export default async function RootLayout({ children, params }) {
@@ -105,9 +107,12 @@ export default async function RootLayout({ children, params }) {
         <LangProvider lang={lang}>
           <SmoothScroll />
           {/* Loader hata diya (Dec 2026): Google ka checker / dheema net — page ka asli text turant dikhe */}
-          <Navbar />
+          {/* Naya shop (Dec 2026): header (search · pincode · cart) + categories, footer mein baaki pages */}
+          <ShopHeader />
           {children}
-          <Footer />
+          <ShopFooter />
+          <CartBar />
+          <TabBar />
           {/* Customer ko chhote message (order save hua, galti, internet band…) */}
           <AppToaster />
         </LangProvider>

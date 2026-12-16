@@ -1,13 +1,13 @@
 .hero {
   position: relative;
   overflow: hidden;
-  padding-top: calc(64px + clamp(2.25rem, 1.5rem + 4vw, 5rem));
+  padding-top: calc(clamp(2.25rem, 1.5rem + 4vw, 5rem));
   padding-bottom: clamp(2.5rem, 2rem + 3vw, 4.5rem);
 }
 
 @media (min-width: 1080px) {
   .hero {
-    padding-top: calc(76px + clamp(2.25rem, 1.5rem + 4vw, 5rem));
+    padding-top: calc(clamp(2.25rem, 1.5rem + 4vw, 5rem));
   }
 }
 

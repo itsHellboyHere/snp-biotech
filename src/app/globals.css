@@ -81,6 +81,10 @@
   --radius-lg: 28px;
   --radius-pill: 999px;
 
+  /* Shop (e-commerce redesign) */
+  --shop-bg: #f3f1ea;
+  --shop-gutter: clamp(12px, 3.2vw, 32px);
+
   /* Motion — dheema aur smooth, koi bounce nahi */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
@@ -116,7 +120,7 @@
 }
 
 html {
-  background: var(--ink-950); /* scrollbar ke peeche bhi dark */
+  background: var(--shop-bg); /* shop redesign: halka ivory (pehle dark) */
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
@@ -171,6 +175,7 @@ body {
 
 /* Film grain — poore page pe halka texture, premium film jaisa feel */
 body::after {
+  display: none; /* shop redesign: grain band — safed/ivory shop pe gandi dikhti thi */
   content: "";
   position: fixed;
   inset: 0;

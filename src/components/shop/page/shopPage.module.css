@@ -1,0 +1,19 @@
+/* Shop pages ka common dhaancha — ivory zameen, beech mein 1320px, sections ke beech jagah */
+.page {
+  background: var(--shop-bg);
+  color: var(--forest-900);
+  min-height: 70svh;
+  padding: 14px 0 32px;
+}
+.container {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 var(--shop-gutter);
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+@media (min-width: 768px) {
+  .page { padding: 22px 0 56px; }
+  .container { gap: 32px; }
+}

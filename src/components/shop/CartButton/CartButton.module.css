@@ -1,0 +1,36 @@
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: var(--forest-700);
+}
+.btn[data-label="true"] {
+  padding: 0 16px 0 12px;
+  background: var(--forest-700);
+  color: var(--ivory-50);
+}
+.btn:focus-visible { outline: 3px solid var(--mango-400); outline-offset: 2px; }
+.iconWrap { position: relative; display: grid; place-items: center; }
+.btn[data-label="true"] .iconWrap { color: var(--lime-400); }
+.badge {
+  position: absolute;
+  top: -8px;
+  right: -10px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #d9480f;
+  color: #fff;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 19px;
+  text-align: center;
+  font-family: var(--font-sans-en);
+}
+.lbl { font-weight: 700; line-height: 1; }
+:lang(hi) .lbl { padding-top: 0.12em; }

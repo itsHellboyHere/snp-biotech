@@ -1,0 +1,95 @@
+/* Shop header — phone pehle, phir tablet (768+) aur desktop (1024+) */
+
+.strip {
+  display: none;
+  background: var(--forest-900);
+  color: rgba(245, 241, 232, 0.82);
+  font-size: 0.8125rem;
+}
+.stripInner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 1320px;
+  min-height: 38px;
+  margin: 0 auto;
+  padding: 0 var(--shop-gutter);
+}
+.stripLinks { margin-left: auto; display: flex; align-items: center; gap: 18px; }
+.stripLinks a { color: var(--ivory-50); }
+.stripLinks a:hover { color: var(--lime-400); }
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: #fff;
+  box-shadow: 0 1px 0 rgba(10, 26, 18, 0.08);
+  color: var(--forest-900);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 8px var(--shop-gutter) 4px;
+}
+
+.logo { flex: none; display: flex; color: var(--forest-700); border-radius: 8px; }
+.logo:focus-visible { outline: 3px solid var(--mango-400); outline-offset: 3px; }
+.logoSvg { height: 46px; width: auto; display: block; }
+
+.pin { flex: none; min-width: 0; }
+.searchWide { display: none; }
+
+.actions { margin-left: auto; display: flex; align-items: center; gap: 2px; }
+
+.account {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: var(--forest-700);
+  font-weight: 700;
+}
+.account:hover { background: var(--ivory-50); }
+.account:focus-visible { outline: 3px solid var(--mango-400); outline-offset: 2px; }
+.accountTxt { display: none; line-height: 1; color: var(--forest-900); }
+:lang(hi) .accountTxt { padding-top: 0.12em; }
+
+.cartDesk { display: none; }
+
+.searchPhone {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 4px var(--shop-gutter) 10px;
+}
+.searchPhoneBox { flex: 1; min-width: 0; }
+
+.cats { display: none; }
+
+@media (min-width: 768px) {
+  .logoSvg { height: 50px; }
+  .cats { display: block; }
+}
+
+@media (min-width: 1024px) {
+  .strip { display: block; }
+  .row { gap: 18px; padding-top: 12px; padding-bottom: 12px; }
+  .logoSvg { height: 54px; }
+  .searchWide { display: block; flex: 1 1 auto; min-width: 0; max-width: 720px; }
+  .searchPhone { display: none; }
+  .actions { gap: 8px; }
+  .account { padding: 0 12px; }
+  .accountTxt { display: inline; }
+  .cartPhone { display: none; }
+  .cartDesk { display: block; }
+}

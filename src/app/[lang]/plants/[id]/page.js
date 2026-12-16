@@ -1,0 +1,86 @@
+import { notFound } from "next/navigation";
+import { lang as rootLang } from "next/root-params";
+import ProductView from "@/components/shop/ProductView/ProductView";
+import ProductRail from "@/components/shop/ProductRail/ProductRail";
+import JsonLd from "@/components/seo/JsonLd";
+import { breadcrumbJsonLd } from "@/components/seo/schema";
+import { PRODUCTS, getProduct } from "@/lib/catalog/catalog";
+import { pageMetadata } from "@/i18n/seo";
+import { localize, tr } from "@/i18n/config";
+import { site } from "@/lib/site";
+import { ST } from "@/components/shop/shopText";
+import s from "@/components/shop/page/shopPage.module.css";
+
+// Har paudhe ka apna page (/plants/mango) — build time pe hi ban jaata hai (fast + Google)
+export function generateStaticParams() {
+  return PRODUCTS.map((p) => ({ id: p.id }));
+}
+
+function describe(p, lang) {
+  const name = tr(p.name, lang);
+  const price = p.sellable
+    ? lang === "en"
+      ? `₹${p.retail} per plant, ₹${p.bulkRate} for 25+.`
+      : `₹${p.retail} प्रति पौधा, 25+ पर ₹${p.bulkRate}।`
+    : "";
+  const line = p.line ? tr(p.line, lang) : "";
+  return lang === "en"
+    ? `${name} plants from SNP Biotech nursery, Moradabad. ${line} ${price}`.replace(/\s+/g, " ").trim()
+    : `SNP Biotech नर्सरी, मुरादाबाद से ${name} के पौधे। ${line} ${price}`.replace(/\s+/g, " ").trim();
+}
+
+export async function generateMetadata({ params }) {
+  const { lang, id } = await params;
+  const p = getProduct(id);
+  if (!p) return {};
+  const name = tr(p.name, lang);
+  const other = p.name[lang === "en" ? "hi" : "en"];
+  const meta = pageMetadata(lang, p.href, {
+    title: { hi: `${name} (${other}) का पौधा`, en: `${name} (${other}) plant` },
+    description: { hi: describe(p, "hi"), en: describe(p, "en") },
+  });
+  return { ...meta, openGraph: { ...meta.openGraph, images: [{ url: p.shot, alt: name }] } };
+}
+
+export default async function ProductPage({ params }) {
+  const { id } = await params;
+  const lang = await rootLang();
+  const p = getProduct(id);
+  if (!p) notFound();
+
+  const url = `${site.url}${localize(lang, p.href)}`;
+  const jsonLd = [
+    breadcrumbJsonLd(lang, { path: p.href, name: p.name }),
+    {
+      "@type": "Product",
+      "@id": `${url}#product`,
+      name: `${p.name[lang] ?? p.name.hi} (${p.name[lang === "en" ? "hi" : "en"]})`,
+      image: [p.shot, p.tree].filter(Boolean).map((src) => `${site.url}${src}`),
+      description: describe(p, lang),
+      brand: { "@type": "Brand", name: "SNP Biotech" },
+      ...(p.sellable
+        ? {
+            offers: {
+              "@type": "AggregateOffer",
+              priceCurrency: "INR",
+              lowPrice: p.bulkRate,
+              highPrice: p.retail,
+              url,
+              seller: { "@id": `${site.url}/#business` },
+            },
+          }
+        : {}),
+    },
+  ];
+  const related = PRODUCTS.filter((x) => x.category === p.category && x.id !== p.id);
+
+  return (
+    <main id="main" className={s.page}>
+      <JsonLd data={jsonLd} />
+      <div className={s.container}>
+        <ProductView id={p.id} />
+        <ProductRail title={tr(ST.related, lang)} products={related} href={`/plants?cat=${p.category}`} />
+      </div>
+    </main>
+  );
+}

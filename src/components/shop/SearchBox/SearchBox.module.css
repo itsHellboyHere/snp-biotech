@@ -1,0 +1,83 @@
+.box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 5px 0 14px;
+  border: 1.5px solid var(--ivory-200);
+  border-radius: 12px;
+  background: #f8f6f0;
+  transition: border-color var(--dur-fast), background var(--dur-fast);
+}
+.box:focus-within { border-color: var(--forest-700); background: #fff; }
+.icon { flex: none; color: var(--forest-700); }
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: none;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--forest-900);
+}
+.input::placeholder { color: #6b6a62; }
+.input::-webkit-search-cancel-button { display: none; }
+.clear {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ivory-100);
+  color: var(--stone-700);
+  cursor: pointer;
+}
+.go {
+  flex: none;
+  height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--forest-700);
+  color: var(--ivory-50);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.lbl { display: block; }
+:lang(hi) .lbl { padding-top: 0.12em; }
+.go:focus-visible, .clear:focus-visible { outline: 3px solid var(--mango-400); outline-offset: 2px; }
+@media (max-width: 767px) { .go { display: none; } .box { padding-right: 8px; } }
+
+.drop {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 60;
+  list-style: none;
+  padding: 6px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 16px 40px rgba(10, 26, 18, 0.18), 0 0 0 1px rgba(10, 26, 18, 0.06);
+}
+.hit {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border-radius: 10px;
+  color: var(--forest-900);
+}
+.hit:hover, .hit:focus-visible { background: var(--ivory-50); outline: none; }
+.thumb { flex: none; width: 44px; height: 44px; border-radius: 10px; object-fit: cover; background: var(--ivory-100); }
+.name { flex: 1; display: flex; flex-direction: column; font-weight: 700; line-height: 1.25; }
+.sub { font-size: 0.8125rem; font-weight: 400; color: var(--stone-700); }
+.price { font-weight: 700; white-space: nowrap; }

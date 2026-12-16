@@ -2,7 +2,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding-top: calc(64px + env(safe-area-inset-top, 0px) + clamp(1.75rem, 1rem + 3vw, 4rem));
+  padding-top: calc(clamp(1.75rem, 1rem + 3vw, 4rem));
   padding-bottom: clamp(3.5rem, 2.5rem + 4vw, 6rem);
   color: var(--ivory-50);
   background: var(--forest-900);

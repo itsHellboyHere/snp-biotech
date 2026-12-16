@@ -1,0 +1,140 @@
+// =========================================================
+// Naye shop (e-commerce) ka saara text — hi / en. Ek jagah, taaki badalna aasaan ho.
+// =========================================================
+
+export const ST = {
+  searchPh: { hi: "आम, अमरूद, लीची, सागवान खोजें…", en: "Search mango, guava, litchi, teak…" },
+  search: { hi: "खोजें", en: "Search" },
+  deliverTo: { hi: "डिलीवरी", en: "Deliver to" },
+  setPin: { hi: "पिनकोड डालें", en: "Set pincode" },
+  pinTitle: { hi: "डिलीवरी का पिनकोड", en: "Delivery pincode" },
+  pinSave: { hi: "सेव करें", en: "Save" },
+  pinBad: { hi: "6 अंक का सही पिनकोड डालें", en: "Enter a valid 6-digit pincode" },
+  account: { hi: "मेरे ऑर्डर", en: "My orders" },
+  cart: { hi: "कार्ट", en: "Cart" },
+  cartLabel: { hi: (n) => `कार्ट, ${n} पौधे`, en: (n) => `Cart, ${n} plants` },
+  menuCats: { hi: "श्रेणियाँ", en: "Categories" },
+  home: { hi: "होम", en: "Home" },
+  help: { hi: "मदद", en: "Help" },
+  bulkOrder: { hi: "थोक ऑर्डर", en: "Bulk order" },
+  topStrip: { hi: "अगवानपुर, मुरादाबाद की नर्सरी · 10+ साल", en: "Nursery in Agwanpur, Moradabad · 10+ years" },
+  track: { hi: "ऑर्डर ट्रैक करें", en: "Track order" },
+
+  perPlant: { hi: "/ पौधा", en: "/ plant" },
+  bulkTag: { hi: (r) => `25+ पर ₹${r}`, en: (r) => `₹${r} at 25+` },
+  add: { hi: "जोड़ें", en: "Add" },
+  addToCart: { hi: "कार्ट में डालें", en: "Add to cart" },
+  added: { hi: "कार्ट में जुड़ गया", en: "Added to cart" },
+  less: { hi: "कम करें", en: "Decrease" },
+  more: { hi: "बढ़ाएँ", en: "Increase" },
+  askRate: { hi: "रेट पूछें", en: "Ask price" },
+  grafted: { hi: "कलमी", en: "Grafted" },
+  seeAll: { hi: "सब देखें", en: "See all" },
+
+  cartBar: { hi: (n) => `${n} पौधे`, en: (n) => `${n} plant${n === 1 ? "" : "s"}` },
+  viewCart: { hi: "आगे बढ़ें", en: "Checkout" },
+  toBulk: {
+    hi: (n, s) => `${n} और जोड़ें, थोक रेट से ₹${s.toLocaleString("en-IN")} बचाएँ`,
+    en: (n, s) => `Add ${n} more, save ₹${s.toLocaleString("en-IN")} at bulk rate`,
+  },
+  bulkOn: { hi: "थोक रेट लग गया ✓", en: "Bulk rate applied ✓" },
+
+  // Home
+  heroTag: { hi: "थोक रेट", en: "Bulk rate" },
+  heroTitle: { hi: ["25 या ज़्यादा पौधे?", "हर पौधा थोक रेट पर"], en: ["25 or more plants?", "Every plant at bulk rate"] },
+  heroLine: {
+    hi: "कोई भी पौधे मिलाकर 25 पूरे करें। अपने मदर प्लांट से तैयार कलमी पौधे।",
+    en: "Mix any plants to make 25. Grafted from our own mother plants.",
+  },
+  heroCta: { hi: "पौधे देखें", en: "Shop plants" },
+  orchardTitle: { hi: "बाग़ लगा रहे हैं?", en: "Planting an orchard?" },
+  orchardLine: { hi: "100+ पौधों का रेट WhatsApp पर पूछें", en: "Ask for a 100+ plant quote on WhatsApp" },
+  orchardCta: { hi: "WhatsApp पर पूछें", en: "Ask on WhatsApp" },
+  orchardMsg: {
+    hi: "नमस्ते SNP Biotech, मुझे बाग़ के लिए 100+ पौधों का रेट चाहिए।",
+    en: "Hello SNP Biotech, I need a quote for 100+ plants for an orchard.",
+  },
+  mangoTile: { hi: "आम की 4 किस्में", en: "4 mango varieties" },
+  mangoTileLine: { hi: "दशहरी, लंगड़ा, चौसा, आम्रपाली", en: "Dasheri, Langra, Chausa, Amrapali" },
+  bestsellers: { hi: "सबसे ज़्यादा बिकने वाले", en: "Bestsellers" },
+  timberRail: { hi: "इमारती लकड़ी और छायादार", en: "Timber & shade trees" },
+  trust: [
+    { t: { hi: "मदर प्लांट से कलम", en: "Grafted from mother plants" }, l: { hi: "नर्सरी के अपने पेड़ों से", en: "From the nursery's own trees" }, icon: "sprout" },
+    { t: { hi: "10+ साल का भरोसा", en: "10+ years of trust" }, l: { hi: "अगवानपुर, मुरादाबाद", en: "Agwanpur, Moradabad" }, icon: "star" },
+    { t: { hi: "एक ही बार पेमेंट", en: "Pay once" }, l: { hi: "UPI से सीधे नर्सरी को", en: "UPI, straight to the nursery" }, icon: "wallet" },
+    { t: { hi: "कॉल / WhatsApp पर मदद", en: "Help on call / WhatsApp" }, l: { hi: "सुबह 8 से शाम 5, सातों दिन", en: "8 am – 5 pm, all 7 days" }, icon: "chat" },
+  ],
+  storyEyebrow: { hi: "हमारी नर्सरी", en: "Our nursery" },
+  storyTitle: { hi: "हर कलम यहीं, अपने मदर प्लांट से", en: "Every graft made here, from our own mother plants" },
+  storyLine: {
+    hi: "अगवानपुर चौराहा, मुरादाबाद–नूरपुर रोड। रोज़ सुबह 8 से शाम 5 बजे तक खुली — आकर पौधे देख सकते हैं।",
+    en: "Agwanpur Chauraha, Moradabad–Noorpur Road. Open daily 8 am – 5 pm — come and see the plants.",
+  },
+  storyLink: { hi: "हमारी कहानी", en: "Our story" },
+  growLink: { hi: "पौधे कैसे तैयार होते हैं", en: "How we grow" },
+
+  // Listing
+  allPlants: { hi: "सभी पौधे", en: "All plants" },
+  all: { hi: "सभी", en: "All" },
+  countPlants: { hi: (n) => `${n} पौधे`, en: (n) => `${n} plants` },
+  sort: { hi: "क्रम", en: "Sort" },
+  sorts: {
+    popular: { hi: "लोकप्रिय", en: "Popular" },
+    low: { hi: "सस्ते पहले", en: "Price: low to high" },
+    high: { hi: "महँगे पहले", en: "Price: high to low" },
+    name: { hi: "नाम से", en: "Name" },
+  },
+  mixBand: { hi: "कोई भी पौधे मिलाकर 25 पूरे करें — हर पौधा थोक रेट पर", en: "Mix any plants to make 25 — every plant at bulk rate" },
+  empty: { hi: "इसमें अभी कोई पौधा नहीं है।", en: "No plants here yet." },
+
+  // Product
+  varietyPick: { hi: "किस्म चुनें", en: "Choose variety" },
+  howMany: { hi: "कितने पौधे?", en: "How many?" },
+  rateTable: { hi: ["1 से 24 पौधे", "25 या ज़्यादा (थोक)"], en: ["1 to 24 plants", "25 or more (bulk)"] },
+  mixNote: { hi: "25 पूरे करने के लिए कोई भी पौधे मिला सकते हैं।", en: "You can mix any plants to reach 25." },
+  buyNow: { hi: "अभी ख़रीदें", en: "Buy now" },
+  inCart: { hi: (n) => `कार्ट में ${n}`, en: (n) => `${n} in cart` },
+  about: { hi: "पौधे के बारे में", en: "About this plant" },
+  facts: {
+    plant: { hi: "लगाने का समय", en: "Planting season" },
+    harvest: { hi: "फल का मौसम", en: "Fruiting season" },
+    spacing: { hi: "पौधों में दूरी", en: "Spacing" },
+    perAcre: { hi: "1 एकड़ में", en: "Per acre" },
+    type: { hi: "पौधा", en: "Plant type" },
+  },
+  approx: { hi: (n) => `लगभग ${n} पौधे`, en: (n) => `about ${n} plants` },
+  graftedYes: { hi: "कलमी (grafted)", en: "Grafted" },
+  delivery: { hi: "डिलीवरी", en: "Delivery" },
+  deliveryNote: {
+    hi: "डिलीवरी चार्ज चेकआउट में पिनकोड से जुड़ता है — पेमेंट एक ही बार।",
+    en: "Delivery is added at checkout from your pincode — you pay once.",
+  },
+  askRateLine: {
+    hi: "इस पौधे का रेट अभी वेबसाइट पर नहीं है — WhatsApp पर पूछें, तुरंत बताएँगे।",
+    en: "This plant's price isn't online yet — ask on WhatsApp and we'll tell you.",
+  },
+  askMsg: { hi: (n) => `नमस्ते SNP Biotech, ${n} के पौधे का रेट बताइए।`, en: (n) => `Hello SNP Biotech, what is the price of ${n} plants?` },
+  related: { hi: "ये भी देखें", en: "You may also like" },
+  share: { hi: "शेयर करें", en: "Share" },
+  back: { hi: "वापस", en: "Back" },
+  linkCopied: { hi: "लिंक कॉपी हो गया", en: "Link copied" },
+
+  // Search
+  recent: { hi: "हाल में खोजा", en: "Recent" },
+  popular: { hi: "लोग ये भी खोजते हैं", en: "Popular searches" },
+  results: { hi: (q, n) => `“${q}” के नतीजे · ${n}`, en: (q, n) => `Results for “${q}” · ${n}` },
+  noResults: { hi: (q) => `“${q}” नहीं मिला। दूसरा नाम लिखें या WhatsApp पर पूछें।`, en: (q) => `Nothing for “${q}”. Try another name or ask on WhatsApp.` },
+  englishToo: { hi: "English और Hinglish में भी खोज सकते हैं: mango, amrud, sagwan", en: "Hindi and Hinglish work too: आम, amrud, sagwan" },
+  clear: { hi: "मिटाएँ", en: "Clear" },
+
+  // Footer
+  fShop: { hi: "ख़रीदें", en: "Shop" },
+  fNursery: { hi: "नर्सरी", en: "Nursery" },
+  fHelp: { hi: "मदद", en: "Help" },
+  fContact: { hi: "संपर्क", en: "Contact" },
+  fVisit: { hi: "नर्सरी आइए", en: "Visit the nursery" },
+  fStatus: { hi: "ऑर्डर का स्टेटस", en: "Order status" },
+  fPrivacy: { hi: "गोपनीयता नीति", en: "Privacy policy" },
+  fRights: { hi: "सर्वाधिकार सुरक्षित।", en: "All rights reserved." },
+  fBy: { hi: "वेबसाइट:", en: "Website by" },
+};
