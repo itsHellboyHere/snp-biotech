@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronRight, Info, Phone, Truck } from "lucide-react";
 import { useLang } from "@/i18n/LangProvider";
 import { localize } from "@/i18n/config";
-import { useOrder, clearOrder } from "@/components/plants/orderStore";
+import { useOrder, clearOrder, getOrderItems, replaceItems } from "@/components/plants/orderStore";
 import { useMedia } from "@/components/plants/hooks";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -90,6 +90,23 @@ function hashForm(f) {
   return h;
 }
 
+// Checkout ki ek line (SKU) ki ginti → cart ("मेरी सूची" / login wale ka DB cart) mein bhi wahi.
+// Pehle checkout apni alag list rakhta tha: yahan hataya, upar cart mein paudha pada reh jaata tha.
+// Ek SKU pe cart ki kai lines aa sakti hain (aam ki koi bhi kism → "आम") — pehli line pe ginti, baaki hata do.
+function syncSkuToCart(sku, n) {
+  if (!sku || sku.test) return;
+  const items = getOrderItems();
+  const isThis = (it) => skuFor(it.id, it.variety) === sku;
+  const first = items.findIndex(isThis);
+  let next;
+  if (first < 0) next = n > 0 ? [...items, { id: sku.plant, variety: sku.variety, qty: n }] : items;
+  else
+    next = items
+      .map((it, i) => (i === first ? { ...it, qty: n } : it))
+      .filter((it, i) => (i === first ? n > 0 : !isThis(it)));
+  if (next !== items) replaceItems(next);
+}
+
 export default function Checkout() {
   const { lang, t } = useLang();
   const { items: listItems, note: listNote } = useOrder(); // website ki "मेरी सूची" (+ uska note)
@@ -125,6 +142,7 @@ export default function Checkout() {
   const restoredRef = useRef(false);
   // "मेरी सूची" ka kaunsa roop checkout mein jud chuka hai — list badli to hi dobara jode
   const listSigRef = useRef("");
+  const firstSyncRef = useRef(true); // "भर दिए गए" wala note sirf pehli baar
   const resumeRef = useRef(false);
   const touchedRef = useRef(false);
   const doneRef = useRef(false);
@@ -288,10 +306,12 @@ export default function Checkout() {
     if (showIds.length) setFocusIds(showIds);
     if (addIds.length) {
       touchedRef.current = true; // "मेरी सूची" ka bharna ise na mitaye
-      setQty((prev) => {
-        const base = d && Array.isArray(d.q) ? emptyQty().map((_, i) => clampQty(d.q[i])) : prev;
-        return base.map((x, i) => (addIds.includes(PLANTS[i].id) ? Math.max(1, x) : x));
-      });
+      // Cart hi sach hai — ?add= wala paudha cart mein jodo (cart → checkout sync use yahan le aayega)
+      const cartNow = getOrderItems();
+      for (const id of addIds) {
+        const sku = PLANTS.find((p) => p.id === id);
+        if (sku && !cartNow.some((it) => skuFor(it.id, it.variety) === sku)) syncSkuToCart(sku, 1);
+      }
       const names = addIds.map((x) => PLANTS.find((p) => p.id === x)).map((p) => (lang === "en" ? p.en : p.hi));
       toast.success(CT.toast.added[lang](names.join(", ")));
       if (d) {
@@ -332,16 +352,16 @@ export default function Checkout() {
     logOrder();
   }, [order, logOrder]);
 
-  /* ---------- "मेरी सूची" (Plants page) → checkout ----------
-     Pehle: purana adhoora checkout yaad ho (localStorage) to list bilkul nahi judti thi →
-     Plants page pe 5 paudhe chune, "अभी खरीदें" dabaya, checkout khaali. Ab: list ka har naya roop
-     (paudha / ginti badli) ek baar judta hai; jo checkout mein pehle se hai wo bhi rehta hai. */
+  /* ---------- Cart ("मेरी सूची" / DB cart) → checkout: cart hi sach hai ----------
+     Pehle: checkout cart se sirf Math.max se judta tha aur badlaav wapas nahi likhta tha →
+     checkout mein paudha hataya, header ka cart phir bhi bhara; cart mein ghataya, checkout mein nahi ghata.
+     Ab: checkout ki har ginti = cart ki ginti (checkout ke badlaav syncSkuToCart se cart mein jaate hain).
+     Sirf ₹1 wala test paudha cart mein nahi hota — wo checkout ka hi rehta hai. */
   useEffect(() => {
-    if (!ready || !listItems.length) return;
-    const sig = listItems.map((it) => `${it.id}|${it.variety ?? ""}|${it.qty}`).join(",");
-    if (sig === listSigRef.current) return; // ye list pehle hi jud chuki hai
-    listSigRef.current = sig;
-    touchedRef.current = true;
+    if (!ready || doneRef.current) return; // order bhej diya → clearOrder() se cart khaali, "भेज दिया" screen na mite
+    // Hydration ke pehle render mein list khaali aa sakti hai — asli store khaali ho tabhi khaali maano
+    if (!listItems.length && getOrderItems().length) return;
+    listSigRef.current = listItems.map((it) => `${it.id}|${it.variety ?? ""}|${it.qty}`).join(",");
     const q = emptyQty();
     const missing = [];
     const needVar = [];
@@ -356,27 +376,27 @@ export default function Checkout() {
         if (p) (RATE_LIST_PLANTS[it.id]?.varietyOnly && !it.variety ? needVar : missing).push(p.name[lang] ?? p.name.hi);
       }
     }
-    if (countOf(q) > 0) {
-      const prev = live.current.qty || emptyQty();
-      const next = prev.map((x, i) => Math.max(x, q[i]));
-      if (next.some((x, i) => x !== prev[i])) {
-        setQty(next);
-        // Paudhe badle → purana order number / pay ab galat — naya banega
-        if (live.current.order) {
-          setOrder(null);
-          setUtr("");
-          setShot(null);
-          setProofErr({});
-          setSentBox(false);
-          setSent(null);
-          sentKeyRef.current = "";
-          vtokRef.current = "";
-          doneRef.current = false;
-        }
+    const prev = live.current.qty || emptyQty();
+    const next = q.map((x, i) => (PLANTS[i].test ? prev[i] || 0 : x));
+    if (next.some((x, i) => x !== prev[i])) {
+      setQty(next);
+      // Paudhe badle → purana order number / pay ab galat — naya banega
+      if (live.current.order) {
+        setOrder(null);
+        setUtr("");
+        setShot(null);
+        setProofErr({});
+        setSentBox(false);
+        setSent(null);
+        sentKeyRef.current = "";
+        vtokRef.current = "";
       }
     }
     if (listNote?.trim()) setForm((f) => (f.note ? f : { ...f, note: listNote.trim().slice(0, 300) }));
-    setNote({ kind: "list", ok: countOf(q) > 0, missing: [...new Set(missing)], needVar: [...new Set(needVar)] });
+    if (firstSyncRef.current) {
+      firstSyncRef.current = false;
+      if (listItems.length) setNote({ kind: "list", ok: countOf(q) > 0, missing: [...new Set(missing)], needVar: [...new Set(needVar)] });
+    }
   }, [ready, listItems, listNote, lang]);
 
   /* ---------- Save: 400ms baad, order banate hi turant, aur page chhodte/refresh karte waqt ---------- */
@@ -438,11 +458,13 @@ export default function Checkout() {
   const onQty = (i, n) => {
     touchedRef.current = true;
     setMakeMsg(null);
+    const v = clampQty(n);
     setQty((prev) => {
       const next = [...prev];
-      next[i] = clampQty(n);
+      next[i] = v;
       return next;
     });
+    syncSkuToCart(PLANTS[i], v); // header ka cart / cart page / DB cart — sab mein wahi
     if (order) {
       resetPay();
       setNote({ kind: "changed" });
