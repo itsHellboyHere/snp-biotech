@@ -5,11 +5,15 @@ import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useAdminRoute } from "@/components/shop/shared/useAdminRoute";
 
 // Lenis (smooth wheel scroll) + GSAP ek hi clock pe — hero ka frame-scrub isi pe chalta hai.
 // Phone pe Lenis touch ko smooth NAHI karta (native scroll hi best lagta hai).
 export default function SmoothScroll() {
   const pathname = usePathname();
+  // Admin panel mein smooth scroll nahi — Lenis wheel/trackpad pakad leta hai, to drawer / list ke
+  // andar ka scroll atak jaata tha (Mac Safari). Wahan seedha browser ka scroll.
+  const admin = useAdminRoute();
 
   // Naya page khule to seedha top se shuru ho (Lenis purani position yaad na rakhe)
   useEffect(() => {
@@ -19,6 +23,7 @@ export default function SmoothScroll() {
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
+    if (admin) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const lenis = new Lenis({
@@ -39,7 +44,7 @@ export default function SmoothScroll() {
       lenis.destroy();
       if (window.__lenis === lenis) delete window.__lenis;
     };
-  }, []);
+  }, [admin]);
 
   return null;
 }

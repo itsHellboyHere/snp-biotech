@@ -123,7 +123,7 @@ export default function OrderDrawer({ id, onClose, onChanged }) {
           </button>
         </header>
 
-        <div className={s.body}>
+        <div className={s.body} data-lenis-prevent>
           {err ? (
             <ErrorState error={err === "not_found" ? "generic" : err} onRetry={load} />
           ) : !o ? (

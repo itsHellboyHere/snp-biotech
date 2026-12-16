@@ -123,7 +123,7 @@ export default function CustomerPicker({ picked, onPick, onClear }) {
             </span>
           </label>
           {open && q.trim().length >= 2 ? (
-            <ul id="cust-list" className={s.list} role="listbox">
+            <ul id="cust-list" className={s.list} role="listbox" data-lenis-prevent>
               {res === null ? (
                 <li className={s.note}>{t(AD.n.searching)}</li>
               ) : res.length === 0 ? (
