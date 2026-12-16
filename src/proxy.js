@@ -24,6 +24,10 @@ const ROOT_FILE_RE = /^\/[^/]+\.[^/]+$/;
 export function proxy(request) {
   const { pathname } = request.nextUrl;
 
+  // Google login (Firebase) ke raaste — next.config ka rewrite inhe firebaseapp.com bhejta hai.
+  // Inhe /hi/... mein mat badlo, warna rewrite match nahi hota → 404 → login popup khaali (Dec 2026 bug)
+  if (pathname.startsWith("/__/")) return NextResponse.next();
+
   // Koi browser/extension /sw.js, /apple-touch-icon-precomposed.png jaisi file maange jo hai hi nahi →
   // seedha 404. Warna wo [lang] route mein lang="sw.js" ban ke layout tak jaati (Next 16.5 dev mein
   // "Could not validate `instant`" wala error log).
@@ -49,7 +53,7 @@ export function proxy(request) {
 }
 
 export const config = {
-  // 1) _next, api aur files (.webp, .ico, .xml...) ko chhod ke sab
+  // 1) _next, api, __ (Firebase login) aur files (.webp, .ico, .xml...) ko chhod ke sab
   // 2) root ki ek-hissa files (/sw.js, /favicon.ico) — upar ROOT_FILES se jaanch
-  matcher: ["/((?!_next|api|.*\\..*).*)", "/([^/]+\\.[^/]+)"],
+  matcher: ["/((?!_next|api|__/|.*\\..*).*)", "/([^/]+\\.[^/]+)"],
 };
