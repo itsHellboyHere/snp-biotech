@@ -13,9 +13,9 @@
   max-width: 460px;
   padding: 36px 22px;
   border-radius: 22px;
-  background: #fff;
+  background: var(--sf-fff);
   box-shadow:
-    0 0 0 1px rgba(10, 26, 18, 0.06),
+    0 0 0 1px var(--ln-0a1a12a006),
     0 18px 50px rgba(10, 26, 18, 0.06);
   text-align: center;
 }
@@ -25,7 +25,7 @@
   width: 72px;
   height: 72px;
   border-radius: 999px;
-  background: #eef3e6;
+  background: var(--sf-eef3e6);
   font-size: 2rem;
 }
 .title {
@@ -33,12 +33,12 @@
   font-size: 1.375rem;
   font-weight: 800;
   line-height: 1.3;
-  color: var(--forest-900);
+  color: var(--tx-forest-900);
 }
 .sub {
   font-size: 0.9375rem;
   line-height: 1.5;
-  color: #5f5e56;
+  color: var(--tx-5f5e56);
 }
 .btns {
   display: flex;
@@ -62,7 +62,7 @@
 }
 .primary {
   border: 0;
-  background: var(--forest-700);
+  background: var(--ik-forest-700);
   color: var(--ivory-50);
 }
 .primary:disabled {
@@ -70,9 +70,9 @@
   cursor: progress;
 }
 .ghost {
-  border: 1px solid #d8cfc0;
-  background: #fff;
-  color: var(--forest-900);
+  border: 1px solid var(--bd-d8cfc0);
+  background: var(--sf-fff);
+  color: var(--tx-forest-900);
 }
 .primary:focus-visible,
 .ghost:focus-visible {

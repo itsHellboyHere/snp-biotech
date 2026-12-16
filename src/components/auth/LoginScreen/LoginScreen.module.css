@@ -8,9 +8,9 @@
   max-width: 480px;
   padding: 8px 0;
   border-radius: 24px;
-  background: #fff;
+  background: var(--sf-fff);
   box-shadow:
-    0 0 0 1px rgba(10, 26, 18, 0.06),
+    0 0 0 1px var(--ln-0a1a12a006),
     0 18px 50px rgba(10, 26, 18, 0.06);
 }
 @media (min-width: 768px) {
@@ -49,5 +49,5 @@
   font-size: 1.25rem;
   font-weight: 600;
   line-height: 1.35;
-  color: var(--forest-900);
+  color: var(--tx-forest-900);
 }

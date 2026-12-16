@@ -5,8 +5,8 @@
   height: 100%;
   padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
   border-radius: 28px;
-  background: #fffdf9;
-  box-shadow: 0 0 0 1px rgba(10, 26, 18, 0.06);
+  background: var(--sf-fffdf9);
+  box-shadow: 0 0 0 1px var(--ln-0a1a12a006);
 }
 
 .title {
@@ -32,7 +32,7 @@
   padding: 12px 14px;
   margin-inline: -14px;
   border-radius: 14px;
-  border-bottom: 1px solid rgba(10, 26, 18, 0.06);
+  border-bottom: 1px solid var(--ln-0a1a12a006);
 }
 
 .row:last-child {
@@ -48,12 +48,12 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: var(--stone-700);
+  color: var(--tx-stone-700);
 }
 
 .row[data-today="true"] .day {
   font-weight: 700;
-  color: var(--forest-900);
+  color: var(--tx-forest-900);
 }
 
 .todayTag {
@@ -62,13 +62,13 @@
   font-size: 0.75rem;
   font-weight: 700;
   color: var(--ivory-50);
-  background: var(--forest-900);
+  background: var(--ik-forest-900);
 }
 
 .time {
   font-weight: 600;
   text-align: right;
-  color: var(--forest-900);
+  color: var(--tx-forest-900);
 }
 
 .note {

@@ -7,8 +7,8 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   padding: 4px 0 calc(6px + env(safe-area-inset-bottom, 0px));
-  background: #fff;
-  box-shadow: 0 -1px 0 rgba(10, 26, 18, 0.08);
+  background: var(--sf-fff);
+  box-shadow: 0 -1px 0 var(--ln-0a1a12a008);
 }
 .tab {
   display: flex;
@@ -17,9 +17,9 @@
   justify-content: center;
   gap: 3px;
   min-height: 52px;
-  color: #5f5e56;
+  color: var(--tx-5f5e56);
 }
-.tab[aria-current="page"] { color: var(--forest-700); }
+.tab[aria-current="page"] { color: var(--tx-forest-700); }
 .tab:focus-visible { outline: 3px solid var(--mango-400); outline-offset: -3px; border-radius: 10px; }
 .lbl { font-size: 0.75rem; font-weight: 600; line-height: 1.1; }
 .tab[aria-current="page"] .lbl { font-weight: 700; }

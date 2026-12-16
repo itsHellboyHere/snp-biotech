@@ -1,7 +1,7 @@
 /* Shop pages ka common dhaancha — ivory zameen, beech mein 1320px, sections ke beech jagah */
 .page {
-  background: var(--shop-bg);
-  color: var(--forest-900);
+  background: var(--sf-shop-bg);
+  color: var(--tx-forest-900);
   min-height: 70svh;
   padding: 14px 0 32px;
 }

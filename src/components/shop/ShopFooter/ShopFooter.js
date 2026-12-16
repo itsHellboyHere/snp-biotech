@@ -5,6 +5,7 @@ import { useLang } from "@/i18n/LangProvider";
 import LocaleLink from "@/i18n/LocaleLink";
 import Logo from "@/components/nav/Logo";
 import LangToggle from "@/components/nav/LangToggle/LangToggle";
+import ThemeToggle from "@/components/theme/ThemeToggle/ThemeToggle";
 import { site, callLink, displayPhone, whatsappLink, WA_TEXT } from "@/lib/site";
 import { CATEGORY_LIST } from "@/lib/catalog/catalog";
 import { ST } from "../shopText";
@@ -63,7 +64,10 @@ export default function ShopFooter() {
             CreatorMonk
           </a>
         </p>
-        <LangToggle tone="dark" />
+        <div className={s.toggles}>
+          <ThemeToggle size="icon" tone="dark" />
+          <LangToggle tone="dark" />
+        </div>
       </div>
     </footer>
   );

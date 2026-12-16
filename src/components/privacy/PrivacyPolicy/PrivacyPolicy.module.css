@@ -3,7 +3,7 @@
 .doc {
   max-width: 720px;
   margin-inline: auto;
-  color: var(--forest-900);
+  color: var(--tx-forest-900);
 }
 
 .head {
@@ -26,13 +26,13 @@
 
 .updated {
   font-size: var(--fs-small);
-  color: var(--stone-700);
+  color: var(--tx-stone-700);
 }
 
 .intro {
   font-size: var(--fs-lead);
   line-height: 1.65;
-  color: var(--stone-700);
+  color: var(--tx-stone-700);
 }
 
 .section {
@@ -75,7 +75,7 @@
   margin-top: var(--space-8);
   padding: var(--space-6);
   border-radius: var(--radius-md);
-  background: var(--ivory-100);
+  background: var(--sf-ivory-100);
 }
 
 .dl {
@@ -86,14 +86,14 @@
 }
 .dl dt {
   font-size: var(--fs-small);
-  color: var(--stone-700);
+  color: var(--tx-stone-700);
 }
 .dl dd {
   font-weight: 600;
   overflow-wrap: anywhere;
 }
 .dl a {
-  color: var(--forest-700);
+  color: var(--tx-forest-700);
   text-decoration: underline;
   text-underline-offset: 3px;
 }

@@ -8,9 +8,9 @@
   height: 38px;
   padding: 3px;
   border-radius: var(--radius-pill);
-  background: rgba(10, 26, 18, 0.05);
+  background: var(--fl-0a1a12a005);
   box-shadow:
-    inset 0 0 0 1px rgba(10, 26, 18, 0.1),
+    inset 0 0 0 1px var(--ln-0a1a12a010),
     inset 0 1px 2px rgba(10, 26, 18, 0.06);
   flex-shrink: 0;
 }
@@ -23,9 +23,9 @@
   left: 3px;
   width: calc(50% - 3px);
   border-radius: var(--radius-pill);
-  background: linear-gradient(180deg, #fff, rgba(255, 255, 255, 0.82));
+  background: linear-gradient(180deg, var(--sf-fff), var(--gl-ffffffa082));
   box-shadow:
-    inset 0 1px 0 #fff,
+    inset 0 1px 0 var(--sf-fff),
     inset 0 0 0 1px rgba(79, 138, 91, 0.22),
     0 4px 12px -6px rgba(10, 26, 18, 0.45);
   transition: transform 520ms var(--ease-out);
@@ -45,7 +45,7 @@
   font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1;
-  color: rgba(10, 26, 18, 0.5);
+  color: var(--tx-0a1a12a050);
   transition: color 320ms var(--ease-out);
 }
 
@@ -61,12 +61,12 @@
 }
 
 .opt[data-on="true"] {
-  color: var(--forest-900);
+  color: var(--tx-forest-900);
 }
 
 @media (hover: hover) {
   .opt[data-on="false"]:hover {
-    color: var(--forest-900);
+    color: var(--tx-forest-900);
   }
 }
 
@@ -97,7 +97,7 @@
 }
 
 .toggle[data-tone="dark"] .opt[data-on="true"] {
-  color: var(--forest-900);
+  color: var(--forest-900); /* lime thumb pe — dono mode mein gehra */
 }
 
 @media (hover: hover) {

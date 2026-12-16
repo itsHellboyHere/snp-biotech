@@ -15,7 +15,7 @@
 }
 
 .title {
-  color: var(--forest-900);
+  color: var(--tx-forest-900);
   overflow-wrap: anywhere;
 }
 
@@ -25,7 +25,7 @@
 
 .hello {
   font-size: var(--fs-lead);
-  color: var(--stone-700);
+  color: var(--tx-stone-700);
 }
 
 .box {
@@ -39,7 +39,7 @@
   align-items: center;
   gap: 12px;
   font-weight: 600;
-  color: var(--forest-800);
+  color: var(--tx-forest-800);
 }
 
 .spin {
@@ -55,7 +55,7 @@
 .errText {
   font-weight: 600;
   line-height: 1.55;
-  color: #8f2219;
+  color: var(--tx-8f2219);
 }
 
 .grid {
@@ -87,11 +87,11 @@
   gap: 6px;
   padding: 16px 18px;
   border-radius: 18px;
-  background: #eef6e0;
+  background: var(--sf-eef6e0);
 }
 
 .now[data-cancel] {
-  background: #f1eee6;
+  background: var(--sf-f1eee6);
 }
 
 .h {
@@ -99,7 +99,7 @@
   font-weight: 400;
   font-size: var(--fs-h3);
   line-height: 1.3;
-  color: var(--forest-900);
+  color: var(--tx-forest-900);
 }
 
 :lang(en) .h {
@@ -109,17 +109,17 @@
 
 .p {
   line-height: 1.6;
-  color: var(--forest-800);
+  color: var(--tx-forest-800);
 }
 
 .okMsg {
   padding: 14px 16px;
   border-radius: 16px;
-  background: #eef6e0;
+  background: var(--sf-eef6e0);
 }
 
 .itemsTitle {
-  color: var(--forest-900);
+  color: var(--tx-forest-900);
 }
 
 .items {
@@ -129,10 +129,10 @@
 
 .items li {
   padding-bottom: 8px;
-  border-bottom: 1px dashed rgba(10, 26, 18, 0.12);
+  border-bottom: 1px dashed var(--ln-0a1a12a012);
   font-size: 0.9375rem;
   line-height: 1.45;
-  color: var(--forest-900);
+  color: var(--tx-forest-900);
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
@@ -150,7 +150,7 @@
   font-size: 1.5rem;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
-  color: var(--forest-900);
+  color: var(--tx-forest-900);
 }
 
 .actions {
@@ -167,7 +167,7 @@
 .keep {
   font-size: 0.8125rem;
   line-height: 1.55;
-  color: var(--stone-700);
+  color: var(--tx-stone-700);
 }
 
 .newOrder {
@@ -194,7 +194,7 @@
   font-size: 1.125rem;
   font-weight: 700;
   line-height: 1.3;
-  color: var(--forest-900);
+  color: var(--tx-forest-900);
 }
 
 .findH svg {
@@ -217,7 +217,7 @@
   padding: 0 16px;
   border-radius: 16px;
   text-align: left;
-  background: #fbfef4;
+  background: var(--sf-fbfef4);
   box-shadow: inset 0 0 0 1.5px rgba(79, 138, 91, 0.45);
   touch-action: manipulation;
   transition: background-color var(--dur-fast) var(--ease-out);
@@ -225,7 +225,7 @@
 
 @media (hover: hover) {
   .mineBtn:hover {
-    background: #f2f9e4;
+    background: var(--sf-f2f9e4);
   }
 }
 
@@ -243,7 +243,7 @@
   letter-spacing: 0.02em;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--forest-900);
+  color: var(--tx-forest-900);
 }
 
 .mineGo {
@@ -268,7 +268,7 @@
   list-style: disc;
   font-size: 0.9375rem;
   line-height: 1.5;
-  color: var(--stone-700);
+  color: var(--tx-stone-700);
 }
 
 .findActions {

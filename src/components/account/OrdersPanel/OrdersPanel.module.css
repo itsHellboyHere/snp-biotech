@@ -1,0 +1,27 @@
+.panel { display: grid; gap: 14px; }
+.list { display: grid; gap: 14px; }
+.boxed { padding: 8px; }
+.none { padding: 28px 18px; text-align: center; color: var(--fg-3); font-weight: 600; }
+
+.guest {
+  display: inline-flex;
+  align-items: center;
+  justify-self: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 0 14px;
+  border-radius: 12px;
+  color: var(--brand-fg);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--hair-2);
+}
+.guest:hover { background: var(--surface-3); }
+.guest:focus-visible { outline: 3px solid var(--mango-400); outline-offset: 2px; }
+
+.skCard { display: grid; gap: 18px; padding: 18px; }
+.skRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }

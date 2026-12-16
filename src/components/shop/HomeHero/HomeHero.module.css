@@ -4,11 +4,11 @@
   min-height: 230px;
   overflow: hidden;
   border-radius: 20px;
-  background: var(--forest-900);
+  background: var(--ik-forest-900);
   isolation: isolate;
 }
 .bg { object-fit: cover; opacity: 0.62; z-index: -2; }
-.shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(10, 26, 18, 0.94) 0%, rgba(10, 26, 18, 0.6) 58%, rgba(10, 26, 18, 0.15) 100%); }
+.shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(10, 26, 18, 0.94) 0%, rgba(10, 26, 18, 0.6) 58%, var(--fl-0a1a12a015) 100%); }
 .copy { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 22px 18px; height: 100%; justify-content: flex-end; }
 .tag { padding: 6px 10px 4px; border-radius: 999px; background: var(--mango-400); color: #3d2a00; font-size: 0.8125rem; font-weight: 700; line-height: 1; }
 :lang(hi) .tag { padding-top: 7px; padding-bottom: 3px; }
@@ -45,8 +45,8 @@
   overflow: hidden;
   border-radius: 18px;
 }
-.dark { background: var(--forest-700); color: var(--ivory-50); }
-.light { background: #fdf1d6; color: #3d2a00; }
+.dark { background: var(--ik-forest-700); color: var(--ivory-50); }
+.light { background: var(--sf-fdf1d6); color: var(--tx-3d2a00); }
 .tileImg { position: absolute; right: -16px; top: -16px; width: 104px; height: 104px; border-radius: 999px; object-fit: cover; }
 .tileTitle { position: relative; font-size: 1.0625rem; font-weight: 800; line-height: 1.25; }
 .tileLine { position: relative; font-size: 0.8125rem; line-height: 1.4; opacity: 0.86; }

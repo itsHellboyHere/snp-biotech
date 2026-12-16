@@ -28,7 +28,7 @@
   overflow: hidden;
   border-radius: 26px;
   scroll-snap-align: start;
-  background: #e6dfcf;
+  background: var(--sf-e6dfcf);
 }
 
 .img {
@@ -76,11 +76,11 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  color: var(--forest-900);
-  background: rgba(10, 26, 18, 0.06);
+  color: var(--tx-forest-900);
+  background: var(--fl-0a1a12a006);
   transition: background-color var(--dur-fast) var(--ease-out);
 }
 
 .btn:hover {
-  background: rgba(10, 26, 18, 0.12);
+  background: var(--fl-0a1a12a012);
 }

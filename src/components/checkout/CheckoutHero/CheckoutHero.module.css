@@ -5,7 +5,7 @@
   padding-top: calc(clamp(1.75rem, 1rem + 3vw, 4rem));
   padding-bottom: clamp(3.5rem, 2.5rem + 4vw, 6rem);
   color: var(--ivory-50);
-  background: var(--forest-900);
+  background: var(--ik-forest-900);
   /* light page ke andar bhi andar ka text ujla rahe */
   --text-strong: var(--ivory-50);
   --text-muted: rgba(245, 241, 232, 0.7);

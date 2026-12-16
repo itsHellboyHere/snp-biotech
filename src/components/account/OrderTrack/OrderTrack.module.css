@@ -1,0 +1,62 @@
+/* 4 bindu ek patli line pe — line utni bhari jitne kadam poore */
+.track {
+  --dot: 24px;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding-top: 2px;
+}
+/* Patli line (::before) aur bhara hissa (::after) — list ke andar sirf <li> hi rahein */
+.track::before,
+.track::after {
+  content: "";
+  position: absolute;
+  top: calc(2px + var(--dot) / 2 - 2px);
+  left: 12.5%;
+  height: 4px;
+  border-radius: 999px;
+}
+.track::before { right: 12.5%; background: var(--surface-3); }
+.track::after {
+  width: calc(75% * var(--p));
+  background: linear-gradient(90deg, var(--leaf-500), var(--lime));
+  transition: width 700ms var(--ease-out);
+}
+.step { position: relative; z-index: 1; display: grid; justify-items: center; gap: 7px; min-width: 0; }
+.dot {
+  display: grid;
+  place-items: center;
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 2px var(--hair-2);
+  color: var(--on-lime);
+}
+.step[data-state="done"] .dot { background: var(--leaf-500); box-shadow: none; color: #fff; }
+.step[data-state="now"] .dot {
+  background: var(--lime);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--lime) 30%, transparent);
+  animation: pulse 2.2s var(--ease-in-out) infinite;
+}
+.step[data-state="now"] .dot::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--on-lime);
+}
+@keyframes pulse {
+  50% { box-shadow: 0 0 0 9px color-mix(in srgb, var(--lime) 0%, transparent); }
+}
+.lbl {
+  max-width: 100%;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--fg-3);
+}
+.step[data-state="done"] .lbl,
+.step[data-state="now"] .lbl { color: var(--fg); }
+@media (min-width: 640px) { .lbl { font-size: 0.8125rem; } }

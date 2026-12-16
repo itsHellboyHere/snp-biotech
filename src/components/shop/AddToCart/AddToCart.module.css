@@ -14,23 +14,23 @@
 
 .add {
   gap: 4px;
-  border: 1.5px solid var(--forest-700);
-  background: #fff;
-  color: var(--forest-700);
+  border: 1.5px solid var(--bt-forest-700);
+  background: var(--sf-fff);
+  color: var(--tx-forest-700);
   cursor: pointer;
   transition: background var(--dur-fast), color var(--dur-fast);
 }
-.add:hover { background: var(--forest-700); color: var(--ivory-50); }
+.add:hover { background: var(--ik-forest-700); color: var(--ivory-50); }
 .ask {
   gap: 6px;
   border: 1.5px solid #c9a24a;
-  background: #fffaf0;
-  color: #6b4a00;
+  background: var(--sf-fffaf0);
+  color: var(--tx-6b4a00);
 }
 .lbl { display: block; }
 :lang(hi) .lbl { padding-top: 0.12em; }
 
-.stepper { justify-content: space-between; padding: 0 3px; background: var(--forest-700); color: var(--ivory-50); }
+.stepper { justify-content: space-between; padding: 0 3px; background: var(--ik-forest-700); color: var(--ivory-50); }
 .sb {
   display: grid;
   place-items: center;

@@ -7,9 +7,9 @@
 .card {
   min-width: 0;
   border-radius: clamp(22px, 1.6rem + 0.6vw, 30px);
-  background: #fffdf9;
+  background: var(--sf-fffdf9);
   box-shadow:
-    0 0 0 1px rgba(10, 26, 18, 0.06),
+    0 0 0 1px var(--ln-0a1a12a006),
     0 34px 70px -56px rgba(10, 26, 18, 0.55);
 }
 
@@ -27,7 +27,7 @@
   line-height: 1.2;
   text-align: center;
   color: var(--ivory-50);
-  background: var(--forest-900);
+  background: var(--ik-forest-900);
   box-shadow: 0 16px 30px -18px rgba(10, 26, 18, 0.8);
   transition:
     transform var(--dur-fast) var(--ease-out),
@@ -54,7 +54,7 @@
 
 @media (hover: hover) {
   .btn:hover {
-    background: var(--forest-700);
+    background: var(--ik-forest-700);
   }
 }
 
@@ -84,12 +84,12 @@
 
 .wa {
   color: #fff;
-  background: #1c8b4b;
+  background: var(--sf-1c8b4b);
 }
 
 @media (hover: hover) {
   .wa:hover {
-    background: #16783f;
+    background: var(--sf-16783f);
   }
 }
 
@@ -104,9 +104,9 @@
   font-weight: 600;
   font-size: 0.9375rem;
   line-height: 1.2;
-  color: var(--forest-900);
-  background: rgba(10, 26, 18, 0.05);
-  box-shadow: inset 0 0 0 1px rgba(10, 26, 18, 0.12);
+  color: var(--tx-forest-900);
+  background: var(--fl-0a1a12a005);
+  box-shadow: inset 0 0 0 1px var(--ln-0a1a12a012);
   transition: background-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
   touch-action: manipulation;
 }
@@ -122,7 +122,7 @@
 
 @media (hover: hover) {
   .ghost:hover {
-    background: rgba(10, 26, 18, 0.09);
+    background: var(--fl-0a1a12a009);
   }
 }
 
@@ -147,7 +147,7 @@
 
 .link {
   font-weight: 600;
-  color: var(--forest-700);
+  color: var(--tx-forest-700);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
@@ -164,14 +164,14 @@
   font-weight: 600;
   font-size: 0.9375rem;
   line-height: 1.35;
-  color: var(--forest-900);
+  color: var(--tx-forest-900);
 }
 
 .sub {
   margin-top: -2px;
   font-size: 0.8125rem;
   line-height: 1.45;
-  color: var(--stone-700);
+  color: var(--tx-stone-700);
 }
 
 .input {
@@ -183,22 +183,22 @@
   border-radius: 14px;
   font-size: 1rem; /* 16px se kam = iPhone zoom karta hai */
   line-height: 1.4;
-  color: var(--forest-900);
-  background: #fff;
-  box-shadow: inset 0 0 0 1.5px rgba(10, 26, 18, 0.14);
+  color: var(--tx-forest-900);
+  background: var(--sf-fff);
+  box-shadow: inset 0 0 0 1.5px var(--ln-0a1a12a014);
   transition: box-shadow var(--dur-fast) var(--ease-out);
   appearance: none;
   -webkit-appearance: none;
 }
 
 .input::placeholder {
-  color: rgba(74, 74, 66, 0.55);
+  color: var(--tx-4a4a42a055);
 }
 
 .input:focus {
   outline: none;
   box-shadow:
-    inset 0 0 0 2px var(--forest-700),
+    inset 0 0 0 2px var(--bt-forest-700),
     0 0 0 5px rgba(198, 243, 107, 0.45);
 }
 
@@ -218,7 +218,7 @@ select.input {
 .bad .input,
 .input.bad {
   box-shadow:
-    inset 0 0 0 2px #c0392b,
+    inset 0 0 0 2px var(--sf-c0392b),
     0 0 0 4px rgba(192, 57, 43, 0.1);
 }
 
@@ -226,7 +226,7 @@ select.input {
   font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1.4;
-  color: #b3261e;
+  color: var(--tx-b3261e);
 }
 
 .num {
@@ -240,11 +240,11 @@ select.input {
   font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.45;
-  color: var(--forest-700);
+  color: var(--tx-forest-700);
 }
 
 .msgBad {
-  color: #b3261e;
+  color: var(--tx-b3261e);
 }
 
 .callout {
@@ -255,8 +255,8 @@ select.input {
   border-radius: 16px;
   font-size: 0.9375rem;
   line-height: 1.55;
-  color: #6b3a0c;
-  background: #fbefdc;
+  color: var(--tx-6b3a0c);
+  background: var(--sf-fbefdc);
   box-shadow: inset 0 0 0 1px rgba(246, 185, 65, 0.35);
 }
 
@@ -267,18 +267,18 @@ select.input {
 }
 
 .calloutRed {
-  color: #7a1f17;
-  background: #fbe7e4;
+  color: var(--tx-7a1f17);
+  background: var(--sf-fbe7e4);
   box-shadow: inset 0 0 0 1px rgba(192, 57, 43, 0.22);
 }
 
 .calloutRed svg {
-  color: #c0392b;
+  color: var(--tx-c0392b);
 }
 
 .calloutGreen {
-  color: var(--forest-800);
-  background: #eaf5d8;
+  color: var(--tx-forest-800);
+  background: var(--sf-eaf5d8);
   box-shadow: inset 0 0 0 1px rgba(79, 138, 91, 0.25);
 }
 

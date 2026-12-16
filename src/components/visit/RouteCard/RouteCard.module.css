@@ -6,9 +6,9 @@
   display: grid;
   overflow: hidden;
   border-radius: 32px;
-  background: #fffdf9;
+  background: var(--sf-fffdf9);
   box-shadow:
-    0 0 0 1px rgba(10, 26, 18, 0.06),
+    0 0 0 1px var(--ln-0a1a12a006),
     0 40px 80px -60px rgba(10, 26, 18, 0.6);
 }
 
@@ -16,7 +16,7 @@
   .card {
     grid-template-columns: 0.9fr 1.1fr;
     align-items: center;
-    background: linear-gradient(90deg, #fffdf9 45%, #f1ecdf 45%);
+    background: linear-gradient(90deg, var(--sf-fffdf9) 45%, var(--sf-f1ecdf) 45%);
   }
 }
 
@@ -39,7 +39,7 @@
   gap: 8px;
   font-weight: 500;
   line-height: 1.5;
-  color: var(--forest-900);
+  color: var(--tx-forest-900);
 }
 
 .address svg {
@@ -71,13 +71,13 @@
 
 .primary {
   color: var(--ivory-50);
-  background: var(--forest-900);
+  background: var(--ik-forest-900);
 }
 
 .secondary {
-  color: var(--forest-900);
-  background: rgba(10, 26, 18, 0.05);
-  box-shadow: inset 0 0 0 1px rgba(10, 26, 18, 0.1);
+  color: var(--tx-forest-900);
+  background: var(--fl-0a1a12a005);
+  box-shadow: inset 0 0 0 1px var(--ln-0a1a12a010);
 }
 
 .secondary:disabled {
@@ -87,10 +87,10 @@
 
 @media (hover: hover) {
   .primary:hover {
-    background: var(--forest-800);
+    background: var(--ik-forest-800);
   }
   .secondary:not(:disabled):hover {
-    background: rgba(10, 26, 18, 0.09);
+    background: var(--fl-0a1a12a009);
   }
 }
 
@@ -102,11 +102,11 @@
 .result {
   min-height: 1.5em;
   font-size: 0.9375rem;
-  color: var(--stone-700);
+  color: var(--tx-stone-700);
 }
 
 .result strong {
-  color: var(--forest-900);
+  color: var(--tx-forest-900);
 }
 
 .privacy {
@@ -118,7 +118,7 @@
 .map {
   position: relative;
   aspect-ratio: 600 / 420;
-  background: #f1ecdf;
+  background: var(--sf-f1ecdf);
 }
 
 @media (min-width: 1000px) {

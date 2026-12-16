@@ -2,7 +2,7 @@
 
 .strip {
   display: none;
-  background: var(--forest-900);
+  background: var(--ik-forest-900);
   color: rgba(245, 241, 232, 0.82);
   font-size: 0.8125rem;
 }
@@ -23,9 +23,9 @@
   position: sticky;
   top: 0;
   z-index: 50;
-  background: #fff;
-  box-shadow: 0 1px 0 rgba(10, 26, 18, 0.08);
-  color: var(--forest-900);
+  background: var(--sf-fff);
+  box-shadow: 0 1px 0 var(--ln-0a1a12a008);
+  color: var(--tx-forest-900);
 }
 
 .row {
@@ -37,7 +37,7 @@
   padding: 8px var(--shop-gutter) 4px;
 }
 
-.logo { flex: none; display: flex; color: var(--forest-700); border-radius: 8px; }
+.logo { flex: none; display: flex; color: var(--tx-forest-700); border-radius: 8px; }
 .logo:focus-visible { outline: 3px solid var(--mango-400); outline-offset: 3px; }
 .logoSvg { height: 46px; width: auto; display: block; }
 
@@ -54,12 +54,12 @@
   min-width: 44px;
   height: 44px;
   border-radius: 12px;
-  color: var(--forest-700);
+  color: var(--tx-forest-700);
   font-weight: 700;
 }
-.account:hover { background: var(--ivory-50); }
+.account:hover { background: var(--sf-ivory-50); }
 .account:focus-visible { outline: 3px solid var(--mango-400); outline-offset: 2px; }
-.accountTxt { display: none; line-height: 1; color: var(--forest-900); }
+.accountTxt { display: none; line-height: 1; color: var(--tx-forest-900); }
 :lang(hi) .accountTxt { padding-top: 0.12em; }
 
 .cartDesk { display: none; }

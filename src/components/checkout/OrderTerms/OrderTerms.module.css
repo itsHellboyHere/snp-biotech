@@ -5,7 +5,7 @@
 }
 
 .title {
-  color: var(--forest-900);
+  color: var(--tx-forest-900);
 }
 
 .list {
@@ -19,7 +19,7 @@
   gap: 12px;
   font-size: 0.9375rem;
   line-height: 1.55;
-  color: var(--stone-700);
+  color: var(--tx-stone-700);
 }
 
 .list svg {

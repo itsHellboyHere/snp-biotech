@@ -106,6 +106,9 @@ export const fetchMe = () => api("/api/auth/me");
 export const fetchCart = () => api("/api/cart");
 export const saveCart = (lines) => api("/api/cart", { method: "PUT", body: { lines: cleanLines(lines) } });
 export const fetchOrders = () => api("/api/orders");
+export const fetchProfile = () => api("/api/account");
+export const saveProfile = (patch) => api("/api/account", { method: "PATCH", body: patch });
+export const saveAddresses = (addresses) => api("/api/account/addresses", { method: "PUT", body: { addresses } });
 export const logout = (all = false) => api("/api/auth/logout", { method: "POST", body: { all } });
 export const deleteAccount = () => api("/api/account/delete", { method: "POST", body: { confirm: "DELETE" } });
 export const claimGuestOrder = (id, token) =>

@@ -120,7 +120,7 @@
 }
 
 html {
-  background: var(--shop-bg); /* shop redesign: halka ivory (pehle dark) */
+  background: var(--bg); /* shop redesign: halka ivory · dark mode mein theme.css se gehra */
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
@@ -351,6 +351,15 @@ html {
   --text-muted: var(--stone-700);
   --text-faint: var(--stone-500);
   --line: rgba(10, 26, 18, 0.1);
+}
+/* Dark mode: "light" section bhi dark surface pe (text ke var wahi semantic tokens) */
+:root[data-mode="dark"] [data-theme="light"] {
+  background: var(--bg);
+  color: var(--fg);
+  --text-strong: var(--fg);
+  --text-muted: var(--fg-2);
+  --text-faint: var(--fg-3);
+  --line: var(--hair);
 }
 
 /* ---------- 7. UTILITIES ---------- */

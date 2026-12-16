@@ -1,5 +1,5 @@
 .footer {
-  background: var(--forest-900);
+  background: var(--ik-forest-900);
   color: rgba(245, 241, 232, 0.78);
   /* phone: tab bar + cart patti ke neeche content na chhupe */
   padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px));
@@ -34,6 +34,7 @@
   border-top: 1px solid rgba(245, 241, 232, 0.1);
   font-size: 0.8125rem;
 }
+.toggles { display: flex; align-items: center; gap: 10px; }
 .bottom p a { color: var(--ivory-50); text-decoration: underline; text-underline-offset: 3px; }
 @media (min-width: 768px) {
   .footer { padding-bottom: 0; }

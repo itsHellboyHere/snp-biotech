@@ -11,7 +11,7 @@
   min-height: clamp(380px, 46vw, 560px);
   border-radius: 32px;
   color: var(--ivory-50);
-  background: var(--forest-800);
+  background: var(--ik-forest-800);
 }
 
 .img {
@@ -24,8 +24,8 @@
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(90deg, rgba(5, 13, 9, 0.75) 0%, rgba(5, 13, 9, 0.35) 45%, rgba(5, 13, 9, 0) 70%),
-    linear-gradient(0deg, rgba(5, 13, 9, 0.7) 0%, rgba(5, 13, 9, 0) 55%);
+    linear-gradient(90deg, rgba(5, 13, 9, 0.75) 0%, rgba(5, 13, 9, 0.35) 45%, var(--fl-050d09a000) 70%),
+    linear-gradient(0deg, rgba(5, 13, 9, 0.7) 0%, var(--fl-050d09a000) 55%);
 }
 
 .copy {

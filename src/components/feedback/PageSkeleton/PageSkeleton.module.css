@@ -17,8 +17,8 @@
   gap: 10px;
   padding: 10px;
   border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 0 0 1px rgba(10, 26, 18, 0.06);
+  background: var(--sf-fff);
+  box-shadow: 0 0 0 1px var(--ln-0a1a12a006);
 }
 .img {
   aspect-ratio: 1 / 1;

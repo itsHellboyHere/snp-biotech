@@ -5,6 +5,7 @@ import { Toaster, toast } from "sonner";
 import { useMedia } from "@/components/plants/hooks";
 import { useLang } from "@/i18n/LangProvider";
 import { CT } from "@/components/checkout/checkoutText";
+import { useTheme } from "@/components/theme/themeStore";
 import styles from "./AppToaster.module.css";
 
 /* =========================================================
@@ -16,6 +17,7 @@ import styles from "./AppToaster.module.css";
 export default function AppToaster() {
   const phone = useMedia("(max-width: 1023px)");
   const { t } = useLang();
+  const { mode } = useTheme(); // toast bhi light/dark
 
   // Internet gaya / aaya — har page pe (order bhejte waqt net band ho to customer samjhe kyun nahi gaya)
   useEffect(() => {
@@ -37,6 +39,7 @@ export default function AppToaster() {
       visibleToasts={3}
       closeButton
       richColors
+      theme={mode}
       toastOptions={{
         classNames: {
           toast: styles.toast,

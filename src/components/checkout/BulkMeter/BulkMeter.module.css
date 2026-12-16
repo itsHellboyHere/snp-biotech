@@ -29,7 +29,7 @@
   font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1.2;
-  color: #7a4a06;
+  color: var(--tx-7a4a06);
   background: rgba(246, 185, 65, 0.3);
 }
 
@@ -47,7 +47,7 @@
   font-weight: 600;
   font-size: 0.9375rem;
   font-variant-numeric: tabular-nums;
-  color: var(--forest-900);
+  color: var(--tx-forest-900);
 }
 
 .track {
@@ -55,7 +55,7 @@
   height: 8px;
   overflow: hidden;
   border-radius: 99px;
-  background: rgba(10, 26, 18, 0.08);
+  background: var(--fl-0a1a12a008);
 }
 
 .fill {
@@ -71,5 +71,5 @@
   font-size: 0.875rem;
   font-weight: 500;
   line-height: 1.45;
-  color: var(--forest-800);
+  color: var(--tx-forest-800);
 }

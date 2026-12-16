@@ -2,12 +2,15 @@ import { notFound } from "next/navigation";
 import { Sora, Plus_Jakarta_Sans, Tiro_Devanagari_Hindi, Mukta } from "next/font/google";
 import "lenis/dist/lenis.css";
 import "../globals.css";
+import "../theme.css";
 import SmoothScroll from "@/components/providers/SmoothScroll";
 import ShopHeader from "@/components/shop/ShopHeader/ShopHeader";
 import ShopFooter from "@/components/shop/ShopFooter/ShopFooter";
 import TabBar from "@/components/shop/TabBar/TabBar";
 import CartBar from "@/components/shop/CartBar/CartBar";
 import CartSync from "@/components/auth/CartSync/CartSync";
+import ThemeSync from "@/components/theme/ThemeSync/ThemeSync";
+import { THEME_BOOT } from "@/components/theme/themeConfig";
 import AppToaster from "@/components/providers/AppToaster/AppToaster";
 import RatesProvider from "@/components/providers/RatesProvider/RatesProvider";
 import { getDisplayPricing } from "@/lib/server/displayPricing";
@@ -97,12 +100,15 @@ export async function generateMetadata({ params }) {
 
 /* ---------- Mobile viewport ----------
    viewportFit: "cover" → iPhone notch / home bar tak design jaaye
-   themeColor → phone browser ki top bar bhi dark green ho */
+   themeColor → phone browser ki top bar ka rang (dark mode mein ThemeSync badalta hai) */
 export const viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#ffffff",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#1f2520" },
+  ],
 };
 
 export default async function RootLayout({ children, params }) {
@@ -113,7 +119,12 @@ export default async function RootLayout({ children, params }) {
   applyPricing(pricing);
 
   return (
-    <html lang={lang} id="top" className={fontVariables}>
+    // suppressHydrationWarning: data-mode head ki script React se pehle lagati hai (light/dark)
+    <html lang={lang} id="top" className={fontVariables} suppressHydrationWarning>
+      <head>
+        {/* Theme sabse pehle — page dark/light sahi rang mein hi khule, safed chamak nahi */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
+      </head>
       <body>
         <LangProvider lang={lang}>
           <RatesProvider pricing={pricing}>
@@ -126,6 +137,7 @@ export default async function RootLayout({ children, params }) {
             <CartBar />
             <TabBar />
             <CartSync />
+            <ThemeSync />
             {/* Customer ko chhote message (order save hua, galti, internet band…) */}
             <AppToaster />
           </RatesProvider>

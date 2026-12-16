@@ -86,6 +86,16 @@ export function setSignedIn({ user, isAdmin }) {
   refreshSession(); // saved pate bhi aa jaayein
 }
 
+// Profile page se naam/phone/pate badle → header, checkout sab turant naya dekhein (dobara fetch nahi)
+export function patchSession({ user, addresses }) {
+  if (state.status !== "in") return;
+  set({
+    ...state,
+    user: user ? { ...state.user, ...user } : state.user,
+    addresses: addresses ?? state.addresses,
+  });
+}
+
 // { ok } | { ok:false, error } — fail hua to login bana rehta hai (bataya jaata hai, chupchaap nahi)
 export async function signOut(all = false) {
   const r = await apiLogout(all);

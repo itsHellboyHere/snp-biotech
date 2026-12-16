@@ -4,7 +4,7 @@
   display: grid;
   min-height: 100svh;
   padding: calc(64px + 3rem) 0 4rem;
-  background: var(--forest-900);
+  background: var(--ik-forest-900);
 }
 
 .page::after {

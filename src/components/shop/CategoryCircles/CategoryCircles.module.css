@@ -16,16 +16,16 @@
   height: 66px;
   overflow: hidden;
   border-radius: 999px;
-  background: #eef3e6;
-  box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px rgba(10, 26, 18, 0.1);
+  background: var(--sf-eef3e6);
+  box-shadow: 0 0 0 2px var(--sf-fff), 0 0 0 3.5px var(--ln-0a1a12a010);
   transition: box-shadow var(--dur-fast);
 }
-.item:hover .ring { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--leaf-500); }
+.item:hover .ring { box-shadow: 0 0 0 2px var(--sf-fff), 0 0 0 3.5px var(--leaf-500); }
 .img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.label { font-size: 0.8125rem; font-weight: 700; line-height: 1.2; text-align: center; color: var(--forest-900); }
+.label { font-size: 0.8125rem; font-weight: 700; line-height: 1.2; text-align: center; color: var(--tx-forest-900); }
 @media (min-width: 768px) {
   .wrap { margin: 0; }
-  .list { justify-content: space-between; padding: 18px 20px; border-radius: 20px; background: #fff; box-shadow: 0 0 0 1px rgba(10, 26, 18, 0.06); }
+  .list { justify-content: space-between; padding: 18px 20px; border-radius: 20px; background: var(--sf-fff); box-shadow: 0 0 0 1px var(--ln-0a1a12a006); }
   .item { width: 96px; }
   .ring { width: 84px; height: 84px; }
   .label { font-size: 0.9375rem; }

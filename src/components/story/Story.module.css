@@ -4,7 +4,7 @@
 
 .story {
   position: relative;
-  background: #faf8f3;
+  background: var(--sf-faf8f3);
   padding-top: var(--space-section);
 }
 
@@ -18,14 +18,14 @@
 }
 
 .title {
-  color: var(--forest-900);
+  color: var(--tx-forest-900);
 }
 
 .lead {
   max-width: 32ch;
   font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.375rem);
   line-height: 1.55;
-  color: var(--stone-700);
+  color: var(--tx-stone-700);
   text-wrap: balance;
 }
 
@@ -59,7 +59,7 @@
 .card {
   position: absolute;
   inset: 0;
-  background: var(--ink-950);
+  background: var(--ik-ink-950);
   clip-path: inset(10svh 14px 12svh 14px round 28px);
   will-change: clip-path;
 }
@@ -99,7 +99,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(0deg, rgba(5, 13, 9, 0.9) 0%, rgba(5, 13, 9, 0.55) 30%, rgba(5, 13, 9, 0) 56%);
+  background: linear-gradient(0deg, rgba(5, 13, 9, 0.9) 0%, rgba(5, 13, 9, 0.55) 30%, var(--fl-050d09a000) 56%);
 }
 
 /* ---------- UI over the card ---------- */
@@ -159,8 +159,8 @@
   height: 48px;
   padding-inline: var(--space-6);
   border-radius: var(--radius-pill);
-  background: var(--ivory-50);
-  color: var(--forest-900);
+  background: var(--sf-ivory-50);
+  color: var(--tx-forest-900);
   font-weight: 600;
   transition: transform var(--dur-fast) var(--ease-out);
 }

@@ -18,5 +18,5 @@
 .line {
   max-width: 46ch;
   font-size: var(--fs-lead);
-  color: var(--stone-700);
+  color: var(--tx-stone-700);
 }

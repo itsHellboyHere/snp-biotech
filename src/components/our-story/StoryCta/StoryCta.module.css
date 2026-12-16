@@ -3,7 +3,7 @@
   overflow: hidden;
   isolation: isolate;
   padding-block: clamp(5rem, 3rem + 9vw, 10rem);
-  background: var(--forest-900);
+  background: var(--ik-forest-900);
   text-align: center;
 }
 

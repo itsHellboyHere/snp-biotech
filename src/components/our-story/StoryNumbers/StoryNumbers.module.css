@@ -2,7 +2,7 @@
   position: relative;
   overflow: hidden;
   padding-block: clamp(3.5rem, 2.5rem + 4vw, 6rem);
-  background: var(--forest-900);
+  background: var(--ik-forest-900);
 }
 
 .section::before {

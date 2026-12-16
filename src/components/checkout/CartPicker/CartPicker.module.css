@@ -20,7 +20,7 @@
   font-size: 1.125rem;
   font-weight: 700;
   line-height: 1.3;
-  color: var(--forest-900);
+  color: var(--tx-forest-900);
 }
 
 .h svg {
@@ -43,7 +43,7 @@
   height: 56px;
   overflow: hidden;
   border-radius: 14px;
-  background: #eef5e2;
+  background: var(--sf-eef5e2);
 }
 
 .pic[data-size="lg"] {
@@ -82,7 +82,7 @@
   min-width: 0;
   padding: 12px;
   border-radius: 18px;
-  background: #fbfef4;
+  background: var(--sf-fbfef4);
   box-shadow:
     inset 0 0 0 2px var(--leaf-500),
     0 14px 30px -24px rgba(79, 138, 91, 0.9);
@@ -119,7 +119,7 @@
   font-weight: 700;
   font-size: 1.125rem;
   line-height: 1.25;
-  color: var(--forest-900);
+  color: var(--tx-forest-900);
   overflow-wrap: anywhere;
 }
 
@@ -134,14 +134,14 @@
   margin-top: 3px;
   font-size: 0.9375rem;
   line-height: 1.35;
-  color: var(--stone-700);
+  color: var(--tx-stone-700);
 }
 
 .rate b {
   font-family: var(--font-display-en);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: var(--forest-700);
+  color: var(--tx-forest-700);
 }
 
 .per {
@@ -164,7 +164,7 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  color: #b4472f;
+  color: var(--tx-b4472f);
   background: rgba(180, 71, 47, 0.08);
   touch-action: manipulation;
   transition: background-color var(--dur-fast) var(--ease-out);
@@ -196,13 +196,13 @@
   font-variant-numeric: tabular-nums;
   text-align: right;
   white-space: nowrap;
-  color: var(--stone-700);
+  color: var(--tx-stone-700);
 }
 
 .line b {
   font-family: var(--font-display-en);
   font-size: 1rem;
-  color: var(--forest-900);
+  color: var(--tx-forest-900);
 }
 
 /* Bahut patla card (<300px) — rakam stepper ke neeche */
@@ -221,8 +221,8 @@
   gap: 14px;
   padding: 16px;
   border-radius: 18px;
-  background: #fff;
-  box-shadow: inset 0 0 0 1.5px rgba(10, 26, 18, 0.12);
+  background: var(--sf-fff);
+  box-shadow: inset 0 0 0 1.5px var(--ln-0a1a12a012);
   border: 0;
 }
 
@@ -230,13 +230,13 @@
   font-weight: 700;
   font-size: 1.0625rem;
   line-height: 1.3;
-  color: var(--forest-900);
+  color: var(--tx-forest-900);
 }
 
 .emptyS {
   font-size: 0.9375rem;
   line-height: 1.4;
-  color: var(--stone-700);
+  color: var(--tx-stone-700);
 }
 
 
@@ -276,16 +276,16 @@
   min-width: 0;
   padding: 10px;
   border-radius: 20px;
-  background: #fff;
+  background: var(--sf-fff);
   box-shadow:
-    inset 0 0 0 1px rgba(10, 26, 18, 0.08),
+    inset 0 0 0 1px var(--ln-0a1a12a008),
     0 18px 34px -30px rgba(10, 26, 18, 0.7);
   scroll-snap-align: start;
 }
 
 .card[data-on] {
   box-shadow: inset 0 0 0 2px var(--leaf-500);
-  background: #fbfef4;
+  background: var(--sf-fbfef4);
 }
 
 
@@ -302,7 +302,7 @@
   font-weight: 700;
   font-size: 1.0625rem;
   line-height: 1.25;
-  color: var(--forest-900);
+  color: var(--tx-forest-900);
   overflow-wrap: anywhere;
 }
 
@@ -310,14 +310,14 @@
   margin-top: 2px;
   font-size: 0.875rem;
   line-height: 1.3;
-  color: var(--stone-700);
+  color: var(--tx-stone-700);
 }
 
 .cRate b {
   font-family: var(--font-display-en);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: var(--forest-700);
+  color: var(--tx-forest-700);
 }
 
 .add,
@@ -371,9 +371,9 @@
   border-radius: var(--radius-pill);
   font-weight: 700;
   font-size: 1rem;
-  color: var(--forest-900);
-  background: #fff;
-  box-shadow: inset 0 0 0 1.5px rgba(10, 26, 18, 0.16);
+  color: var(--tx-forest-900);
+  background: var(--sf-fff);
+  box-shadow: inset 0 0 0 1.5px var(--ln-0a1a12a016);
   touch-action: manipulation;
 }
 
@@ -426,12 +426,12 @@
   min-width: 0;
   padding: 10px;
   border-radius: 16px;
-  background: #fff;
-  box-shadow: inset 0 0 0 1px rgba(10, 26, 18, 0.08);
+  background: var(--sf-fff);
+  box-shadow: inset 0 0 0 1px var(--ln-0a1a12a008);
 }
 
 .miniRow[data-on] {
-  background: #fbfef4;
+  background: var(--sf-fbfef4);
 }
 
 /* Tokri wali row ke grid-area naam yahan nahi — warna jagah tootti hai */
@@ -484,6 +484,6 @@
   font-size: 0.75rem;
   font-weight: 700;
   line-height: 1;
-  color: #7a4b05;
-  background: #fde7b8;
+  color: var(--tx-7a4b05);
+  background: var(--sf-fde7b8);
 }

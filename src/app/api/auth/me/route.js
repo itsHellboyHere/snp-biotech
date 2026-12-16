@@ -11,7 +11,7 @@ export const GET = guard(async () => {
   const u = snap.data() ?? {};
   return json({
     ok: true,
-    user: { name: u.name ?? "", email: u.email ?? "", photo: u.photo ?? "" },
+    user: { name: u.displayName || u.name || "", email: u.email ?? "", photo: u.photo ?? "", phone: u.phone ?? "" },
     isAdmin: await isAdminEmail(u.email),
     addresses: Array.isArray(u.addresses) ? u.addresses : [],
   });

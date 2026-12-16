@@ -77,7 +77,7 @@
 }
 
 .copy:focus-visible {
-  outline: 3px solid var(--ivory-50);
+  outline: 3px solid var(--bd-ivory-50);
   outline-offset: 3px;
 }
 

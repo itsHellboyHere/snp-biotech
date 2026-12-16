@@ -8,13 +8,13 @@
   font-weight: 600;
   font-size: 1rem;
   line-height: 1.35;
-  color: var(--forest-900);
+  color: var(--tx-forest-900);
 }
 
 .line {
   font-size: 0.875rem;
   line-height: 1.45;
-  color: var(--stone-700);
+  color: var(--tx-stone-700);
 }
 
 .box[data-dark] .title {

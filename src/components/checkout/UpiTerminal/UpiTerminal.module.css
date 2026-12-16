@@ -7,7 +7,7 @@
   min-width: 0;
   padding: clamp(18px, 0.9rem + 1.6vw, 30px);
   color: var(--ivory-50);
-  background: var(--forest-900);
+  background: var(--ik-forest-900);
   overflow: hidden;
 }
 

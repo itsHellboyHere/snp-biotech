@@ -6,7 +6,7 @@
   align-items: center;
   height: 44px;
   border-radius: var(--radius-pill);
-  background: var(--forest-900);
+  background: var(--ik-forest-900);
   color: var(--ivory-50);
   box-shadow: 0 10px 24px -14px rgba(10, 26, 18, 0.7);
   touch-action: manipulation; /* jaldi-jaldi tap pe zoom nahi */

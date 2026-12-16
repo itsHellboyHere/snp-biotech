@@ -1,8 +1,8 @@
 .section {
-  background: #faf8f3;
+  background: var(--sf-faf8f3);
   padding-top: var(--space-section);
   padding-bottom: clamp(3rem, 2rem + 4vw, 6rem);
-  color: var(--forest-900);
+  color: var(--tx-forest-900);
 }
 
 .head {
@@ -13,7 +13,7 @@
 
 .title {
   max-width: 16ch; /* title ke apne font size ke hisaab se */
-  color: var(--forest-900);
+  color: var(--tx-forest-900);
   font-size: var(--fs-h1);
   text-wrap: balance;
 }
@@ -22,7 +22,7 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  border-top: 1px solid rgba(10, 26, 18, 0.12);
+  border-top: 1px solid var(--ln-0a1a12a012);
 }
 
 /* Phone: number + naam ek line, detail neeche */
@@ -33,7 +33,7 @@
   row-gap: var(--space-2);
   align-items: baseline;
   padding-block: clamp(1.5rem, 1rem + 2vw, 2.5rem);
-  border-bottom: 1px solid rgba(10, 26, 18, 0.12);
+  border-bottom: 1px solid var(--ln-0a1a12a012);
 }
 
 .num {
@@ -45,7 +45,7 @@
 }
 
 .name {
-  color: var(--forest-900);
+  color: var(--tx-forest-900);
 }
 
 .line {
@@ -53,7 +53,7 @@
   max-width: 46ch;
   font-size: var(--fs-lead);
   line-height: 1.55;
-  color: var(--stone-700);
+  color: var(--tx-stone-700);
 }
 
 /* Desktop: number | naam | detail */

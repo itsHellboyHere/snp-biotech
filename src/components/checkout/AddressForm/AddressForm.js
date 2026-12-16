@@ -8,8 +8,9 @@ import ui from "../ui.module.css";
 import styles from "./AddressForm.module.css";
 
 /* Naam, WhatsApp, pata, shahar, zila, rajya, pincode, note — partner ke page wale hi field
-   fieldRefs: galti wale pehle field tak scroll/focus karne ke liye (parent deta hai) */
-export default function AddressForm({ form, errors, onChange, fieldRefs, honeyRef }) {
+   fieldRefs: galti wale pehle field tak scroll/focus karne ke liye (parent deta hai)
+   Profile ke "mere pate" bhi yahi form use karte hain: note={false}, honeyRef nahi (login wale, bot-jaal nahi) */
+export default function AddressForm({ form, errors, onChange, fieldRefs, honeyRef, note = true }) {
   const { lang, t } = useLang();
   const id = useId();
   const F = CT.form;
@@ -83,16 +84,18 @@ export default function AddressForm({ form, errors, onChange, fieldRefs, honeyRe
         enterKeyHint: "done",
       })}
       {/* Bot jaal — insaan ko dikhta nahi, bot bhar deta hai (Sheet use reject karta hai) */}
-      <input
-        ref={honeyRef}
-        name="fax_ref"
-        tabIndex={-1}
-        autoComplete="off"
-        aria-hidden="true"
-        className={styles.honey}
-        defaultValue=""
-      />
-      {field("note", { label: t(F.note), type: "textarea", maxLength: 300, wide: true, rows: 2 })}
+      {honeyRef ? (
+        <input
+          ref={honeyRef}
+          name="fax_ref"
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          className={styles.honey}
+          defaultValue=""
+        />
+      ) : null}
+      {note ? field("note", { label: t(F.note), type: "textarea", maxLength: 300, wide: true, rows: 2 }) : null}
     </div>
   );
 }

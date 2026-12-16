@@ -42,6 +42,7 @@ import StepCard from "../StepCard/StepCard";
 import BulkMeter from "../BulkMeter/BulkMeter";
 import CartPicker from "../CartPicker/CartPicker";
 import AddressForm from "../AddressForm/AddressForm";
+import SavedAddresses from "../SavedAddresses/SavedAddresses";
 import OrderSummary from "../OrderSummary/OrderSummary";
 import PayPanel from "../PayPanel/PayPanel";
 import OrderTerms from "../OrderTerms/OrderTerms";
@@ -479,6 +480,21 @@ export default function Checkout() {
     if (errors[k]) setErrors((e) => ({ ...e, [k]: validateForm(next)[k] }));
   };
 
+  // Profile ka sev pata chuna → form bhar do (grahak ka note wahi rahe)
+  const pickSaved = useCallback((x) => {
+    setForm((f) => ({
+      ...f,
+      name: x.name ?? "",
+      phone: x.phone ?? "",
+      addr: x.address?.line ?? "",
+      city: x.address?.city ?? "",
+      dist: x.address?.dist ?? "",
+      state: x.address?.state ?? "",
+      pin: x.address?.pin ?? "",
+    }));
+    setErrors({});
+  }, []);
+
   const focusField = (k) => {
     const el = fieldRefs.current[k];
     if (!el) return;
@@ -720,6 +736,7 @@ export default function Checkout() {
 
           <div className={styles.wstep} data-active={mstep === 2 || undefined}>
             <StepCard n={2} id="step-details" title={t(CT.form.step)} hint={t(CT.form.hint)} done={!!formOk}>
+              <SavedAddresses form={form} onPick={pickSaved} />
               <AddressForm form={form} errors={errors} onChange={onField} fieldRefs={fieldRefs} honeyRef={honeyRef} />
             </StepCard>
           </div>

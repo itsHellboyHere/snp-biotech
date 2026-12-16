@@ -3,7 +3,7 @@
 .layout { display: grid; gap: 12px; }
 .photo { aspect-ratio: 1 / 1; border-radius: 20px; }
 .side { display: flex; flex-direction: column; gap: 10px; }
-.card { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 18px; background: #fff; }
+.card { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 18px; background: var(--sf-fff); }
 .line { display: block; height: 14px; border-radius: 8px; }
 .w30 { width: 30%; }
 .w60 { width: 60%; }
@@ -12,11 +12,11 @@
 .box { height: 92px; border-radius: 12px; }
 .btn { height: 52px; border-radius: 12px; }
 .crumbs, .photo, .line, .box, .btn {
-  background: linear-gradient(90deg, #ebe6da 0%, #f6f2ea 50%, #ebe6da 100%);
+  background: linear-gradient(90deg, var(--sf-ebe6da) 0%, var(--sf-f6f2ea) 50%, var(--sf-ebe6da) 100%);
   background-size: 200% 100%;
   animation: shimmer 1.2s linear infinite;
 }
-.photo { background-color: #ebe6da; }
+.photo { background-color: var(--sf-ebe6da); }
 @keyframes shimmer { to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { .crumbs, .photo, .line, .box, .btn { animation: none; } }
 @media (min-width: 900px) {

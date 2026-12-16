@@ -1,4 +1,4 @@
-.nav { border-top: 1px solid rgba(10, 26, 18, 0.06); }
+.nav { border-top: 1px solid var(--ln-0a1a12a006); }
 .inner {
   display: flex;
   gap: 4px;
@@ -18,11 +18,11 @@
   border-bottom: 2.5px solid transparent;
   font-size: 0.9375rem;
   font-weight: 600;
-  color: var(--forest-900);
+  color: var(--tx-forest-900);
   white-space: nowrap;
 }
 :lang(hi) .link { padding-top: 0.12em; }
 .link:hover { color: var(--leaf-500); }
-.link[aria-current="page"] { border-bottom-color: var(--forest-700); color: var(--forest-700); }
+.link[aria-current="page"] { border-bottom-color: var(--bt-forest-700); color: var(--tx-forest-700); }
 .link:focus-visible { outline: 3px solid var(--mango-400); outline-offset: -3px; border-radius: 6px; }
-.bulk { color: #a85400; }
+.bulk { color: var(--tx-a85400); }

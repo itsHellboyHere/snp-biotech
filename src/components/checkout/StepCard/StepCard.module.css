@@ -22,7 +22,7 @@
   font-weight: 600;
   font-size: 1rem;
   color: var(--ivory-50);
-  background: var(--forest-900);
+  background: var(--ik-forest-900);
   box-shadow: 0 10px 22px -12px rgba(10, 26, 18, 0.8);
 }
 
@@ -37,14 +37,14 @@
 }
 
 .title {
-  color: var(--forest-900);
+  color: var(--tx-forest-900);
 }
 
 .hint {
   margin-top: 4px;
   font-size: 0.9375rem;
   line-height: 1.5;
-  color: var(--stone-700);
+  color: var(--tx-stone-700);
 }
 
 .aside {

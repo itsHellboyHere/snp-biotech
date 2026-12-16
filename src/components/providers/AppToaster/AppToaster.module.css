@@ -5,7 +5,7 @@
   border-radius: 18px !important;
   font-family: var(--font-body) !important;
   box-shadow:
-    0 0 0 1px rgba(10, 26, 18, 0.08),
+    0 0 0 1px var(--ln-0a1a12a008),
     0 24px 50px -28px rgba(10, 26, 18, 0.55) !important;
 }
 
