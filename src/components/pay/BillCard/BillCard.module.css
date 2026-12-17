@@ -1,0 +1,114 @@
+.card {
+  display: grid;
+  gap: 14px;
+  padding: clamp(18px, 1rem + 1vw, 26px);
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+
+.title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--fg);
+}
+
+.rows {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.row,
+.total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+}
+.row dt,
+.total dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 1rem;
+  color: var(--fg-2);
+}
+.row dd,
+.total dd {
+  margin: 0;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+  text-align: right;
+}
+.row[data-muted] dt,
+.row[data-muted] dd {
+  font-size: 0.9375rem;
+  color: var(--fg-3);
+}
+
+.bulk {
+  justify-self: start;
+  margin: -6px 0 0;
+  padding: 3px 10px 2px;
+  border-radius: var(--radius-pill);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ok-fg);
+  background: var(--ok-bg);
+}
+.bulk:lang(hi) {
+  padding-top: 5px;
+}
+
+/* Kul — bill ki sabse badi line */
+.total {
+  margin-top: 4px;
+  padding-top: 14px;
+  border-top: 1.5px dashed var(--hair-2);
+}
+.total dt {
+  font-weight: 700;
+  color: var(--fg);
+  font-size: 1.125rem;
+}
+.total dd {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.one {
+  margin: -2px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--fg-3);
+}
+
+.safe {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--ok-fg);
+}
+.safe svg {
+  flex: none;
+}
+
+.terms {
+  margin: -6px 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--fg-3);
+}
+.link {
+  color: var(--brand-fg);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

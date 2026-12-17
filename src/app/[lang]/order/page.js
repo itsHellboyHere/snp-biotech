@@ -1,4 +1,4 @@
-import Checkout from "@/components/checkout/Checkout/Checkout";
+import PayCheckout from "@/components/pay/PayCheckout/PayCheckout";
 import { CT } from "@/components/checkout/checkoutText";
 import { pageMetadata } from "@/i18n/seo";
 
@@ -9,12 +9,12 @@ export async function generateMetadata({ params }) {
   return pageMetadata(lang, PATH, CT.meta.order);
 }
 
-// ऑर्डर + UPI पेमेंट: पौधे → पता → कुल → QR → UTR + स्क्रीनशॉट → WhatsApp + Google Sheet
-// Saara logic/data: components/checkout (partner ke order.html ka flow, naya design)
+// Checkout: पता → पौधे → बिल → Razorpay (पौधे + डिलीवरी = एक पेमेंट) → /order/status
+// Saara logic: components/pay (purana UPI-QR wala Checkout ab is page pe nahi)
 export default function OrderPage() {
   return (
     <main id="main" data-theme="light" style={{ minHeight: "100svh" }}>
-      <Checkout />
+      <PayCheckout />
     </main>
   );
 }

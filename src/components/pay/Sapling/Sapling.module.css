@@ -1,0 +1,121 @@
+/* Paudha — rang semantic tokens se (light/dark dono) */
+.svg {
+  width: 132px;
+  height: 132px;
+  overflow: visible;
+}
+
+.halo {
+  fill: var(--lime);
+  opacity: 0;
+  transform: scale(0.6);
+  transform-origin: 60px 58px;
+  transition:
+    opacity 500ms var(--ease-out),
+    transform 700ms cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.soil {
+  fill: none;
+  stroke: var(--fg-3);
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.6;
+}
+
+.stem {
+  fill: none;
+  stroke: var(--brand-fg);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 92;
+  transition: stroke-dashoffset 900ms var(--ease-out);
+}
+
+.leaf {
+  fill: var(--brand-fg);
+  transform: scale(0);
+  transform-box: fill-box;
+  transition: transform 520ms cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+
+.l1 {
+  transform-origin: 100% 100%;
+}
+.l2 {
+  transform-origin: 0% 100%;
+}
+.l3 {
+  transform-origin: 100% 100%;
+}
+.l4 {
+  transform-origin: 0% 100%;
+}
+
+.bud {
+  fill: var(--lime);
+  stroke: var(--brand-fg);
+  stroke-width: 2;
+  transform: scale(0);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 600ms cubic-bezier(0.2, 1.6, 0.4, 1) 200ms;
+}
+
+/* ---------- Padaav ---------- */
+.svg[data-level="1"] .stem {
+  stroke-dashoffset: 55;
+}
+.svg[data-level="2"] .stem,
+.svg[data-level="3"] .stem {
+  stroke-dashoffset: 0;
+}
+.svg[data-level="1"] .l1,
+.svg[data-level="2"] .l1,
+.svg[data-level="2"] .l2,
+.svg[data-level="3"] .leaf {
+  transform: scale(1);
+}
+.svg[data-level="2"] .l2 {
+  transition-delay: 160ms;
+}
+.svg[data-level="3"] .bud {
+  transform: scale(1);
+}
+.svg[data-level="3"] .halo {
+  opacity: 0.35;
+  transform: scale(1);
+}
+
+/* Intezaar ke waqt patte halke se saans lete hain (user ko dikhe ki kaam chal raha hai) */
+.svg[data-level="1"]:not([data-fail]) .l1,
+.svg[data-level="2"]:not([data-fail]) .l2 {
+  animation: sway 2.4s ease-in-out 900ms infinite;
+}
+@keyframes sway {
+  50% {
+    transform: scale(1) rotate(-6deg);
+  }
+}
+
+/* Murjhaya: rang feeka, tana jhuka */
+.svg[data-fail] .stem,
+.svg[data-fail] .leaf {
+  stroke: var(--fg-3);
+  fill: var(--fg-3);
+}
+.svg[data-fail] .stem {
+  stroke-dashoffset: 30;
+}
+.svg[data-fail] .l1 {
+  transform: scale(0.9) rotate(18deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .svg *,
+  .svg * * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -390,3 +390,13 @@
   font-weight: 600;
   color: var(--forest-700);
 }
+
+.payWarn {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+  font-size: 14px;
+  line-height: 1.5;
+}

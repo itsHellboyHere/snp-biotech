@@ -120,6 +120,13 @@ export const AD = {
 
   // Order drawer
   d: {
+    online: { hi: "ऑनलाइन पेमेंट", en: "Online payment" },
+    payMismatch: { hi: "पेमेंट की रकम ऑर्डर से अलग आई — Razorpay डैशबोर्ड में देखें, ज़रूरत हो तो रिफ़ंड करें।", en: "Payment amount differs from the order — check the Razorpay dashboard and refund if needed." },
+    payLate: { hi: "ये पेमेंट ऑर्डर रद्द/पुराना होने के बाद आया — पक्का करें कि भेजना है या रिफ़ंड।", en: "This payment came after the order was cancelled or expired — decide to ship or refund." },
+    payExtra: {
+      hi: (ids) => `इस ऑर्डर पर एक से ज़्यादा पेमेंट आए (${ids}) — Razorpay से अतिरिक्त रिफ़ंड करें।`,
+      en: (ids) => `More than one payment came for this order (${ids}) — refund the extra from Razorpay.`,
+    },
     close: { hi: "बंद करें", en: "Close" },
     copy: { hi: "नंबर कॉपी करें", en: "Copy number" },
     copied: { hi: "कॉपी हो गया", en: "Copied" },

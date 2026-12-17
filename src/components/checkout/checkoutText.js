@@ -7,10 +7,10 @@
 export const CT = {
   meta: {
     order: {
-      title: { hi: "ऑर्डर करें और UPI से पेमेंट करें", en: "Order and pay by UPI" },
+      title: { hi: "ऑर्डर करें — एक ही पेमेंट", en: "Checkout — one payment" },
       description: {
-        hi: "SNP Biotech नर्सरी, मुरादाबाद — पौधे चुनें, पता भरें, पौधे + डिलीवरी का एक ही UPI पेमेंट करें और ऑर्डर नंबर से अपना स्टेटस देखें।",
-        en: "SNP Biotech nursery, Moradabad — pick plants, add your address, pay once by UPI for plants + delivery and track your order with its number.",
+        hi: "SNP Biotech नर्सरी, मुरादाबाद — पौधे चुनें, पता भरें, पौधे + डिलीवरी का एक ही पेमेंट (UPI, कार्ड, नेटबैंकिंग) करें और ऑर्डर नंबर से अपना स्टेटस देखें।",
+        en: "SNP Biotech nursery, Moradabad — pick plants, add your address, pay once (UPI, card or netbanking) for plants + delivery and track your order with its number.",
       },
     },
     status: {
@@ -427,8 +427,8 @@ export const CT = {
         "डिलीवरी चार्ज पौधों की कीमत से अलग है, पर ऑर्डर के समय एक ही पेमेंट में जुड़ता है: फल वाले पौधे ₹60 हर पौधा, बाकी पौधे गिनती के हिसाब से (बीच की गिनती ₹20 हर पौधा)। 50 से ज़्यादा बाकी पौधों की डिलीवरी क्रेट से — पैकिंग के बाद, अलग से।",
         "यूकेलिप्टस सिर्फ़ 40 पौधों की क्रेट में मिलता है। पॉपलर सिर्फ़ स्पेशल ऑर्डर पर (WhatsApp)। केला और पपीता ऑनलाइन नहीं बिकते।",
         "पौधों की उपलब्धता के हिसाब से साइज़ में थोड़ा फ़र्क हो सकता है।",
-        "पेमेंट सिर्फ़ इस पेज, स्टेटस पेज या WhatsApp पर हमारे बताए QR या UPI ID पर करें।",
-        "पेमेंट हमारे खाते में दिखने के बाद ही ऑर्डर कन्फर्म होता है, और ऑर्डर नंबर के साथ कन्फर्मेशन भेजा जाता है।",
+        "पेमेंट सिर्फ़ इसी वेबसाइट पर Razorpay से करें (UPI, कार्ड या नेटबैंकिंग)। हम कभी फ़ोन पर OTP या पिन नहीं माँगते।",
+        "पेमेंट होते ही ऑर्डर कन्फर्म हो जाता है — ऑर्डर नंबर और स्टेटस पेज तुरंत मिलते हैं। पैसे कटे पर ऑर्डर नहीं बना तो रकम अपने आप लौट आती है।",
         "आपकी जानकारी सिर्फ़ ऑर्डर पहुँचाने के लिए इस्तेमाल होती है।",
       ],
       en: [
@@ -436,8 +436,8 @@ export const CT = {
         "Delivery is separate from plant prices but paid together in one payment when you order: fruit plants ₹60 each, other plants by quantity (in-between quantities ₹20 per plant). More than 50 other plants go by crate — charged after packing, separately.",
         "Eucalyptus comes only in crates of 40. Poplar is special order only (WhatsApp). Banana and papaya are not sold online.",
         "Plant size can vary a little with availability.",
-        "Pay only on this page, the status page or WhatsApp, using the QR or UPI ID we gave.",
-        "An order is confirmed only after the payment shows in our account, and a confirmation is sent with the order number.",
+        "Pay only on this website through Razorpay (UPI, card or netbanking). We never ask for an OTP or PIN on the phone.",
+        "Your order is confirmed the moment the payment goes through — you get the order number and status page right away. If money is deducted but no order is made, it comes back on its own.",
         "Your details are used only to deliver your order.",
       ],
     }),
@@ -493,6 +493,7 @@ export const CT = {
       { hi: "कुरियर भेजा", en: "Courier sent" },
     ],
     h: {
+      pending_payment: { hi: "पेमेंट बाकी है", en: "Payment pending" },
       received: { hi: "ऑर्डर मिल गया", en: "Order received" },
       paid: { hi: "पेमेंट मिल गया", en: "Payment received" },
       packed: { hi: "ऑर्डर पैक हो गया", en: "Order packed" },
@@ -502,6 +503,10 @@ export const CT = {
       cancelled: { hi: "ऑर्डर रद्द", en: "Order cancelled" },
     },
     p: {
+      pending_payment: {
+        hi: "इस ऑर्डर का पेमेंट अभी पक्का नहीं हुआ। अगर आपने अभी पेमेंट किया है तो ये पेज कुछ सेकंड में अपने आप बदल जाएगा। पैसे कटे पर ऑर्डर नहीं बना तो रकम अपने आप लौट आएगी।",
+        en: "The payment for this order isn't confirmed yet. If you just paid, this page will update on its own in a few seconds. If money was deducted but the order isn't made, it comes back on its own.",
+      },
       received: {
         hi: "आपका ऑर्डर हमें मिल गया है। हम आपका पेमेंट जाँच रहे हैं, इसमें थोड़ा समय लग सकता है।",
         en: "We have received your order. We are checking your payment, this may take a little time.",
@@ -553,6 +558,13 @@ export const CT = {
     copyTrk: { hi: "ट्रैकिंग नंबर कॉपी करें", en: "Copy tracking number" },
     trkCopied: { hi: "ट्रैकिंग नंबर कॉपी हो गया।", en: "Tracking number copied." },
     refresh: { hi: "स्टेटस दोबारा देखें", en: "Check status again" },
+    cheer: { hi: "ऑर्डर पक्का हो गया", en: "Your order is confirmed" },
+    cheerPaid: {
+      hi: (m, how) => `${m} का पेमेंट मिल गया${how ? ` (${how})` : ""}। पैक होते ही यहीं बताएँगे।`,
+      en: (m, how) => `We received ${m}${how ? ` by ${how}` : ""}. We'll update this page when it's packed.`,
+    },
+    watching: { hi: "पेमेंट का इंतज़ार कर रहे हैं…", en: "Waiting for the payment…" },
+    payNow: { hi: "पेमेंट पूरा करें", en: "Complete payment" },
     ask: { hi: "WhatsApp पर पूछें", en: "Ask on WhatsApp" },
     askText: { hi: (id) => `नमस्ते SNP Biotech, मेरा ऑर्डर नंबर ${id} है।`, en: (id) => `Hello SNP Biotech, my order number is ${id}.` },
     keep: {

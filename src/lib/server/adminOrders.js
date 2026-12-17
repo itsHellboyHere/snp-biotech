@@ -13,6 +13,8 @@ import { db } from "./firebaseAdmin";
 // =========================================================
 
 export const STAGES = ["received", "paid", "packed", "courierpaid", "shipped", "cancelled"];
+// Online pay shuru hua par paisa nahi aaya (pending_payment) — admin ki list/hisaab mein nahi (pay hote hi "paid" ban kar aata hai)
+const notAbandoned = (o) => o.status !== "pending_payment" && o.status !== "expired";
 export const stageOf = (o) => (o?.status === "new" || !o?.status ? "received" : o.status);
 
 const ms = (t) => (t?.toMillis ? t.toMillis() : typeof t === "number" ? t : null);
@@ -73,12 +75,18 @@ export function adminDetail(o) {
           at: ms(o.payment.at),
           verifiedAt: ms(o.payment.verifiedAt),
           verifiedBy: o.payment.verifiedBy ?? null,
+          provider: o.payment.provider ?? null,
+          payId: o.payment.id ?? null,
+          method: o.payment.method ?? null,
         }
       : null,
     courierPayment: o.courierPayment ? { utr: o.courierPayment.utr ?? null, at: ms(o.courierPayment.at) } : null,
     courier: o.courier ? { name: o.courier.name ?? "", awb: o.courier.awb ?? "", url: o.courier.url ?? "" } : null,
     history: (o.history ?? []).map((h) => ({ status: h.status === "new" ? "received" : h.status, at: ms(h.at), by: h.by ?? "", note: h.note ?? "" })),
     sheet: o.sheet ? { ok: Boolean(o.sheet.ok), error: o.sheet.error ?? null } : null,
+    payIssue: o.payIssue ? { kind: o.payIssue.kind, paymentId: o.payIssue.paymentId ?? null } : null,
+    extraPayments: (o.extraPayments ?? []).map((x) => ({ id: x.id, amount: x.amount })),
+    refunds: (o.refunds ?? []).map((x) => ({ id: x.id, amount: x.amount, status: x.status })),
     lang: o.lang ?? "hi",
     createdBy: o.createdBy ?? null,
   };
@@ -87,7 +95,7 @@ export function adminDetail(o) {
 /* ---------- List: naye pehle (sirf createdAt pe sort — alag index nahi chahiye) ---------- */
 export async function listOrders(limit = 400) {
   const snap = await db().collection("orders").orderBy("createdAt", "desc").limit(limit).get();
-  return snap.docs.map((d) => d.data());
+  return snap.docs.map((d) => d.data()).filter(notAbandoned);
 }
 
 /* ---------- Date ki range ke order (naye pehle) — createdAt pe hi range + sort → koi naya index nahi
@@ -98,7 +106,7 @@ export async function listOrdersRange(from, to, cap = RANGE_CAP) {
   if (from) q = q.where("createdAt", ">=", Timestamp.fromMillis(from));
   if (to) q = q.where("createdAt", "<", Timestamp.fromMillis(to));
   const snap = await q.orderBy("createdAt", "desc").limit(cap + 1).get();
-  const list = snap.docs.map((d) => d.data());
+  const list = snap.docs.map((d) => d.data()).filter(notAbandoned);
   return { list: list.slice(0, cap), capped: list.length > cap };
 }
 
@@ -122,7 +130,7 @@ export async function totalsAllTime() {
     const [agg, users] = await Promise.all([
       store
         .collection("orders")
-        .where("status", "!=", "cancelled")
+        .where("status", "not-in", ["cancelled", "pending_payment", "expired"])
         .aggregate({ n: AggregateField.count(), sum: AggregateField.sum("total") })
         .get(),
       store.collection("users").count().get(),
@@ -318,6 +326,13 @@ export function statusView(o) {
     courier: o.courier?.name ?? "",
     tracking: o.courier?.awb ?? "",
     link: o.courier?.url ?? "",
+    // Online pay (Razorpay)
+    paid: Boolean(o.payment?.verifiedAt),
+    payMethod: o.payment?.provider === "razorpay" ? (o.payment.method ?? "online") : "",
+    payRef: o.payment?.provider === "razorpay" ? (o.payment.id ?? "") : "",
+    amount: o.total ?? 0,
+    failReason: o.status === "pending_payment" ? (o.rzp?.lastError?.reason ?? "") : "",
+    createdAt: ms(o.createdAt),
   };
 }
 

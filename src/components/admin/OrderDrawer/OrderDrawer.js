@@ -98,6 +98,17 @@ export default function OrderDrawer({ id, onClose, onChanged }) {
   };
 
   const statusUrl = `${localize(lang, "/order/status")}?o=${encodeURIComponent(id)}`;
+  const rzp = o?.payment?.provider === "razorpay";
+  // Online pay ki gadbad — paisa aaya par galat rakam / do baar / rad order pe (refund Razorpay dashboard se)
+  const payWarn = !o
+    ? ""
+    : o.payIssue?.kind === "amount_mismatch"
+      ? t(AD.d.payMismatch)
+      : o.payIssue?.kind === "late_payment"
+        ? t(AD.d.payLate)
+        : o.extraPayments?.length
+          ? AD.d.payExtra[lang](o.extraPayments.map((x) => x.id).join(", "))
+          : "";
 
   return (
     <div className={s.layer}>
@@ -158,24 +169,41 @@ export default function OrderDrawer({ id, onClose, onChanged }) {
                 <h3 className={s.h}>{t(AD.d.payment)}</h3>
                 <div className={s.box}>
                   <dl className={s.kv}>
-                    <div>
-                      <dt>{t(AD.d.utr)}</dt>
-                      <dd className={ui.num}>{o.payment?.utr ? <b>{o.payment.utr}</b> : <span className={s.faint}>{t(AD.d.noUtr)}</span>}</dd>
-                    </div>
+                    {rzp ? (
+                      <div>
+                        <dt>{t(AD.d.online)}</dt>
+                        <dd className={ui.num}>
+                          <b>{o.payment.method ? `${o.payment.method.toUpperCase()} · ` : ""}{o.payment.payId}</b>
+                        </dd>
+                      </div>
+                    ) : (
+                      <div>
+                        <dt>{t(AD.d.utr)}</dt>
+                        <dd className={ui.num}>{o.payment?.utr ? <b>{o.payment.utr}</b> : <span className={s.faint}>{t(AD.d.noUtr)}</span>}</dd>
+                      </div>
+                    )}
                     <div>
                       <dt>{t(AD.d.total)}</dt>
                       <dd className={`${ui.num} ${s.big}`}>{money(o.total)}</dd>
                     </div>
                   </dl>
-                  <p className={o.payment?.proof ? s.proofYes : s.faint}>
-                    {o.payment?.proof ? t(AD.d.shotSheet) : t(AD.d.noShot)}
-                  </p>
+                  {payWarn ? (
+                    <p className={s.payWarn} role="alert">
+                      {payWarn}
+                    </p>
+                  ) : null}
+                  {rzp ? null : (
+                    <p className={o.payment?.proof ? s.proofYes : s.faint}>
+                      {o.payment?.proof ? t(AD.d.shotSheet) : t(AD.d.noShot)}
+                    </p>
+                  )}
                   {o.paid ? (
                     <div className={s.verified}>
                       <span className={s.verifiedText}>
                         <Check size={18} aria-hidden="true" />
                         <span>{AD.d.verifiedBy[lang](o.payment?.verifiedBy ?? "admin", dateTime(o.payment?.verifiedAt, lang))}</span>
                       </span>
+                      {rzp ? null : (
                       <button
                         type="button"
                         className={`${ui.btn} ${ui.ghost} ${ui.small}`}
@@ -184,7 +212,7 @@ export default function OrderDrawer({ id, onClose, onChanged }) {
                       >
                         {busy === "unverify" ? <Spinner size={14} /> : <Undo2 size={15} aria-hidden="true" />}
                         <span className={ui.btnLabel}>{t(AD.d.unverify)}</span>
-                      </button>
+                      </button>)}
                     </div>
                   ) : o.stage !== "cancelled" ? (
                     <div className={s.verifyBox}>

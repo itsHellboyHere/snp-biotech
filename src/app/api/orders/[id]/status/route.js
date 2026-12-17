@@ -8,6 +8,7 @@ import { ID_RE } from "@/components/checkout/checkoutModel";
 import { db } from "@/lib/server/firebaseAdmin";
 import { statusView } from "@/lib/server/adminOrders";
 import { limited } from "@/lib/server/rateLimit";
+import { reconcile } from "@/lib/server/payments";
 import { json, fail, clientIp, guard } from "@/lib/server/http";
 
 export const GET = guard(async (request, { params }) => {
@@ -16,5 +17,8 @@ export const GET = guard(async (request, { params }) => {
   if (limited("order-status", clientIp(request), 60, 10 * 60 * 1000)) return fail("rate_limited", 429);
   const snap = await db().collection("orders").doc(id).get();
   if (!snap.exists) return fail("not_found", 404, { fallback: true });
-  return json(statusView(snap.data()));
+  // Online pay adhoora dikh raha → Razorpay se seedha poochho (verify/webhook chook gaye hon to bhi paid aa jaaye)
+  let o = snap.data();
+  if (o.status === "pending_payment") o = await reconcile(o);
+  return json(statusView(o));
 });

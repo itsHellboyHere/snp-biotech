@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { ChevronRight, MessageCircle, Package, RefreshCw, ShoppingBag } from "lucide-react";
+import { CircleCheck, ChevronRight, CreditCard, MessageCircle, Package, RefreshCw, ShoppingBag } from "lucide-react";
 import LocaleLink from "@/i18n/LocaleLink";
 import { useLang } from "@/i18n/LangProvider";
 import { localize } from "@/i18n/config";
@@ -24,10 +24,21 @@ import styles from "./OrderStatus.module.css";
    - Packed + charge: courier QR → UTR + screenshot → "courierpay" POST → GET se pakka (cutrTail)
    ========================================================= */
 
-const STAGE_IDX = { received: 0, paid: 1, packed: 2, courierpaid: 2, shipped: 4 };
+const STAGE_IDX = { pending_payment: 0, received: 0, paid: 1, packed: 2, courierpaid: 2, shipped: 4 };
 
 // Sheet ka item "अमरूद (Guava) × 30 = ₹3,600" — English mein bracket wala naam
 const itemText = (s, lang) => (lang === "en" ? String(s).replace(/^[^(]*\(([^)]*)\)/, "$1") : String(s));
+
+// Checkout se seedha aaye (?new=1) → upar jashn wala header (ek hi baar; URL se hata dete hain)
+function readNew() {
+  try {
+    return new URLSearchParams(window.location.search).get("new") === "1";
+  } catch {
+    return false;
+  }
+}
+
+const PAY_WORD = { upi: "UPI", card: { hi: "कार्ड", en: "Card" }, netbanking: { hi: "नेटबैंकिंग", en: "Netbanking" }, wallet: { hi: "वॉलेट", en: "Wallet" } };
 
 function readId() {
   try {
@@ -57,6 +68,7 @@ export default function OrderStatus() {
   const utrRef = useRef(null);
   const alive = useRef(true);
   const [mine, setMine] = useState([]); // is phone pe kiye orders (localStorage)
+  const [fresh, setFresh] = useState(false); // abhi-abhi pay karke aaye
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage sirf browser mein
     if (view === "find") setMine(recentOrders());
@@ -75,6 +87,12 @@ export default function OrderStatus() {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- URL browser mein hi milta hai
     setId(v);
     if (!ID_RE.test(v)) setView("find");
+    if (readNew()) {
+      setFresh(true);
+      const u = new URL(window.location.href);
+      u.searchParams.delete("new");
+      window.history.replaceState(window.history.state, "", u);
+    }
   }, []);
 
   const load = useCallback(
@@ -119,11 +137,20 @@ export default function OrderStatus() {
     if (!id || !ID_RE.test(id)) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- network se status laana
     load(false);
-    const tm = setInterval(() => {
-      if (!document.hidden) load(true);
-    }, 60000);
-    return () => clearInterval(tm);
   }, [id, load]);
+
+  // Pay pakka hone ka intezaar → har 5 sec (3 min tak; server Razorpay se khud milata hai) · baaki har 60 sec
+  const waiting = data?.stage === "pending_payment";
+  useEffect(() => {
+    if (!id || !ID_RE.test(id)) return;
+    const every = waiting ? 5000 : 60000;
+    const until = Date.now() + 3 * 60_000;
+    const tm = setInterval(() => {
+      if (waiting && Date.now() > until) return;
+      if (!document.hidden) load(true);
+    }, every);
+    return () => clearInterval(tm);
+  }, [id, load, waiting]);
 
   const goTo = (v) => {
     router.replace(`${localize(lang, "/order/status")}?o=${encodeURIComponent(v)}`);
@@ -202,7 +229,8 @@ export default function OrderStatus() {
   if (data) {
     const utrDone = !!data.courierUtr || utrSent;
     const st = data.stage;
-    if (st === "received") [h, p] = [t(S.h.received), t(S.p.received)];
+    if (st === "pending_payment") [h, p] = [t(S.h.pending_payment), t(S.p.pending_payment)];
+    else if (st === "received") [h, p] = [t(S.h.received), t(S.p.received)];
     else if (st === "paid") [h, p] = [t(S.h.paid), t(S.p.paid)];
     else if (st === "packed") {
       h = t(S.h.packed);
@@ -328,6 +356,19 @@ export default function OrderStatus() {
       {view === "view" && data ? (
         <div className={styles.grid}>
           <div className={styles.main}>
+            {fresh && data.paid ? (
+              <section className={styles.cheer} role="status">
+                <span className={styles.cheerIcon} aria-hidden="true">
+                  <CircleCheck size={30} strokeWidth={2.2} />
+                </span>
+                <div>
+                  <h2 className={styles.cheerH}>{t(S.cheer)}</h2>
+                  <p className={styles.cheerP}>
+                    {S.cheerPaid[lang](money(data.amount || data.total || 0), data.payMethod ? t(PAY_WORD[data.payMethod] ?? data.payMethod) : "")}
+                  </p>
+                </div>
+              </section>
+            ) : null}
             <section className={`${ui.card} ${styles.box}`} aria-live="polite">
               {!cancelled ? <StatusTimeline idx={idx} /> : null}
               {/* Sheet sirf backup (v2.3) — rakam ki jaanch yahan nahi; asli total DB ka */}
@@ -335,6 +376,16 @@ export default function OrderStatus() {
                 <h2 className={styles.h}>{h}</h2>
                 <p className={styles.p}>{p}</p>
               </div>
+              {waiting ? (
+                <div className={styles.payAgain}>
+                  <span className={styles.live} aria-hidden="true" />
+                  <span>{t(S.watching)}</span>
+                  <LocaleLink href="/order" className={`${ui.btn} ${ui.lime}`}>
+                    <CreditCard size={18} strokeWidth={2.2} aria-hidden="true" />
+                    {t(S.payNow)}
+                  </LocaleLink>
+                </div>
+              ) : null}
               {fixBtn ? (
                 <button
                   type="button"
