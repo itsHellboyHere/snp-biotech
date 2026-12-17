@@ -72,6 +72,14 @@ function subscribe(fn) {
   return () => listeners.delete(fn);
 }
 
+// Root layout naye sire se bana (bhasha badli / 404) → React <html> ke purane attributes mita deta hai
+// (data-mode bhi) → site dark se light ho jaati thi. ThemeSync mount pe isse dobara lagata hai.
+export function reapplyTheme() {
+  if (typeof document === "undefined") return;
+  const root = document.documentElement;
+  if (!root.dataset.mode || root.dataset.themeChoice !== state.choice) apply(readChoice());
+}
+
 export function useTheme() {
   return useSyncExternalStore(
     subscribe,

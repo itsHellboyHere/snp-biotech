@@ -10,7 +10,7 @@ import TabBar from "@/components/shop/TabBar/TabBar";
 import CartBar from "@/components/shop/CartBar/CartBar";
 import CartSync from "@/components/auth/CartSync/CartSync";
 import ThemeSync from "@/components/theme/ThemeSync/ThemeSync";
-import { THEME_BOOT } from "@/components/theme/themeConfig";
+import ThemeBoot from "@/components/theme/ThemeBoot/ThemeBoot";
 import AppToaster from "@/components/providers/AppToaster/AppToaster";
 import RatesProvider from "@/components/providers/RatesProvider/RatesProvider";
 import { getDisplayPricing } from "@/lib/server/displayPricing";
@@ -123,7 +123,7 @@ export default async function RootLayout({ children, params }) {
     <html lang={lang} id="top" className={fontVariables} suppressHydrationWarning>
       <head>
         {/* Theme sabse pehle — page dark/light sahi rang mein hi khule, safed chamak nahi */}
-        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
+        <ThemeBoot />
       </head>
       <body>
         <LangProvider lang={lang}>
