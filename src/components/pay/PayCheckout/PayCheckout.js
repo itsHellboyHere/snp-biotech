@@ -7,7 +7,7 @@ import { ChevronLeft, ShoppingBag } from "lucide-react";
 import { useLang } from "@/i18n/LangProvider";
 import { localize } from "@/i18n/config";
 import LocaleLink from "@/i18n/LocaleLink";
-import { useOrder, clearOrder } from "@/components/plants/orderStore";
+import { useOrder, clearOrder, getOrderItems } from "@/components/plants/orderStore";
 import { getPlant } from "@/components/plants/plantsModel";
 import { PLANTS, SESSION_KEY, skuFor } from "@/components/checkout/checkoutData";
 import {
@@ -48,7 +48,17 @@ import s from "./PayCheckout.module.css";
    ========================================================= */
 
 const ADDR_KEY = "snp:pay-addr"; // pata yaad (agli baar dobara na likhna pade) — note nahi
-const LIVE_KEY = "snp:pay-live"; // pay chal raha tha: { id, amount, t }
+const LIVE_KEY = "snp:pay-live"; // pay chal raha tha: { id, amount, t, sig }
+const RESUME_MS = 15 * 60_000;
+
+// Tokri ki pehchaan — resume sirf tab jab tokri WAHI ho jiska pay chal raha tha
+// (Dec 2026 bug: pay ke baad "Buy now" → naye checkout pe purane order ka "Payment done" chha jaata tha)
+const cartSig = () =>
+  JSON.stringify(
+    getOrderItems()
+      .map((x) => `${x.id}|${x.variety ?? ""}|${x.qty}`)
+      .sort(),
+  );
 const BRAND = "#1b3a28";
 
 const stamp = () => Date.now();
@@ -155,8 +165,10 @@ export default function PayCheckout() {
     setEditing(Object.keys(validateForm(start)).length > 0);
     setMounted(true);
 
+    // Refresh beech payment mein: wahi tokri + 15 min ke andar → pichhla payment jaancho. Warna nishaan mita do.
     const pend = readJson(window.sessionStorage, LIVE_KEY);
-    if (pend?.id && stamp() - (pend.t || 0) < 30 * 60_000) {
+    writeJson(window.sessionStorage, LIVE_KEY, null);
+    if (pend?.id && pend.sig === cartSig() && stamp() - (pend.t || 0) < RESUME_MS) {
       setFlow({ id: pend.id, amount: pend.amount || 0, reason: "" });
       setPhase("resume");
       fetchOrderStatus(pend.id).then((r) => {
@@ -324,6 +336,7 @@ export default function PayCheckout() {
       id,
       amount: r.total,
       t: stamp(),
+      sig: cartSig(),
     });
 
     const c = r.checkout;
@@ -375,6 +388,7 @@ export default function PayCheckout() {
         busyRef.current = false;
         if (v.ok) done(id, r.total);
         else if (v.error === "bad_signature" || v.error === "wrong_order") {
+          writeJson(window.sessionStorage, LIVE_KEY, null);
           setFlow((x) => ({ ...x, reason: "" }));
           setPhase("failed");
         } else settle(id, r.total); // net gaya — webhook/reconcile pakka karenge
@@ -396,6 +410,7 @@ export default function PayCheckout() {
 
   const closeFlow = () => {
     busyRef.current = false;
+    writeJson(window.sessionStorage, LIVE_KEY, null);
     setPhase(null);
   };
   const retry = () => {
