@@ -78,6 +78,7 @@ export default function OrderStatus() {
     alive.current = true;
     return () => {
       alive.current = false;
+      setFresh(false); // Activity mein chhupa → wapas aane pe "ऑर्डर पक्का हो गया" dobara nahi
     };
   }, []);
 

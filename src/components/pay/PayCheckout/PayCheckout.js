@@ -151,6 +151,19 @@ export default function PayCheckout() {
     setPhase("pending");
   }
 
+  // ⚠️ Next 16 + cacheComponents: route chhodne pe page unmount NAHI hota, <Activity hidden> mein state bachi rehti hai.
+  // Wapas /order aaye ("नया ऑर्डर करें") to purani "पेमेंट हो गया" screen zinda mil rahi thi (Dec 2026 bug).
+  // Effect ka cleanup chhupte waqt chalta hai → payment ki saari state yahin saaf.
+  useEffect(
+    () => () => {
+      busyRef.current = false;
+      setPhase(null);
+      setFlow({ id: "", amount: 0, reason: "" });
+      setErrors({});
+    },
+    [],
+  );
+
   /* ---------- Pehli baar: yaad pata (naya → purane checkout wala) + adhoora payment ---------- */
   useEffect(() => {
     let f = readJson(window.localStorage, ADDR_KEY);
