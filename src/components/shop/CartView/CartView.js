@@ -171,6 +171,12 @@ export default function CartView() {
                 <dd>{money(sum.delivery.fruit.amount)}</dd>
               </div>
             ) : null}
+            {sum.delivery.crate?.n ? (
+              <div>
+                <dt>{t(ST.deliveryCrateUnit)(sum.delivery.crate.n, sum.delivery.crate.per)}</dt>
+                <dd>{money(sum.delivery.crate.amount)}</dd>
+              </div>
+            ) : null}
             {sum.delivery.other.n ? (
               <div>
                 <dt>{t(ST.deliveryOther)(sum.delivery.other.n)}</dt>

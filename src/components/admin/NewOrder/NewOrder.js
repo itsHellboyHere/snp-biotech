@@ -269,6 +269,12 @@ export default function NewOrder({ onCreated }) {
                   <dd className={ui.num}>{money(d.fruit.amount)}</dd>
                 </div>
               ) : null}
+              {d.crate?.n ? (
+                <div>
+                  <dt>{AD.n.deliveryCrateUnit[lang](d.crate.n, d.crate.per)}</dt>
+                  <dd className={ui.num}>{money(d.crate.amount)}</dd>
+                </div>
+              ) : null}
               {d.other?.n ? (
                 <div>
                   <dt>{AD.n.deliveryOther[lang](d.other.n)}</dt>

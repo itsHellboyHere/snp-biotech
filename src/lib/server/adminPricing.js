@@ -75,6 +75,7 @@ function numbersOf(p) {
         autoMax: p.delivery.other.autoMax,
         crate: { ...p.delivery.other.crate },
       },
+      crateUnit: { perCrate: p.delivery.crateUnit.perCrate },
     },
   };
 }
@@ -91,6 +92,7 @@ export function checkPricing(body) {
   if (!okInt(d.fruit?.perPlant, 0, 10_000)) bad.push("delivery.fruit.perPlant");
   if (!okInt(d.other?.perPlant, 0, 10_000)) bad.push("delivery.other.perPlant");
   if (!okInt(d.other?.autoMax, 1, 10_000)) bad.push("delivery.other.autoMax");
+  if (d.crateUnit != null && !okInt(d.crateUnit.perCrate, 0, 10_000)) bad.push("delivery.crateUnit.perCrate");
   for (const k of ["price", "min", "max"]) if (!okInt(d.other?.crate?.[k], k === "price" ? 0 : 1, 100_000)) bad.push(`delivery.other.crate.${k}`);
   const slab = d.other?.slab;
   if (!slab || typeof slab !== "object" || !Object.keys(slab).length) bad.push("delivery.other.slab");

@@ -73,5 +73,8 @@ export const RATE_LIST = {
       crate: { price: 900, min: 80, max: 120 },
     },
     // C. Dono hon to dono alag gin ke jodo
+    // D. Crate wale paudhe (eucalyptus — 40 paudhe ki ek crate): har crate ₹40 delivery.
+    //    Ye upar ki "baaki paudhe" ginti mein NAHI gine jaate (warna 1 crate = 40 paudhe = ₹800 lagta)
+    crateUnit: { perCrate: 40 },
   },
 };

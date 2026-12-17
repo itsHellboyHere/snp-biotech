@@ -118,6 +118,10 @@ export const ST = {
     hi: (r) => `फल वाला पौधा — डिलीवरी ₹${r} हर पौधा। ऑर्डर के समय पौधों के साथ ही एक पेमेंट।`,
     en: (r) => `Fruit plant — delivery ₹${r} per plant, paid together with the plants in one payment.`,
   },
+  delCrateLine: {
+    hi: (r, per) => `एक क्रेट में ${per} पौधे — डिलीवरी ₹${r} हर क्रेट। ऑर्डर के समय पौधों के साथ ही एक पेमेंट।`,
+    en: (r, per) => `${per} plants per crate — delivery ₹${r} per crate, paid together with the plants in one payment.`,
+  },
   delOtherLine: {
     hi: (tbl, r, max) => `डिलीवरी गिनती के हिसाब से (कुल बाकी पौधे): ${tbl} · बीच की गिनती ₹${r} हर पौधा · ${max} से ज़्यादा पर क्रेट से (पैकिंग के बाद)।`,
     en: (tbl, r, max) => `Delivery by quantity (all other plants): ${tbl} · in-between ₹${r} per plant · over ${max} goes by crate (after packing).`,
@@ -174,6 +178,7 @@ export const ST = {
   deliveryFruit: { hi: (n) => `डिलीवरी: फल वाले ${n} × ₹60`, en: (n) => `Delivery: ${n} fruit × ₹60` },
   deliveryOther: { hi: (n) => `डिलीवरी: बाकी ${n} पौधे`, en: (n) => `Delivery: ${n} other plants` },
   deliveryCrate: { hi: "क्रेट से, पैकिंग के बाद", en: "By crate, after packing" },
+  deliveryCrateUnit: { hi: (n, r) => `डिलीवरी: ${n} क्रेट × ₹${r}`, en: (n, r) => `Delivery: ${n} crate${n === 1 ? "" : "s"} × ₹${r}` },
   totalNow: { hi: "कुल (पौधे + डिलीवरी)", en: "Total (plants + delivery)" },
   unpricedNote: { hi: "जिन पौधों का रेट नहीं है, उनका रेट हम फ़ोन/WhatsApp पर बताएँगे।", en: "Plants without a price — we'll confirm their price on call/WhatsApp." },
   placeOrder: { hi: "आगे बढ़ें", en: "Proceed" },

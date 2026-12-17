@@ -77,6 +77,7 @@ export const CT = {
       en: "Add a plant and set the number. A total of 25 or more plants gets the wholesale rate.",
     },
     per: { hi: "प्रति पौधा", en: "per plant" },
+    perCrate: { hi: "प्रति क्रेट", en: "per crate" },
     bulkOn: { hi: (n) => `होलसेल रेट लागू: ${n} पौधे चुने हैं।`, en: (n) => `Wholesale rate applied: ${n} plants selected.` },
     bulkOff: {
       hi: (from, n) => `अभी रिटेल रेट लग रहा है। ${from} या ज़्यादा पौधे (कुल) लेने पर होलसेल रेट मिलेगा${n ? ` (अभी ${n} चुने हैं)` : ""}।`,
@@ -286,6 +287,7 @@ export const CT = {
     deliveryFruit: { hi: (n) => `फल वाले ${n} पौधे × ₹60`, en: (n) => `${n} fruit plants × ₹60` },
     deliveryOther: { hi: (n) => `बाकी ${n} पौधे`, en: (n) => `${n} other plants` },
     deliveryCrate: { hi: "क्रेट से, पैकिंग के बाद", en: "By crate, after packing" },
+    deliveryCrateUnit: { hi: (n, r) => `${n} क्रेट × ₹${r}`, en: (n, r) => `${n} crate${n === 1 ? "" : "s"} × ₹${r}` },
     deliveryTotal: { hi: "डिलीवरी", en: "Delivery" },
     payNow: { hi: "अभी देना है", en: "To pay now" },
     deliveryNote: {
@@ -454,6 +456,7 @@ export const CT = {
     extraCrate: { hi: " (बाकी पौधों की क्रेट डिलीवरी पैकिंग के बाद अलग)", en: " (crate delivery for other plants extra, after packing)" },
     delFruit: { hi: (n) => `डिलीवरी: फल वाले ${n} पौधे × ₹60`, en: (n) => `Delivery: ${n} fruit plants × ₹60` },
     delOther: { hi: (n) => `डिलीवरी: बाकी ${n} पौधे`, en: (n) => `Delivery: ${n} other plants` },
+    delCrate: { hi: (n, r) => `डिलीवरी: ${n} क्रेट × ₹${r}`, en: (n, r) => `Delivery: ${n} crate${n === 1 ? "" : "s"} × ₹${r}` },
     note: { hi: "अन्य बात: ", en: "Other note: " },
     paid: { hi: "पेमेंट किया: ", en: "Payment made: " },
     utr: { hi: "UTR नंबर: ", en: "UTR number: " },

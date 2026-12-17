@@ -45,7 +45,7 @@ export default function PlantPicker({ qty, count, onQty }) {
                       {other}
                     </p>
                     <p className={styles.rate}>
-                      <b lang="en">{money(u)}</b> <span>{CT.plants.per[lang]}</span>
+                      <b lang="en">{money(u)}</b> <span>{(p.unit === "crate" ? CT.plants.perCrate : CT.plants.per)[lang]}</span>
                       {!bulk ? (
                         <span className={styles.bulkHint} lang="en">
                           · {CHECKOUT.bulkFrom}+ {money(p.r)}

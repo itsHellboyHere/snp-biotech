@@ -234,6 +234,7 @@ export const AD = {
     deliveryFruit: { hi: (n) => `डिलीवरी: फल वाले ${n}`, en: (n) => `Delivery: ${n} fruit` },
     deliveryOther: { hi: (n) => `डिलीवरी: बाकी ${n}`, en: (n) => `Delivery: ${n} other` },
     deliveryCrate: { hi: "क्रेट डिलीवरी — पैकिंग के बाद", en: "Crate delivery — after packing" },
+    deliveryCrateUnit: { hi: (n, r) => `डिलीवरी: ${n} क्रेट × ₹${r}`, en: (n, r) => `Delivery: ${n} crate${n === 1 ? "" : "s"} × ₹${r}` },
     grand: { hi: "कुल", en: "Total" },
     paid: { hi: "पेमेंट मिल चुका है", en: "Payment already received" },
     paidSub: { hi: "चालू करने पर ऑर्डर सीधे \"पेमेंट पक्का\" में जाएगा।", en: "Turn on to put the order straight into \"Paid\"." },

@@ -84,7 +84,7 @@ export default function CartPicker({ qty, bulkCount, onQty, focus = [], showTest
     return (
       <span className={styles.rate}>
         <span className={styles.per}>
-          <b lang="en">{money(u)}</b> {CT.plants.per[lang]}
+          <b lang="en">{money(u)}</b> {(p.unit === "crate" ? CT.plants.perCrate : CT.plants.per)[lang]}
         </span>
         {!bulk && !p.fixed ? (
           <span className={styles.bulkHint}>{CT.plants.bulkAt[lang](CHECKOUT.bulkFrom, money(p.r))}</span>
@@ -191,7 +191,7 @@ export default function CartPicker({ qty, bulkCount, onQty, focus = [], showTest
                     {p.test ? <span className={styles.testTag}>{t(CT.plants.testTag)}</span> : null}
                   </p>
                   <p className={styles.cRate}>
-                    <b lang="en">{money(unitRate(p, bulkCount))}</b> <span>{CT.plants.per[lang]}</span>
+                    <b lang="en">{money(unitRate(p, bulkCount))}</b> <span>{(p.unit === "crate" ? CT.plants.perCrate : CT.plants.per)[lang]}</span>
                   </p>
                 </div>
                 {addBtn(p, i, true)}

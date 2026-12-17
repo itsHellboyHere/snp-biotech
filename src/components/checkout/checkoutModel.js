@@ -51,6 +51,7 @@ export function totals(qty, p = pricingNow()) {
   let bulkCount = 0;
   let fruitN = 0;
   let otherN = 0;
+  let crateN = 0; // crate wale SKU (eucalyptus) — delivery har crate, paudhon ki ginti se alag
   PLANTS.forEach((pl, i) => {
     const q = qty[i] || 0;
     if (!q) return;
@@ -59,14 +60,15 @@ export function totals(qty, p = pricingNow()) {
     count += plants;
     if (pl.test) return; // test paudha: na thok mein, na delivery mein
     if (pl.countsForBulk !== false) bulkCount += plants;
-    if (isFruitDelivery(pl.plant, p)) fruitN += plants;
+    if (pl.unit === "crate") crateN += q;
+    else if (isFruitDelivery(pl.plant, p)) fruitN += plants;
     else otherN += plants;
   });
   let sum = 0;
   PLANTS.forEach((pl, i) => {
     sum += (qty[i] || 0) * unitRate(pl, bulkCount, p);
   });
-  const delivery = deliveryFor(fruitN, otherN, p);
+  const delivery = deliveryFor(fruitN, otherN, p, crateN);
   return { count, units, bulkCount, sum, bulk: isBulk(bulkCount, p), delivery, grand: sum + delivery.amount };
 }
 
@@ -107,6 +109,10 @@ export function buildOrder(qty, lang, id) {
   if (d.fruit.n) {
     linesTxt.push(`- ${pick(CT.wa.delFruit, lang)(d.fruit.n)} = ${money(d.fruit.amount)}`);
     items.push(`डिलीवरी — फल वाले ${d.fruit.n} पौधे = ${money(d.fruit.amount)}`);
+  }
+  if (d.crate?.n) {
+    linesTxt.push(`- ${pick(CT.wa.delCrate, lang)(d.crate.n, d.crate.per)} = ${money(d.crate.amount)}`);
+    items.push(`डिलीवरी — ${d.crate.n} क्रेट × ₹${d.crate.per} = ${money(d.crate.amount)}`);
   }
   if (d.other.n) {
     const amt = d.other.amount == null ? pick(CT.summary.deliveryCrate, lang) : money(d.other.amount);

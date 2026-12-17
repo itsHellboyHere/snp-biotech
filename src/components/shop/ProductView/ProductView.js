@@ -37,7 +37,10 @@ export default function ProductView({ id }) {
   const per = p.unit === "crate" ? t(ST.perCrate)(p.per) : t(ST.perPlant);
   const n25 = bulkFrom();
   const dl = pricingNow().delivery;
-  const delLine = isFruitDelivery(p.id)
+  const delLine =
+    p.unit === "crate"
+      ? t(ST.delCrateLine)(dl.crateUnit.perCrate, p.per)
+      : isFruitDelivery(p.id)
     ? t(ST.delFruitLine)(dl.fruit.perPlant)
     : t(ST.delOtherLine)(
         Object.entries(dl.other.slab)

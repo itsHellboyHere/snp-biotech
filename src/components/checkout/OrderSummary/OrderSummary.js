@@ -70,6 +70,15 @@ export default function OrderSummary({ qty, totals, orderId, onPrimary, primaryL
             <dd lang="en">{money(totals.delivery.fruit.amount)}</dd>
           </div>
         ) : null}
+        {totals.delivery.crate?.n ? (
+          <div className={styles.muted}>
+            <dt>
+              <Truck size={15} strokeWidth={2} aria-hidden="true" />
+              {CT.summary.deliveryCrateUnit[lang](totals.delivery.crate.n, totals.delivery.crate.per)}
+            </dt>
+            <dd lang="en">{money(totals.delivery.crate.amount)}</dd>
+          </div>
+        ) : null}
         {totals.delivery.other.n ? (
           <div className={styles.muted}>
             <dt>

@@ -12,6 +12,7 @@ import { getPlant } from "@/components/plants/plantsModel";
 //       r nahi diya → w + retailAdd.
 // Delivery: fal wale ₹perPlant har paudha + baaki paudhe ginti ki table (beech ki ginti ₹perPlant)
 //           baaki > autoMax → crate se, pack hone ke baad (pending)
+//           crate wale SKU (eucalyptus 40 ki crate) → har crate ₹crateUnit.perCrate, ginti se alag
 // =========================================================
 
 const int = (v, min, max) => {
@@ -77,6 +78,9 @@ function cleanDelivery(raw) {
         max: int(d.other?.crate?.max, 1, 10_000) ?? s.other.crate.max,
       },
     },
+    crateUnit: {
+      perCrate: int(d.crateUnit?.perCrate, 0, 10_000) ?? s.crateUnit.perCrate,
+    },
   };
 }
 
@@ -131,11 +135,14 @@ export const unitPrice = (rate, bulk) => (rate ? (bulk ? rate.w : rate.r) : null
 // Paudha "fal wala" (₹60 delivery) hai?
 export const isFruitDelivery = (plantId, p = current) => p.delivery.fruit.plants.includes(plantId);
 
-// Delivery: fruit = fal wale paudhon ki ginti · other = baaki paudhon ki ginti (crate × 40 bhi)
-// → { amount, pending, fruit: {n, amount}, other: {n, amount|null, crates?} }
-export function deliveryFor(fruitN, otherN, p = current) {
+// Delivery: fruit = fal wale paudhon ki ginti · other = baaki paudhon ki ginti · crateN = crate wale SKU ki crate
+//   (eucalyptus: 1 crate = 40 paudhe, par delivery crate ke hisaab se — ₹perCrate har crate, "other" mein nahi gine)
+// → { amount, pending, fruit: {n, amount}, other: {n, amount|null, crates?}, crate: {n, amount, per} }
+export function deliveryFor(fruitN, otherN, p = current, crateN = 0) {
   const d = p.delivery;
   const fruitAmt = fruitN * d.fruit.perPlant;
+  const perCrate = d.crateUnit?.perCrate ?? 0;
+  const crateAmt = crateN * perCrate;
   let otherAmt = 0;
   let pending = false;
   let crates = null;
@@ -149,10 +156,11 @@ export function deliveryFor(fruitN, otherN, p = current) {
     }
   }
   return {
-    amount: fruitAmt + (otherAmt ?? 0),
+    amount: fruitAmt + (otherAmt ?? 0) + crateAmt,
     pending,
     fruit: { n: fruitN, amount: fruitAmt },
     other: { n: otherN, amount: otherAmt, crates },
+    crate: { n: crateN, amount: crateAmt, per: perCrate },
   };
 }
 
