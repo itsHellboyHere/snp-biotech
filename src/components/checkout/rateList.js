@@ -58,23 +58,15 @@ export const RATE_LIST = {
     papaya: { off: true },
   },
 
-  // 7. Delivery — paudhon ki keemat se ALAG, par ek hi payment mein judti hai
+  // 7. Delivery — paudhon ki keemat se ALAG, par ek hi payment mein judti hai (Dec 2026, partner ka naya niyam)
+  //    v: 2 = naya roop. DB mein purana roop (ginti ki table / crate) mila to wo nahi, ye beej wala chalega.
   delivery: {
-    // A. Fal wale: ₹60 har paudha
-    fruit: {
-      perPlant: 60,
-      plants: ["mango", "chikoo", "litchi", "kinnow", "mosambi", "amla", "fig", "avocado", "pomegranate"],
-    },
-    // B. Baaki paudhe: ginti ke hisaab se (list ki table) · beech ki ginti ₹20 har paudha
-    other: {
-      slab: { 1: 40, 2: 40, 3: 60, 5: 100, 8: 150, 10: 200, 13: 260, 15: 300, 20: 400, 25: 450, 50: 800 },
-      perPlant: 20,
-      autoMax: 50, // isse zyada → crate se (80–120 paudhe ₹900/crate, size pe) → pack hone ke baad batayenge
-      crate: { price: 900, min: 80, max: 120 },
-    },
-    // C. Dono hon to dono alag gin ke jodo
-    // D. Crate wale paudhe (eucalyptus — 40 paudhe ki ek crate): har crate ₹40 delivery.
-    //    Ye upar ki "baaki paudhe" ginti mein NAHI gine jaate (warna 1 crate = 40 paudhe = ₹800 lagta)
+    v: 2,
+    // A. Bade paudhe (2–4 ft) — amrud/nimbu chhod ke sab: ₹60 har paudha
+    fruit: { perPlant: 60 },
+    // B. Chhote paudhe (1.5–2 ft) — amrud, nimbu: ₹40 har paudha
+    other: { perPlant: 40, plants: ["guava", "lemon"] },
+    // C. Crate wale paudhe (eucalyptus — 40 paudhe ki ek crate): har crate ₹40 delivery
     crateUnit: { perCrate: 40 },
   },
 };

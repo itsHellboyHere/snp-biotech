@@ -32,7 +32,7 @@ export default function BillCard({ totals, children }) {
       {totals.bulk ? <p className={s.bulk}>{t(PT.bill.bulk)}</p> : null}
       <dl className={s.rows}>
         <Row label={t(PT.bill.plants)} value={totals.sum} />
-        {d.fruit.n ? <Row icon muted label={CT.summary.deliveryFruit[lang](d.fruit.n)} value={d.fruit.amount} /> : null}
+        {d.fruit.n ? <Row icon muted label={CT.summary.deliveryFruit[lang](d.fruit.n, d.fruit.per)} value={d.fruit.amount} /> : null}
         {d.crate?.n ? (
           <Row icon muted label={CT.summary.deliveryCrateUnit[lang](d.crate.n, d.crate.per)} value={d.crate.amount} />
         ) : null}
@@ -40,7 +40,7 @@ export default function BillCard({ totals, children }) {
           <Row
             icon
             muted
-            label={CT.summary.deliveryOther[lang](d.other.n)}
+            label={CT.summary.deliveryOther[lang](d.other.n, d.other.per)}
             value={d.other.amount == null ? t(CT.summary.deliveryLater) : d.other.amount}
           />
         ) : null}

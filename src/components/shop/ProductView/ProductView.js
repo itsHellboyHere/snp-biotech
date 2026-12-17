@@ -42,14 +42,7 @@ export default function ProductView({ id }) {
       ? t(ST.delCrateLine)(dl.crateUnit.perCrate, p.per)
       : isFruitDelivery(p.id)
     ? t(ST.delFruitLine)(dl.fruit.perPlant)
-    : t(ST.delOtherLine)(
-        Object.entries(dl.other.slab)
-          .filter(([k]) => ["2", "3", "5", "10", "25", "50"].includes(k))
-          .map(([k, a]) => `${k === "2" ? "1–2" : k}: ₹${a}`)
-          .join(" · "),
-        dl.other.perPlant,
-        dl.other.autoMax,
-      );
+    : t(ST.delOtherLine)(dl.other.perPlant);
   const sum = cartSummary(items);
   const otherName = lang === "en" ? p.name.hi : p.name.en;
 

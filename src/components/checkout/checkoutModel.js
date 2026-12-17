@@ -107,17 +107,16 @@ export function buildOrder(qty, lang, id) {
   // Delivery bhi Sheet / WhatsApp mein (paudhon se alag line)
   const d = t.delivery;
   if (d.fruit.n) {
-    linesTxt.push(`- ${pick(CT.wa.delFruit, lang)(d.fruit.n)} = ${money(d.fruit.amount)}`);
-    items.push(`डिलीवरी — फल वाले ${d.fruit.n} पौधे = ${money(d.fruit.amount)}`);
+    linesTxt.push(`- ${pick(CT.wa.delFruit, lang)(d.fruit.n, d.fruit.per)} = ${money(d.fruit.amount)}`);
+    items.push(`डिलीवरी — ${d.fruit.n} पौधे × ₹${d.fruit.per} = ${money(d.fruit.amount)}`);
   }
   if (d.crate?.n) {
     linesTxt.push(`- ${pick(CT.wa.delCrate, lang)(d.crate.n, d.crate.per)} = ${money(d.crate.amount)}`);
     items.push(`डिलीवरी — ${d.crate.n} क्रेट × ₹${d.crate.per} = ${money(d.crate.amount)}`);
   }
   if (d.other.n) {
-    const amt = d.other.amount == null ? pick(CT.summary.deliveryCrate, lang) : money(d.other.amount);
-    linesTxt.push(`- ${pick(CT.wa.delOther, lang)(d.other.n)} = ${amt}`);
-    items.push(`डिलीवरी — अन्य ${d.other.n} पौधे = ${d.other.amount == null ? "क्रेट से, पैकिंग के बाद" : money(d.other.amount)}`);
+    linesTxt.push(`- ${pick(CT.wa.delOther, lang)(d.other.n, d.other.per)} = ${money(d.other.amount)}`);
+    items.push(`डिलीवरी — अमरूद/नींबू ${d.other.n} × ₹${d.other.per} = ${money(d.other.amount)}`);
   }
   return {
     id,

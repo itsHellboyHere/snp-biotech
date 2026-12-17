@@ -10,9 +10,9 @@ import { getPlant } from "@/components/plants/plantsModel";
 //
 // Rate: poore order mein bulkFrom+ paudhe (countsForBulk wale) → sab pe w (thok), warna r (retail).
 //       r nahi diya → w + retailAdd.
-// Delivery: fal wale ₹perPlant har paudha + baaki paudhe ginti ki table (beech ki ginti ₹perPlant)
-//           baaki > autoMax → crate se, pack hone ke baad (pending)
-//           crate wale SKU (eucalyptus 40 ki crate) → har crate ₹crateUnit.perCrate, ginti se alag
+// Delivery (v2, Dec 2026): chhote paudhe (amrud, nimbu — 1.5–2 ft) ₹other.perPlant har paudha (40)
+//           baaki sab (2–4 ft) ₹fruit.perPlant har paudha (60) · eucalyptus crate ₹crateUnit.perCrate har crate (40)
+//           Ginti ki table / "crate se, packing ke baad" ab nahi — poori delivery order ke waqt hi, ek payment mein
 // =========================================================
 
 const int = (v, min, max) => {
@@ -55,32 +55,16 @@ function cleanPlants(raw, missing) {
 
 function cleanDelivery(raw) {
   const s = RATE_LIST.delivery;
-  const d = raw ?? {};
-  const slab = {};
-  const src = d.other?.slab && typeof d.other.slab === "object" ? d.other.slab : s.other.slab;
-  for (const [k, v] of Object.entries(src)) {
-    const n = int(k, 1, 10_000);
-    const a = int(v, 0, MAXR);
-    if (n != null && a != null) slab[n] = a;
-  }
+  // Purana roop (v1: fal wale + ginti ki table + crate) — uske ank naye niyam pe galat baithte → beej wala
+  const d = raw?.v === s.v ? raw : {};
   return {
-    fruit: {
-      perPlant: int(d.fruit?.perPlant, 0, 10_000) ?? s.fruit.perPlant,
-      plants: [...s.fruit.plants], // dhaancha — code se
-    },
+    v: s.v,
+    fruit: { perPlant: int(d.fruit?.perPlant, 0, 10_000) ?? s.fruit.perPlant },
     other: {
-      slab: Object.keys(slab).length ? slab : { ...s.other.slab },
       perPlant: int(d.other?.perPlant, 0, 10_000) ?? s.other.perPlant,
-      autoMax: int(d.other?.autoMax, 1, 10_000) ?? s.other.autoMax,
-      crate: {
-        price: int(d.other?.crate?.price, 0, MAXR) ?? s.other.crate.price,
-        min: int(d.other?.crate?.min, 1, 10_000) ?? s.other.crate.min,
-        max: int(d.other?.crate?.max, 1, 10_000) ?? s.other.crate.max,
-      },
+      plants: [...s.other.plants], // dhaancha — code se
     },
-    crateUnit: {
-      perCrate: int(d.crateUnit?.perCrate, 0, 10_000) ?? s.crateUnit.perCrate,
-    },
+    crateUnit: { perCrate: int(d.crateUnit?.perCrate, 0, 10_000) ?? s.crateUnit.perCrate },
   };
 }
 
@@ -132,35 +116,25 @@ export function rateFor(plantId, varietyId = null, p = current) {
 // Ek paudhe (ya crate) ka rate — thok (bulk) ya retail
 export const unitPrice = (rate, bulk) => (rate ? (bulk ? rate.w : rate.r) : null);
 
-// Paudha "fal wala" (₹60 delivery) hai?
-export const isFruitDelivery = (plantId, p = current) => p.delivery.fruit.plants.includes(plantId);
+// Paudha "bada" (₹60 wali delivery) hai? — amrud/nimbu (chhote, ₹40) ke alawa sab
+// (naam purana hai: pehle sirf fal wale ₹60 the)
+export const isFruitDelivery = (plantId, p = current) => !p.delivery.other.plants.includes(plantId);
 
-// Delivery: fruit = fal wale paudhon ki ginti · other = baaki paudhon ki ginti · crateN = crate wale SKU ki crate
-//   (eucalyptus: 1 crate = 40 paudhe, par delivery crate ke hisaab se — ₹perCrate har crate, "other" mein nahi gine)
-// → { amount, pending, fruit: {n, amount}, other: {n, amount|null, crates?}, crate: {n, amount, per} }
+// Delivery: fruit = bade paudhon (₹60) ki ginti · other = amrud/nimbu (₹40) ki ginti · crateN = eucalyptus crate
+// → { amount, pending:false, fruit: {n, amount, per}, other: {n, amount, per}, crate: {n, amount, per} }
+//   (pending ab hamesha false — purane order DB mein pending:true ke saath ho sakte hain, UI unhe sambhalta hai)
 export function deliveryFor(fruitN, otherN, p = current, crateN = 0) {
   const d = p.delivery;
-  const fruitAmt = fruitN * d.fruit.perPlant;
-  const perCrate = d.crateUnit?.perCrate ?? 0;
-  const crateAmt = crateN * perCrate;
-  let otherAmt = 0;
-  let pending = false;
-  let crates = null;
-  if (otherN > 0) {
-    if (otherN > d.other.autoMax) {
-      pending = true; // crate se — pack hone ke baad, paudhon ke size se crate ginke
-      otherAmt = null;
-      crates = { price: d.other.crate.price, min: d.other.crate.min, max: d.other.crate.max };
-    } else {
-      otherAmt = d.other.slab[otherN] ?? otherN * d.other.perPlant;
-    }
-  }
+  const per = { fruit: d.fruit.perPlant, other: d.other.perPlant, crate: d.crateUnit?.perCrate ?? 0 };
+  const fruitAmt = fruitN * per.fruit;
+  const otherAmt = otherN * per.other;
+  const crateAmt = crateN * per.crate;
   return {
-    amount: fruitAmt + (otherAmt ?? 0) + crateAmt,
-    pending,
-    fruit: { n: fruitN, amount: fruitAmt },
-    other: { n: otherN, amount: otherAmt, crates },
-    crate: { n: crateN, amount: crateAmt, per: perCrate },
+    amount: fruitAmt + otherAmt + crateAmt,
+    pending: false,
+    fruit: { n: fruitN, amount: fruitAmt, per: per.fruit },
+    other: { n: otherN, amount: otherAmt, per: per.other },
+    crate: { n: crateN, amount: crateAmt, per: per.crate },
   };
 }
 

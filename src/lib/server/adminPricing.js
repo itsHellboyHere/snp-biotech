@@ -68,13 +68,9 @@ function numbersOf(p) {
     retailAdd: p.retailAdd,
     plants,
     delivery: {
+      v: p.delivery.v, // v2: niyam ka roop (purana table wala v1 DB mein ho to beej chalta hai)
       fruit: { perPlant: p.delivery.fruit.perPlant },
-      other: {
-        slab: { ...p.delivery.other.slab },
-        perPlant: p.delivery.other.perPlant,
-        autoMax: p.delivery.other.autoMax,
-        crate: { ...p.delivery.other.crate },
-      },
+      other: { perPlant: p.delivery.other.perPlant },
       crateUnit: { perCrate: p.delivery.crateUnit.perCrate },
     },
   };
@@ -83,6 +79,8 @@ function numbersOf(p) {
 // Admin ka bheja roop jaancho → { ok, data } | { error, bad: [...] }
 // Har khaali/galat ank `bad` mein (chupchaap beej wala nahi — admin ko dikhe kya galat hai)
 export function checkPricing(body) {
+  // Admin ke bheje delivery ank naye (v2) roop ke hi hain — warna normalize unhe purana maan ke chhod deta
+  if (body?.delivery && typeof body.delivery === "object") body = { ...body, delivery: { ...body.delivery, v: RATE_LIST.delivery.v } };
   const n = normalizePricing(body, "db");
   const bad = [...n.missing];
   const okInt = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
@@ -91,15 +89,7 @@ export function checkPricing(body) {
   const d = body?.delivery ?? {};
   if (!okInt(d.fruit?.perPlant, 0, 10_000)) bad.push("delivery.fruit.perPlant");
   if (!okInt(d.other?.perPlant, 0, 10_000)) bad.push("delivery.other.perPlant");
-  if (!okInt(d.other?.autoMax, 1, 10_000)) bad.push("delivery.other.autoMax");
-  if (d.crateUnit != null && !okInt(d.crateUnit.perCrate, 0, 10_000)) bad.push("delivery.crateUnit.perCrate");
-  for (const k of ["price", "min", "max"]) if (!okInt(d.other?.crate?.[k], k === "price" ? 0 : 1, 100_000)) bad.push(`delivery.other.crate.${k}`);
-  const slab = d.other?.slab;
-  if (!slab || typeof slab !== "object" || !Object.keys(slab).length) bad.push("delivery.other.slab");
-  else
-    for (const [k, v] of Object.entries(slab)) {
-      if (!okInt(Number(k), 1, 10_000) || !okInt(v, 0, 100_000)) bad.push(`delivery.other.slab.${k}`);
-    }
+  if (!okInt(d.crateUnit?.perCrate, 0, 10_000)) bad.push("delivery.crateUnit.perCrate");
   // Thok rate retail se zyada? — galti lagti hai
   const warn = [];
   for (const [id, pl] of Object.entries(n.plants)) {

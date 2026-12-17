@@ -265,7 +265,7 @@ export default function NewOrder({ onCreated }) {
               </div>
               {d.fruit?.n ? (
                 <div>
-                  <dt>{AD.n.deliveryFruit[lang](d.fruit.n)}</dt>
+                  <dt>{AD.n.deliveryFruit[lang](d.fruit.n, d.fruit.per)}</dt>
                   <dd className={ui.num}>{money(d.fruit.amount)}</dd>
                 </div>
               ) : null}
@@ -277,7 +277,7 @@ export default function NewOrder({ onCreated }) {
               ) : null}
               {d.other?.n ? (
                 <div>
-                  <dt>{AD.n.deliveryOther[lang](d.other.n)}</dt>
+                  <dt>{AD.n.deliveryOther[lang](d.other.n, d.other.per)}</dt>
                   <dd className={ui.num}>{d.pending ? "—" : money(d.other.amount)}</dd>
                 </div>
               ) : null}

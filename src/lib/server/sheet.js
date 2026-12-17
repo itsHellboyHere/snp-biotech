@@ -12,11 +12,12 @@ const money = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
 function deliveryLines(d) {
   if (!d) return [];
   const out = [];
-  if (d.fruit?.n) out.push(`डिलीवरी — फल वाले ${d.fruit.n} पौधे = ${money(d.fruit.amount)}`);
+  if (d.fruit?.n) out.push(`डिलीवरी — ${d.fruit.n} पौधे × ₹${d.fruit.per ?? 60} = ${money(d.fruit.amount)}`);
   if (d.other?.n)
     out.push(
-      `डिलीवरी — अन्य ${d.other.n} पौधे = ${d.other.amount == null ? "क्रेट से, पैकिंग के बाद" : money(d.other.amount)}`,
+      `डिलीवरी — अमरूद/नींबू ${d.other.n} × ₹${d.other.per ?? 40} = ${d.other.amount == null ? "क्रेट से, पैकिंग के बाद" : money(d.other.amount)}`,
     );
+  if (d.crate?.n) out.push(`डिलीवरी — ${d.crate.n} क्रेट × ₹${d.crate.per} = ${money(d.crate.amount)}`);
   return out;
 }
 

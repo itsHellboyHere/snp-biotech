@@ -22,11 +22,6 @@ import s from "./RatesEditor.module.css";
 // =========================================================
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
-const slabToRows = (o) =>
-  Object.entries(o)
-    .map(([k, v]) => [Number(k), v])
-    .sort((a, b) => a[0] - b[0]);
-const rowsToSlab = (rows) => Object.fromEntries(rows.filter(([k, v]) => k != null && v != null).map(([k, v]) => [String(k), v]));
 
 // Kitne ank badle (purane se)
 function diffCount(a, b) {
@@ -45,7 +40,6 @@ export default function RatesEditor() {
   const { lang, t } = useLang();
   const [base, setBase] = useState(null); // server se: { pricing, seed, shape, version, … }
   const [draft, setDraft] = useState(null);
-  const [slab, setSlab] = useState([]);
   const [err, setErr] = useState(null);
   const [q, setQ] = useState("");
   const [bad, setBad] = useState(() => new Set());
@@ -58,7 +52,6 @@ export default function RatesEditor() {
     if (!r.ok) return setErr(r.error);
     setBase(r);
     setDraft(clone(r.pricing));
-    setSlab(slabToRows(r.pricing.delivery.other.slab));
     setBad(new Set());
   }, []);
 
@@ -67,12 +60,7 @@ export default function RatesEditor() {
     load();
   }, [load]);
 
-  const body = useMemo(() => {
-    if (!draft) return null;
-    const b = clone(draft);
-    b.delivery.other.slab = rowsToSlab(slab);
-    return b;
-  }, [draft, slab]);
+  const body = draft; // delivery ab sirf 3 ank (v2) — alag table-state nahi
 
   const changes = useMemo(() => (base && body ? diffCount(base.pricing, body) : 0), [base, body]);
 
@@ -266,7 +254,7 @@ export default function RatesEditor() {
       {/* ---------- Delivery ---------- */}
       <section className={`${ui.card} ${ui.cardPad} ${s.sec}`}>
         <h2 className={ui.h2}>{t(AD.r.delivery)}</h2>
-        <DeliveryEditor value={draft.delivery} slab={slab} onChange={setDelivery} onSlab={setSlab} bad={bad} />
+        <DeliveryEditor value={draft.delivery} onChange={setDelivery} bad={bad} />
       </section>
 
       {/* ---------- Neeche chipki patti: badlaav + save ---------- */}
@@ -293,7 +281,6 @@ export default function RatesEditor() {
                 className={`${ui.btn} ${ui.ghost}`}
                 onClick={() => {
                   setDraft(clone(base.pricing));
-                  setSlab(slabToRows(base.pricing.delivery.other.slab));
                   setBad(new Set());
                 }}
                 disabled={!changes}

@@ -91,7 +91,7 @@ for (const [id, vid, w, r, dw, dr, tag] of rows) {
 }
 const dl = RATE_LIST.delivery;
 console.log(
-  `\nDelivery (list): fal wale ₹${dl.fruit.perPlant}/paudha · baaki: table ${JSON.stringify(dl.other.slab)}, beech ki ginti ₹${dl.other.perPlant}/paudha, ${dl.other.autoMax}+ → crate ₹${dl.other.crate.price}`,
+  `\nDelivery (list, v${dl.v}): 2–4 ft ₹${dl.fruit.perPlant}/paudha · amrud/nimbu ₹${dl.other.perPlant}/paudha · eucalyptus ₹${dl.crateUnit.perCrate}/crate`,
 );
 console.log(`Delivery (DB):   ${cur?.delivery ? JSON.stringify(cur.delivery) : "—"}`);
 
@@ -133,7 +133,7 @@ if (!snap.exists || FORCE || !cur.plants) {
       d.varieties[vid] ??= { ...v };
     }
   }
-  delivery = cur.delivery ?? dl;
+  delivery = cur.delivery?.v === dl.v ? cur.delivery : dl; // purana (v1 table/crate) roop → naya niyam
   bulkFrom = cur.bulkFrom ?? RATE_LIST.bulkFrom;
   retailAdd = cur.retailAdd ?? RATE_LIST.retailAdd;
 }

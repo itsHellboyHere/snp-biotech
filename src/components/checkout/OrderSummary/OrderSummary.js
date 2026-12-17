@@ -65,7 +65,7 @@ export default function OrderSummary({ qty, totals, orderId, onPrimary, primaryL
           <div className={styles.muted}>
             <dt>
               <Truck size={15} strokeWidth={2} aria-hidden="true" />
-              {CT.summary.deliveryFruit[lang](totals.delivery.fruit.n)}
+              {CT.summary.deliveryFruit[lang](totals.delivery.fruit.n, totals.delivery.fruit.per)}
             </dt>
             <dd lang="en">{money(totals.delivery.fruit.amount)}</dd>
           </div>
@@ -83,7 +83,7 @@ export default function OrderSummary({ qty, totals, orderId, onPrimary, primaryL
           <div className={styles.muted}>
             <dt>
               <Truck size={15} strokeWidth={2} aria-hidden="true" />
-              {CT.summary.deliveryOther[lang](totals.delivery.other.n)}
+              {CT.summary.deliveryOther[lang](totals.delivery.other.n, totals.delivery.other.per)}
             </dt>
             {totals.delivery.other.amount == null ? (
               <dd>{t(CT.summary.deliveryCrate)}</dd>
