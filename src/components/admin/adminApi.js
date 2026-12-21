@@ -7,7 +7,7 @@ let demo = false;
 export const setAdminDemo = (on) => {
   demo = Boolean(on);
 };
-const d = (path) => (demo ? `${path}${path.includes("?") ? "&" : "?"}demo=1` : path);
+const d = (path) => (demo ? `${path}${path.includes("?") ? "&" : "?"}details=1` : path);
 
 // Admin ke API — sab { ok, ... } | { ok:false, error } (throw nahi)
 export const fetchAdminOrders = ({ from, to } = {}) => {

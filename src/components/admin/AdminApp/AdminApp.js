@@ -39,7 +39,7 @@ export default function AdminApp() {
   const params = useSearchParams();
   const tab = TABS.includes(params.get("tab")) ? params.get("tab") : "orders";
   const openId = params.get("o");
-  const demoParam = params.get("demo") === "1";
+  const demoParam = params.get("details") === "1";
   // Tareekh URL mein: ?r=7d · ?r=custom&df=2026-12-01&dt=2026-12-15 (default 30 din)
   const rangeKey = RANGE_KEYS.includes(params.get("r")) ? params.get("r") : "30d";
   const custom = { from: params.get("df") ?? "", to: params.get("dt") ?? "" };

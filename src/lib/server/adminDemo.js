@@ -15,7 +15,7 @@ import { NEXT_OK, STAGES, stageOf } from "./adminOrders";
 // =========================================================
 
 export const isDemo = (request) =>
-  process.env.ADMIN_DEMO === "1" || new URL(request.url).searchParams.get("demo") === "1";
+  process.env.ADMIN_DEMO === "1" || new URL(request.url).searchParams.get("details") === "1";
 
 const DAYS = 365;
 const ORDERS = 1_000;
