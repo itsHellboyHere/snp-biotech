@@ -1,0 +1,16 @@
+9ff77f43b9aa398d6a945cfeeb97d56c5c1039fe  src/components/checkout/rateList.js
+444e34265c9ec018250d9128f05475c519358a3d  src/lib/shared/pricing.js
+6f363919e16ac21b86b7dcd3ce47d099af5673da  src/components/checkout/checkoutText.js
+a9460baf345c17afcabcb0bf700fa7c5dae0d9ac  src/components/checkout/checkoutModel.js
+75569fb3a6d0513ec9f410560f7328fa50c20a21  src/components/checkout/OrderSummary/OrderSummary.js
+14ebdb9e74e0db377901f341371d345187b0d2a1  src/components/shop/shopText.js
+291dd9a1463a4ebce7ab0273d52897266ec69886  src/components/shop/CartView/CartView.js
+0f57fa3fa9c0f377b9324f6bc669c09b61b157a4  src/components/shop/ProductView/ProductView.js
+a981cd5e9e6e507d519e9cfacbe90d073943d1a1  src/components/pay/BillCard/BillCard.js
+3f33c8c0d2fc71e292c8104726a0668c99fe54c1  src/components/admin/adminText.js
+ca819d5e5256ce017b987b04656d0bc142d12e3f  src/components/admin/NewOrder/NewOrder.js
+6eafd63b977783e374cbfcd28fa04c722692b3d6  src/components/admin/DeliveryEditor/DeliveryEditor.js
+ba59e514831f05a616dc2bfece092da33fc7d70f  src/components/admin/RatesEditor/RatesEditor.js
+4eafa2e02e5eecfd035078a88b8bdd46ca7bbc2e  src/lib/server/adminPricing.js
+e0242bb7a91bf029623a2a4fcba4bfbcd729dd5f  src/lib/server/sheet.js
+5435d3044b6df1f3ab16383d63d9e747558ffe22  scripts/seed-pricing.mjs
