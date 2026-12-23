@@ -9,6 +9,7 @@
 
 import { MONTHS } from "@/components/seasons/seasonData";
 import { CATEGORIES as RAW_CATEGORIES, CATEGORY_ALIASES, PLANTS as RAW_PLANTS } from "./plantsData";
+import { PLANT_SHEETS } from "./plantSheets";
 
 const ACRE_M2 = 4047; // 1 एकड़ = 4047 वर्ग मीटर
 export const MAX_QTY = 9999;
@@ -34,6 +35,18 @@ export function normalize(s = "") {
     .replace(/ँ/g, "ं") // ँ → ं
     .replace(/[^\p{L}\p{N}\p{M}]+/gu, " ")
     .trim();
+}
+
+// Partner ki sheet (plantSheets.js) — text fields jaancho, galat chhod do
+const SHEET_TEXT = ["aka", "varieties", "fruiting", "firstFruit", "yield", "mature", "uses", "plant", "spacing", "planting", "soil", "goodFor", "note"];
+function cleanSheet(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const out = { kind: raw.kind === "timber" ? "timber" : "fruit" };
+  for (const k of SHEET_TEXT) {
+    const v = text(raw[k]);
+    if (v) out[k] = v;
+  }
+  return Object.freeze(out);
 }
 
 function cleanVariety(v, plantId, seen) {
@@ -67,9 +80,10 @@ function cleanPlant(raw, index, catIds, seenIds) {
     .map((v) => cleanVariety(v, id, vSeen))
     .filter(Boolean);
 
-  const sp = Array.isArray(raw.spacing) && raw.spacing.length === 2 && raw.spacing.every((n) => n > 0 && n < 100)
-    ? raw.spacing
-    : null;
+  // Sheet ho to mahine / doori wahin se (partner ki pakki info), warna plantsData wale
+  const sh = PLANT_SHEETS[id];
+  const spRaw = sh?.spacingM ?? raw.spacing;
+  const sp = Array.isArray(spRaw) && spRaw.length === 2 && spRaw.every((n) => n > 0 && n < 100) ? spRaw : null;
   const perAcre = sp ? Math.max(1, Math.round(ACRE_M2 / (sp[0] * sp[1]) / 5) * 5) : null;
   const name = text(raw.name);
   const aka = Array.isArray(raw.aka) ? raw.aka.filter((a) => typeof a === "string") : [];
@@ -89,8 +103,10 @@ function cleanPlant(raw, index, catIds, seenIds) {
     // true = shot / tree client ki ASLI nursery photos hain (detail ke tab ke naam badalte hain)
     real: raw.real === true,
     grafted: raw.grafted !== false,
-    months: Object.freeze(months(raw.months)),
-    harvest: Object.freeze(months(raw.harvest)),
+    months: Object.freeze(months(sh?.months ?? raw.months)),
+    harvest: Object.freeze(months(sh?.harvest ?? raw.harvest)),
+    // partner ki sheet wali poori jaankari (product page "पौधे के बारे में") · na ho to null
+    sheet: cleanSheet(sh),
     spacing: sp ? Object.freeze([...sp]) : null,
     perAcre,
     step: Number.isInteger(raw.step) && raw.step > 0 && raw.step <= 1000 ? raw.step : 1,

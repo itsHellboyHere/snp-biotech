@@ -8,13 +8,14 @@ import { toast } from "sonner";
 import { useLang } from "@/i18n/LangProvider";
 import { localize } from "@/i18n/config";
 import LocaleLink from "@/i18n/LocaleLink";
-import { getProduct, money, monthsText, cartSummary, priceOf, bulkFrom } from "@/lib/catalog/catalog";
+import { getProduct, money, cartSummary, priceOf, bulkFrom } from "@/lib/catalog/catalog";
 import { pricingNow, isFruitDelivery } from "@/lib/shared/pricing";
 import { useOrder, setQty, qtyOf } from "@/components/plants/orderStore";
 import { copyText } from "@/components/checkout/checkoutModel";
 import AddToCart from "../AddToCart/AddToCart";
 import PincodeButton from "../PincodeButton/PincodeButton";
 import { ST } from "../shopText";
+import PlantFacts from "../PlantFacts/PlantFacts";
 import s from "./ProductView.module.css";
 
 // Product page — photo gallery · naam · rate table (1–24 / 25+) · kism · ginti · delivery · jaankari
@@ -69,14 +70,6 @@ export default function ProductView({ id }) {
     toast.success(t(ST.linkCopied));
   };
 
-  const facts = [
-    p.months.length ? [ST.facts.plant, monthsText(p.months, lang)] : null,
-    p.harvest.length ? [ST.facts.harvest, monthsText(p.harvest, lang)] : null,
-    p.spacing ? [ST.facts.spacing, `${p.spacing[0]} × ${p.spacing[1]} ${lang === "en" ? "m" : "मीटर"}`] : null,
-    p.perAcre ? [ST.facts.perAcre, t(ST.approx)(p.perAcre)] : null,
-    p.grafted ? [ST.facts.type, t(ST.graftedYes)] : null,
-    p.size ? [ST.size, t(p.size)] : null,
-  ].filter(Boolean);
 
   return (
     <div className={s.wrap}>
@@ -248,19 +241,7 @@ export default function ProductView({ id }) {
             <p className={s.mix}>{delLine}</p>
           </div>
 
-          {facts.length ? (
-            <div className={s.card}>
-              <h2 className={s.h2}>{t(ST.about)}</h2>
-              <dl className={s.facts}>
-                {facts.map(([k, val]) => (
-                  <div key={t(k)} className={s.fact}>
-                    <dt>{t(k)}</dt>
-                    <dd>{val}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          ) : null}
+          <PlantFacts plant={p} />
         </section>
       </div>
     </div>
