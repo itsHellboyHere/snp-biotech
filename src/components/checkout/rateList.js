@@ -35,7 +35,7 @@ export const RATE_LIST = {
     // 3. Fal wale
     mango: { w: 350, r: 430, varieties: { miyazaki: { w: 700, r: 800 } } }, // Normal Aam ≠ Miyazaki
     chikoo: { w: 320, r: 400 },
-    litchi: { w: 320, r: 400 },
+    litchi: { w: 320, r: 400, varieties: { longan: { w: 660, r: 740 } } }, // Longan (bhoori leechi) ka rate alag (Dec 2026)
     kinnow: { w: 130, r: 170 },
     mosambi: { w: 130, r: 210 },
     amla: { w: 210, r: 290 },
@@ -53,9 +53,20 @@ export const RATE_LIST = {
     shisham: { w: 120, r: 160 },
     eucalyptus: { unit: "crate", per: 40, w: 720, r: 820, countsForBulk: false }, // sirf 40 ki crate
     poplar: { special: true, w: 52 }, // 12 ft — sirf Special Order (WhatsApp)
-    // Online nahi bikte
-    banana: { off: true },
-    papaya: { off: true },
+    // 6. Naye paudhe (partner ki list, 30 Dec 2026) — har kism ka apna rate
+    papaya: { varietyOnly: true, varieties: { "red-baby": { w: 40, r: 55 }, "15-number": { w: 40, r: 55 } } },
+    banana: { varietyOnly: true, varieties: { g9: { w: 40, r: 55 } } },
+    apple: { varietyOnly: true, varieties: { "harman-99": { w: 450, r: 600 } } }, // 3–4 ft
+    "dragon-fruit": {
+      varietyOnly: true,
+      varieties: {
+        "vietnam-white": { w: 90, r: 120 },
+        "american-beauty": { w: 90, r: 120 },
+        "royal-red": { w: 90, r: 120 },
+        "physical-graffiti": { w: 90, r: 120 },
+        "yellow-dragon": { w: 90, r: 120 },
+      },
+    },
   },
 
   // 7. Delivery — paudhon ki keemat se ALAG, par ek hi payment mein judti hai (Dec 2026, partner ka naya niyam)

@@ -44,7 +44,7 @@ export const GROUPS = [
 // Kism wale paudhe: har kism alag line (order mein "आम दशहरी" likha jaaye, "आम" nahi).
 // Jis paudhe ka rate kism pe nahi tikta (aam, nimbu…) uski "bina kism" line bhi (card se seedha jodna).
 // Amrud (varietyOnly): sirf kism wali lines — kism chune bina nahi bikta.
-// Band (kela, papita) / Special order (poplar) — yahan nahi (site pe WhatsApp).
+// Band (off) / Special order (poplar) — yahan nahi (site pe WhatsApp). Kela, papita Dec 2026 se online.
 const GROUP_OF = { fruit: "fruit", citrus: "fruit", timber: "timber", shade: "timber", flower: "timber" };
 const joinName = (plant, v) => (v.includes(plant) ? v : `${plant} ${v}`);
 
@@ -107,7 +107,7 @@ export const TEST_KEY = "snp:test"; // sessionStorage — ?test=1 ek baar khola 
 // "आपके लिए सुझाव" — sabse zyada bikne wale pehle (SKU id)
 export const POPULAR = ["guava-taiwan-pink", "lemon", "mango", "amla", "kinnow", "litchi", "mosambi", "chikoo", "teak",
   "neem", "pomegranate", "mahogany", "eucalyptus", "sandalwood", "fig", "toon", "shisham", "avocado", "mango-miyazaki",
-  "guava-red-king"];
+  "guava-red-king", "dragon-fruit-vietnam-white", "apple-harman-99", "papaya-red-baby", "banana-g9", "litchi-longan"];
 
 
 // Sheet mein Hindi naam hi jaata hai (partner ke page jaisa) — dropdown mein dono

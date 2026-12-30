@@ -192,7 +192,7 @@ export const PLANT_SHEETS = {
   papaya: {
     kind: "fruit",
     aka: { hi: "पपई", en: "Papai" },
-    varieties: { hi: "रेड लेडी, पूसा डिलीशियस, पूसा नन्हा", en: "Red Lady, Pusa Delicious, Pusa Nanha" },
+    varieties: { hi: "रेड बेबी, 15 नंबर", en: "Red Baby, 15 Number" },
     fruiting: { hi: "लगभग पूरे साल (2–3 साल तक फल)", en: "Almost all year (fruits for 2–3 years)" },
     firstFruit: { hi: "लगाने के 8–10 महीने बाद", en: "8–10 months after planting" },
     yield: { hi: "हर पौधे से लगभग 30–50 किलो (पूरी फ़सल)", en: "About 30–50 kg per plant (full crop)" },
@@ -208,7 +208,7 @@ export const PLANT_SHEETS = {
   banana: {
     kind: "fruit",
     aka: { hi: "केला", en: "Kela" },
-    varieties: { hi: "ग्रैंड नैन (G9), रोबस्टा, बसराई", en: "Grand Naine (G9), Robusta, Basrai" },
+    varieties: { hi: "ग्रैंड नैन (G9)", en: "Grand Naine (G9)" },
     fruiting: { hi: "पूरे साल कटाई (नए पौधों से अगली फ़सल)", en: "Harvest all year (next crop from new suckers)" },
     firstFruit: { hi: "पहली घार 11–14 महीने में", en: "First bunch in 11–14 months" },
     yield: { hi: "एक घार लगभग 20–30 किलो", en: "One bunch about 20–30 kg" },
@@ -220,6 +220,46 @@ export const PLANT_SHEETS = {
     months: [1, 2, 5, 6],
     harvest: all,
     spacingM: [1.8, 1.8],
+  },
+
+  // Seb aur dragon fruit — partner ki sheet abhi nahi aayi (30 Dec 2026). Ye jaankari Claude ne likhi hai,
+  // partner se pakki karke sheet aane pe badal dena.
+  apple: {
+    kind: "fruit",
+    aka: { hi: "सेव", en: "Seb" },
+    varieties: { hi: "हरिमन 99 (HRMN-99) — कम ठंड वाली किस्म", en: "Harman 99 (HRMN-99) — low-chill variety" },
+    fruiting: { hi: "साल में 1 बार (गर्मियों में)", en: "Once a year (summer)" },
+    firstFruit: { hi: "कलमी पौधे में 2–3 साल से", en: "From 2–3 years (grafted plant)" },
+    yield: { hi: "पेड़ की उम्र और देखभाल पर", en: "Depends on tree age and care" },
+    plant: { hi: "कलमी (ग्राफ्टेड) पौधा, 3–4 फ़ुट", en: "Grafted plant, 3–4 ft" },
+    spacing: { hi: "10 × 10 फ़ुट", en: "10 × 10 ft" },
+    planting: { hi: "दिसंबर–फ़रवरी (सर्दी)", en: "December–February (winter)" },
+    soil: { hi: "पानी निकासी वाली दोमट मिट्टी; पानी न रुके", en: "Well-drained loamy soil; no standing water" },
+    goodFor: { hi: "मैदानी इलाक़ों के बाग़ और घर-बगीचे", en: "Orchards and home gardens in the plains" },
+    note: { hi: "गर्मियों में हल्की सिंचाई करते रहें; तेज़ लू से छोटे पौधे को बचाएँ।", en: "Keep watering lightly in summer; protect young plants from hot winds." },
+    months: [11, 0, 1],
+    spacingM: [3, 3],
+  },
+  "dragon-fruit": {
+    kind: "fruit",
+    aka: { hi: "पिताया, कमलम", en: "Pitaya, Kamalam" },
+    varieties: {
+      hi: "वियतनाम व्हाइट, अमेरिकन ब्यूटी, रॉयल रेड, फ़िज़िकल ग्रैफ़िटी, येलो ड्रैगन",
+      en: "Vietnam White, American Beauty, Royal Red, Physical Graffiti, Yellow Dragon",
+    },
+    fruiting: { hi: "बरसात से सर्दी तक कई बार (जून–नवंबर)", en: "Several flushes from monsoon to winter (June–November)" },
+    firstFruit: { hi: "लगाने के 12–18 महीने बाद", en: "12–18 months after planting" },
+    yield: { hi: "तीसरे साल से पूरी फ़सल", en: "Full crop from the 3rd year" },
+    plant: { hi: "कटिंग से तैयार पौधा", en: "Cutting-grown plant" },
+    spacing: { hi: "खंभे से खंभा 10 × 8 फ़ुट, हर खंभे पर 4 पौधे", en: "Poles 10 × 8 ft apart, 4 plants per pole" },
+    planting: { hi: "फ़रवरी–मार्च और जुलाई–अगस्त", en: "February–March and July–August" },
+    soil: { hi: "बलुई दोमट, पानी बिल्कुल न रुके", en: "Sandy loam; water must not stand at all" },
+    goodFor: { hi: "कम पानी वाली ज़मीन, छत और घर-बगीचा", en: "Low-water land, terraces and home gardens" },
+    note: { hi: "चढ़ने के लिए सीमेंट का खंभा और ऊपर रिंग ज़रूरी; पाले से बचाएँ।", en: "Needs a cement pole with a ring on top to climb; protect from frost." },
+    months: [1, 2, 6, 7],
+    harvest: [5, 6, 7, 8, 9, 10],
+    spacingM: [3, 2.4], // khambon ki doori
+    perSpot: 4, // har khambe pe 4 paudhe
   },
 
   // ---------- लकड़ी वाले ----------

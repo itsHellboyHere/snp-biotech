@@ -425,7 +425,7 @@ export const CT = {
       hi: [
         `कुल ${c.bulkFrom} या ज़्यादा पौधों पर सब पौधों पर होलसेल (थोक) रेट लगता है। उससे कम पर रिटेल रेट। यूकेलिप्टस की क्रेट इस गिनती में नहीं।`,
         "डिलीवरी चार्ज पौधों की कीमत से अलग है, पर ऑर्डर के समय एक ही पेमेंट में जुड़ता है: अमरूद और नींबू ₹40 हर पौधा, बाकी सभी पौधे ₹60 हर पौधा, यूकेलिप्टस ₹40 हर क्रेट।",
-        "यूकेलिप्टस सिर्फ़ 40 पौधों की क्रेट में मिलता है। पॉपलर सिर्फ़ स्पेशल ऑर्डर पर (WhatsApp)। केला और पपीता ऑनलाइन नहीं बिकते।",
+        "यूकेलिप्टस सिर्फ़ 40 पौधों की क्रेट में मिलता है। पॉपलर सिर्फ़ स्पेशल ऑर्डर पर (WhatsApp)।",
         "पौधों की उपलब्धता के हिसाब से साइज़ में थोड़ा फ़र्क हो सकता है।",
         "पेमेंट सिर्फ़ इसी वेबसाइट पर Razorpay से करें (UPI, कार्ड या नेटबैंकिंग)। हम कभी फ़ोन पर OTP या पिन नहीं माँगते।",
         "पेमेंट होते ही ऑर्डर कन्फर्म हो जाता है — ऑर्डर नंबर और स्टेटस पेज तुरंत मिलते हैं। पैसे कटे पर ऑर्डर नहीं बना तो रकम अपने आप लौट आती है।",
@@ -434,7 +434,7 @@ export const CT = {
       en: [
         `${c.bulkFrom} or more plants in total gets the wholesale rate on all plants. Fewer gets the retail rate. Eucalyptus crates don't count here.`,
         "Delivery is separate from plant prices but paid together in one payment when you order: guava and lemon ₹40 per plant, all other plants ₹60 per plant, eucalyptus ₹40 per crate.",
-        "Eucalyptus comes only in crates of 40. Poplar is special order only (WhatsApp). Banana and papaya are not sold online.",
+        "Eucalyptus comes only in crates of 40. Poplar is special order only (WhatsApp).",
         "Plant size can vary a little with availability.",
         "Pay only on this website through Razorpay (UPI, card or netbanking). We never ask for an OTP or PIN on the phone.",
         "Your order is confirmed the moment the payment goes through — you get the order number and status page right away. If money is deducted but no order is made, it comes back on its own.",

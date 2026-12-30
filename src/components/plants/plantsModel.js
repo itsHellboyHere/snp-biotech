@@ -84,7 +84,9 @@ function cleanPlant(raw, index, catIds, seenIds) {
   const sh = PLANT_SHEETS[id];
   const spRaw = sh?.spacingM ?? raw.spacing;
   const sp = Array.isArray(spRaw) && spRaw.length === 2 && spRaw.every((n) => n > 0 && n < 100) ? spRaw : null;
-  const perAcre = sp ? Math.max(1, Math.round(ACRE_M2 / (sp[0] * sp[1]) / 5) * 5) : null;
+  // perSpot: ek jagah (khambe) pe kitne paudhe — jaise dragon fruit me 4. Na ho to 1.
+  const perSpot = Number.isInteger(sh?.perSpot) && sh.perSpot > 0 && sh.perSpot <= 10 ? sh.perSpot : 1;
+  const perAcre = sp ? Math.max(1, Math.round((ACRE_M2 / (sp[0] * sp[1])) * perSpot / 5) * 5) : null;
   const name = text(raw.name);
   const aka = Array.isArray(raw.aka) ? raw.aka.filter((a) => typeof a === "string") : [];
 
